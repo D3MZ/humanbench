@@ -7,6 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Humanbench — The 64 KB human modeling benchmark</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="catalog.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="gallery.js"></script>
 </head>
@@ -28,9 +29,11 @@
         <button id="reset" hidden>Reset</button>
         <button id="copy" class="filled"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 4V3a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button>
       </div>
-      <textarea id="prompt" rows="4" aria-describedby="copy-help" spellcheck="false">Build an interactive, fully parametric adult human in one self-contained HTML file. It must run offline and fit within 65,536 bytes gzipped.
-Model every bone, muscle, ligament and skin feature. Let me adjust individual structures, inspect layers, and see how changes affect movement, shape and light, including subsurface scattering. Document what’s simplified or missing.
-Capture a 16:9 preview and the full public agent trace. Follow https://d3mz.github.io/humanbench/llms.txt to prepare the run. Ask before publishing.</textarea>
+      <textarea id="prompt" rows="4" aria-describedby="copy-help" spellcheck="false">Build an interactive adult human in one self-contained HTML file. It must run offline and fit in 65,536 bytes after gzip at level 9.
+
+Make every bone, muscle, ligament and skin feature parametric. Let me inspect layers and see how edits affect shape, motion and subsurface scattering.
+
+Document any gaps. Save a 16:9 preview and the full public trace, including tool calls and results. Follow https://d3mz.github.io/humanbench/llms.txt to prepare the run. Ask before publishing.</textarea>
       <p id="copy-help" class="sr" role="status">Edit these instructions before copying them to your agent.</p>
     </section>
 
@@ -51,7 +54,11 @@ Capture a 16:9 preview and the full public agent trace. Follow https://d3mz.gith
         <span class="badges"><span class="model"></span><span class="thinking"></span></span>
       </a>
       <div class="caption">
-        <div class="metrics"><div class="numbers"></div><div class="tokens"></div></div>
+        <div class="metrics">
+          <h3><a class="entry-name"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12l10-6Z"/></svg><span></span></a></h3>
+          <div class="numbers"></div>
+          <div class="tokens"></div>
+        </div>
         <div class="actions"><a class="trace">Trace</a><a class="details">Details<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></a></div>
       </div>
     </article>

@@ -31,7 +31,10 @@ async function load(path, signal) {
   return path.endsWith('.json') ? response.json() : response.text();
 }
 
+let copyTimer;
 function updateEditor() {
+  clearTimeout(copyTimer);
+  $('#copy span').textContent = 'Copy';
   $('#reset').hidden = prompt.value === prompt.defaultValue;
   $('#edit').hidden = !$('#reset').hidden;
   $('#copy').disabled = !prompt.value.trim();
@@ -46,15 +49,18 @@ $('#reset').onclick = () => {
   updateEditor();
   prompt.focus();
 };
-let copyTimer;
 $('#copy').onclick = async () => {
   const text = $('#copy span');
+  const instructions = prompt.value;
   try {
-    await navigator.clipboard.writeText(prompt.value);
+    await navigator.clipboard.writeText(instructions);
+    if (prompt.value !== instructions) return;
     text.textContent = 'Copied';
   } catch {
     prompt.select();
-    text.textContent = document.execCommand?.('copy') ? 'Copied' : 'Press copy';
+    let copied = false;
+    try { copied = document.execCommand?.('copy'); } catch { /* keep the text selected */ }
+    text.textContent = copied ? 'Copied' : 'Selected';
   }
   clearTimeout(copyTimer);
   copyTimer = setTimeout(() => { text.textContent = 'Copy'; }, 2000);
@@ -84,6 +90,8 @@ function card(run) {
     action.href = `#${view}/${run.id}`;
     action.setAttribute('aria-label', `${title}: ${run.title}`);
   }
+  find('.entry-name span').textContent = run.title;
+  find('.entry-name').href = find('.preview').hash;
   find('img').src = root(run) + run.preview;
   find('.preview').title = run.title;
   find('time').dateTime = run.endedAt;
@@ -154,7 +162,12 @@ function eventView(event, index) {
   if (event.type) item.append(element('p', event.modelId || event.thinkingLevel));
   for (const block of event.content ?? []) {
     if (block.type === 'text') item.append(element(event.role === 'toolResult' ? 'pre' : 'p', block.text));
-    else if (block.type === 'toolCall') item.append(element('pre', `${block.name}\n${JSON.stringify(block.arguments, null, 2)}`));
+    else if (block.type === 'toolCall') {
+      const args = block.arguments;
+      const body = typeof args?.code === 'string' && Object.keys(args).length === 1
+        ? args.code : JSON.stringify(args, null, 2);
+      item.append(element('pre', `${block.name}\n${body}`));
+    }
     else item.append(element('p', `[${block.mimeType || block.type} attachment omitted]`));
   }
   const raw = element('details');
@@ -265,6 +278,8 @@ try {
   $('#status').hidden = runs.length > 0;
   $('#status').textContent = 'No submissions yet. Copy the instructions above to try the benchmark.';
   nextBatch();
+  // A single entry shares its row with the prompt at desktop widths.
+  updateEditor();
 } catch {
   $('#status').hidden = false;
   const retry = element('button', 'Reload the gallery');
