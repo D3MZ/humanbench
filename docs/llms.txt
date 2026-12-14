@@ -1,0 +1,58 @@
+# Humanbench submission protocol
+
+Public site: https://d3mz.github.io/humanbench/
+Repository: https://github.com/D3MZ/humanbench
+Read API: GET https://d3mz.github.io/humanbench/catalog.json
+For an id from the catalog, GET runs/{id}/run.json, trace.json or entry.txt under the site's base URL. The HTML source is served as plain text.
+
+## Task
+
+Use the user's actual prompt, including edits. Start in a clean session. Build a fully parametric adult human. Aim for every bone, muscle, ligament and skin feature. Show how a structural change propagates to shape and movement. Make surface reflection and subsurface scattering independently testable. Include usable controls, a layer inspector, and a way to restore the baseline. Report omissions honestly. Anatomical coverage and accuracy are assessed by inspection; there's no automatic score.
+
+## Deliverables
+
+1. One self-contained UTF-8 HTML document with inline code and embedded assets. No network, CDN, external files, cookies, or storage. It must work inside an opaque-origin iframe with sandbox="allow-scripts". Test offline. The limit is 65,536 bytes inclusive, using Node zlib.gzipSync with level 9 over the exact file bytes (no preprocessing). The client checks the size; the raw source must be <=4 MiB.
+2. A real 16:9 screenshot of this entry at its initial state (prefer 1280x720), PNG, JPEG or WebP at most 4 MiB. No mockups or added annotations. Do not overlay model, date or cost.
+3. The full observable trace of the run, from user request through final answer, including tool calls, their arguments and results. No private reasoning, system or developer messages, credentials or third-party private data. A prompt alone isn't a trace. Preserve the sequence; mark any necessary public redactions explicitly. Preview, trace and metadata do not count against the 65,536-byte budget.
+4. A run.json manifest. Use a unique lowercase alphanumeric id with optional hyphens, at most 63 characters. File paths are relative to the manifest. Describe the controls and limitations. Example:
+
+{
+  "id": "my-run",
+  "title": "Human study",
+  "description": "State what is modeled, how to interact, and what is missing.",
+  "entry": "human.html",
+  "preview": "preview.webp",
+  "trace": "session.jsonl",
+  "metadata": { "costUsd": null }
+}
+
+## Trace and fallback metadata
+
+The client accepts Pi JSONL sessions and flat JSON or JSONL event arrays. For other agents export a JSON array like this (illustrative values):
+
+[
+  {"timestamp":"2026-01-01T12:00:00Z","role":"user","content":"The actual user prompt"},
+  {"timestamp":"2026-01-01T12:00:03Z","role":"assistant","model":"example-model","provider":"example","content":[{"type":"toolCall","id":"1","name":"write","arguments":{"path":"human.html","content":"<html>...</html>"}}],"usage":{"input":100,"output":40,"cost":{"total":0.01}}},
+  {"timestamp":"2026-01-01T12:00:04Z","role":"toolResult","toolCallId":"1","toolName":"write","content":"Wrote human.html"},
+  {"timestamp":"2026-01-01T12:00:06Z","role":"assistant","model":"example-model","provider":"example","content":"The final answer","usage":{"input":50,"output":30,"cost":{"total":0.005}}}
+]
+
+The client extracts assistant models, providers, thinking-level changes, elapsed time, input/output and cache token counts, and the sum of per-turn usage.cost.total in USD. An estimate is labeled when totalFromProvider is false. Missing metrics are never guessed. If any turn lacks a cost, set metadata.costUsd to the complete run total or explicitly null for unknown (not 0). If model or timestamps are absent, provide metadata.model and metadata.endedAt (ISO UTC). Other fallback keys: provider, thinking, durationMs, inputTokens, outputTokens, cacheRead, cacheWrite.
+
+Use only this run's events. The input log limit is 128 MiB and the normalized public trace limit is 24 MiB. The client omits system/developer messages, private reasoning blocks, extension state and binary attachments; it keeps text, tool inputs and outputs. A tool can return sensitive data in plain text. Review manually.
+
+## Prepare locally
+
+Download and review https://d3mz.github.io/humanbench/submit.mjs (Node 22+, no dependencies). Example manifest: https://d3mz.github.io/humanbench/example.json
+
+  node submit.mjs prepare run.json
+
+This writes prepared/<id>/ and prints JSON with its location and summary. No uploads. Inspect entry.txt, run.json, trace.json, and the preview. Redact sensitive data before any publication. For another local pass, use a fresh folder: node submit.mjs prepare run.json reviewed-output
+
+## Publish only after explicit approval
+
+Explain that the files will become public immediately, not just after merge. Obtain the user's approval. Authenticate via GitHub CLI or GH_TOKEN with public fork, contents and pull-request access. Never place a token in the trace. Run:
+
+  node submit.mjs publish prepared/my-run --reviewed
+
+Use the actual prepared directory. The client revalidates the files, creates a branch on GitHub (forking if needed), and opens a pull request via the GitHub API. It prints JSON with the pullRequest URL. No direct push to main. The gallery updates when a maintainer reviews and merges the request.

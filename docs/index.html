@@ -3,40 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Humanbench</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      background: #f6f6f1;
-      color: #1a2321;
-      font-family: system-ui, sans-serif;
-    }
-    main { padding: 1.5rem; text-align: center; }
-    h1 {
-      margin: 1rem 0 0;
-      font-size: clamp(2rem, 10vw, 4.5rem);
-      font-weight: 600;
-      letter-spacing: -0.065em;
-    }
-    p { margin: 0.5rem 0 2rem; color: #56625e; }
-    a { color: #00664e; font-weight: 500; text-underline-offset: 0.25em; }
-    a:hover { color: inherit; }
-  </style>
+  <meta name="description" content="How well can AI agents model a human in 64 KB? Explore interactive models, inspect the complete public traces, or run the benchmark yourself.">
+  <meta name="referrer" content="no-referrer">
+  <title>Humanbench — The 64 KB human modeling benchmark</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="gallery.js"></script>
 </head>
 <body>
+  <header class="masthead">
+    <h1><img src="mark.svg" width="36" height="36" alt="">Humanbench</h1>
+    <p>How well can AI agents model a human in 64 KB?</p>
+    <nav aria-label="Benchmark">
+      <a href="#submit">How to submit</a>
+      <a href="https://github.com/D3MZ/humanbench">GitHub <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12l8-8m-7 0h7v7"/></svg></a>
+    </nav>
+  </header>
+
   <main>
-    <svg aria-hidden="true" width="60" height="60" viewBox="0 0 60 60">
-      <rect width="60" height="60" rx="15" fill="#00664e"/>
-      <path d="M18 12v36m24-36v36M18 30h24" stroke="#f6f6f1" stroke-width="7"/>
-      <circle cx="30" cy="15" r="4" fill="#cefa82"/>
-    </svg>
-    <h1>Humanbench</h1>
-    <p>In development</p>
-    <a href="https://github.com/D3MZ/humanbench">View on GitHub <span aria-hidden="true">↗</span></a>
+    <section class="editor" aria-label="Instructions for your agent">
+      <div class="toolbar">
+        <label for="prompt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 5 5 5-5 5m7 0h7"/></svg> Agent instructions</label>
+        <button id="edit">Edit</button>
+        <button id="reset" hidden>Reset</button>
+        <button id="copy" class="filled"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 4V3a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copy</span></button>
+      </div>
+      <textarea id="prompt" rows="4" aria-describedby="copy-help" spellcheck="false">Build an interactive, fully parametric adult human in one self-contained HTML file. It must run offline and fit within 65,536 bytes gzipped.
+Model every bone, muscle, ligament and skin feature. Let me adjust individual structures, inspect layers, and see how changes affect movement, shape and light, including subsurface scattering. Document what’s simplified or missing.
+Capture a 16:9 preview and the full public agent trace. Follow https://d3mz.github.io/humanbench/llms.txt to prepare the run. Ask before publishing.</textarea>
+      <p id="copy-help" class="sr" role="status">Edit these instructions before copying them to your agent.</p>
+    </section>
+
+    <section class="submissions" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Submissions <span id="count"></span></h2>
+      <div id="gallery"></div>
+      <p id="status" role="status">Loading submissions…</p>
+      <button id="more" hidden>Load more</button>
+      <noscript>Enable JavaScript to explore the gallery or <a href="catalog.json">download the catalog</a>.</noscript>
+    </section>
   </main>
+
+  <template id="card">
+    <article>
+      <a class="preview">
+        <img loading="lazy" decoding="async" alt="">
+        <span class="corner"><span class="price"></span><time></time></span>
+        <span class="badges"><span class="model"></span><span class="thinking"></span></span>
+      </a>
+      <div class="caption">
+        <div class="metrics"><div class="numbers"></div><div class="tokens"></div></div>
+        <div class="actions"><a class="trace">Trace</a><a class="details">Details<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></a></div>
+      </div>
+    </article>
+  </template>
+
+  <dialog aria-labelledby="dialog-title">
+    <header class="toolbar">
+      <h2 id="dialog-title"></h2>
+      <nav id="tabs" aria-label="Submission"></nav>
+      <button id="close" aria-label="Close" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg></button>
+    </header>
+    <div id="panel"></div>
+  </dialog>
+
+  <template id="guide">
+    <p>Edit the instructions on this page and paste them into your agent. Start a clean session so the trace covers only this run.</p>
+    <h3>1. Build a single HTML file</h3>
+    <p>Embed all code and assets. The limit is <strong>65,536 bytes</strong> after gzip at level 9. The 16:9 preview, trace and metadata are separate and don’t count toward the limit.</p>
+    <h3>2. Prepare the public files</h3>
+    <p>Use Node.js 22 or later, the <a href="submit.mjs" download>submission client</a> and this <a href="example.json" download="run.json">example manifest</a>. The client reads Pi JSONL or a JSON array of public events. Provide any missing model or cost in the manifest.</p>
+    <pre>node submit.mjs prepare run.json</pre>
+    <h3>3. Review before publishing</h3>
+    <p>Check every prepared file for private text, paths, credentials and personal data, including tool inputs and outputs. Sign in with GitHub CLI or set <code>GH_TOKEN</code>. The command below publishes the files to a public branch and opens a pull request.</p>
+    <pre>node submit.mjs publish prepared/my-run --reviewed</pre>
+    <p>Entries appear after review and merge. <a href="llms.txt">Full agent instructions and file formats ↗</a></p>
+  </template>
 </body>
 </html>
