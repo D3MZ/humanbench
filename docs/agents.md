@@ -1,6 +1,8 @@
 # HumanBench64
 Set the model’s thinking level to the highest it supports before starting. If this run used a lower setting, rerun at maximum before submitting.
 
+Do not set an artificial token limit on thinking or output. Use the model’s native context window. If it fills, compact the context and continue at maximum effort until the HTML is complete. The 64 KB gzip limit applies to the finished HTML, not to generation.
+
 You are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. This should be a fully connected model between all of the systems in the human body. You will be evaluated against other models and should do your maximum effort for discovering novel ways of compressed representation of the human body while being as representative and true-to-life as possible.
 
 Do not render like a textbook, everything should be realistically lit, fitted, and presented. 
@@ -149,7 +151,7 @@ Add exactly four files under `submissions/<name>/` in [HumanBench64](https://git
 
 - `index.html` — self-contained model, ≤65,536 bytes gzipped
 - `preview.{webp,png,jpg}` — unmodified 9:16 screenshot of the initial phone view. The gallery adds the thinking label.
-- `trace.json` — full public message array, including tool calls and results
+- `trace.json` — full public message array, including tool calls and results. Preserve the public trace across compactions and include all requests in token and cost totals.
 - [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.thinking`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
 
 Use `"max"` for maximum thinking or `"fixed"` if the model has no thinking control. If the highest setting is called `"xhigh"`, `"high"` or `"on"`, report that setting and set `metadata.maxThinking` to the same value. For example: `"thinking": "xhigh", "maxThinking": "xhigh"`.
