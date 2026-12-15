@@ -1,0 +1,10 @@
+{
+  "title": "HumanBench64 — Luna 6 Max",
+  "description": "Offline, mobile-first anatomical atlas prototype with front/back clinical SVG, 12 removable overlays, 30 named adipose labels, 336 selectable example records and a simplified muscle force/torque calculator. Coverage is explicitly partial: no 3D meshes, rig connections, validated mechanics or supplied pose views.",
+  "metadata": {
+    "model": "gpt-6-luna",
+    "thinking": "max",
+    "endedAt": "2026-12-15T03:57:44Z",
+    "costUsd": null
+  }
+}
