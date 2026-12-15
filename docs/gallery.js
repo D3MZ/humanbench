@@ -6,7 +6,8 @@ const root = run => `runs/${run.id}/`;
 const source = $('#source');
 const gallery = $('#gallery');
 const more = $('#more');
-const dialog = $('dialog');
+const instructions = $('#instructions');
+const dialog = $('#viewer');
 const panel = $('#panel');
 const views = { play: 'Run', trace: 'Trace', details: 'Details' };
 let runs = [];
@@ -31,27 +32,35 @@ async function load(path, signal) {
   return path.endsWith('.json') ? response.json() : response.text();
 }
 
-let copyTimer;
-$('#copy').onclick = async () => {
-  const text = $('#copy span');
-  const instructions = source.textContent;
+$('#read').onclick = () => instructions.showModal();
+$('#instructions .close').onclick = () => instructions.close();
+
+async function copyPrompt(button) {
   try {
-    await navigator.clipboard.writeText(instructions);
-    if (source.textContent !== instructions) return;
-    text.textContent = 'Copied';
+    await navigator.clipboard.writeText(source.textContent);
+    return true;
   } catch {
+    button.after(source);
     source.hidden = false;
     source.className = 'sr';
     getSelection().selectAllChildren(source);
     let copied = false;
-    try { copied = document.execCommand?.('copy'); } catch { /* keep the text selected */ }
+    try { copied = document.execCommand?.('copy'); } catch { /* fall back to the raw prompt */ }
     source.hidden = true;
-    if (!copied) return location.assign('agents.md');
-    text.textContent = 'Copied';
+    return copied;
   }
-  clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => { text.textContent = 'Copy'; }, 2000);
-};
+}
+for (const button of document.querySelectorAll('.copy')) {
+  const text = button.querySelector('span');
+  const label = text.textContent;
+  let timer;
+  button.onclick = async () => {
+    if (!await copyPrompt(button)) return location.assign('agents.md');
+    text.textContent = 'Copied';
+    clearTimeout(timer);
+    timer = setTimeout(() => { text.textContent = label; }, 2000);
+  };
+}
 
 function elapsed(ms) {
   if (ms == null) return '';
@@ -71,22 +80,17 @@ function tokens(row) {
 function card(run) {
   const item = $('#card').content.firstElementChild.cloneNode(true);
   const find = name => item.querySelector(name);
-  for (const view of ['play', 'trace']) {
-    const title = views[view];
-    const action = find(view === 'play' ? '.preview' : `.${view}`);
-    action.href = `#${view}/${run.id}`;
-    action.setAttribute('aria-label', `${title}: ${run.title}`);
-  }
+  item.href = `#play/${run.id}`;
   const image = find('img');
-  image.onload = () => {
-    find('.preview').style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
-  };
+  image.onload = () => item.style.flexGrow = 2 * image.naturalWidth / image.naturalHeight;
   image.src = root(run) + run.preview;
-  find('.preview').title = run.title;
+  find('.name').textContent = run.title;
   find('time').dateTime = run.endedAt;
   find('time').textContent = date.format(new Date(run.endedAt));
-  find('.model').textContent = run.model.replace(/\bgpt-([\d.]+)-([a-z])/g, (_, version, letter) => `GPT-${version} ${letter.toUpperCase()}`);
-  if (run.thinking) find('.thinking').textContent = run.thinking[0].toUpperCase() + run.thinking.slice(1);
+  find('time').title = clock(run.endedAt);
+  const model = run.model.replace(/\bgpt-([\d.]+)-([a-z])/g, (_, version, letter) => `GPT-${version} ${letter.toUpperCase()}`);
+  const thinking = run.thinking && run.thinking[0].toUpperCase() + run.thinking.slice(1);
+  find('h2').textContent = [model, thinking].filter(Boolean).join(' · ');
   const stats = find('.metrics');
   const counts = [['↑', 'input', run.inputTokens], ['↓', 'output', run.outputTokens],
     ['R', 'cache read', run.cacheRead], ['W', 'cache write', run.cacheWrite]];
@@ -94,20 +98,25 @@ function card(run) {
     if (value == null || (!value && label.startsWith('cache'))) continue;
     const number = value >= 1e6 ? (value / 1e6).toFixed(1) + 'M' :
       value >= 1000 ? Math.round(value / 1000) + 'k' : value;
-    const stat = element('span', symbol + number);
+    const stat = element('span', number);
+    stat.prepend(element('b', symbol));
     stat.title = `${num(value)} ${label} tokens`;
     stats.append(stat, ' ');
   }
   if (run.costUsd != null) {
     const cost = element('span', (run.costSource === 'estimated' ? '~' : '') +
-      (run.costUsd && run.costUsd < .001 ? '<$0.001' : '$' + run.costUsd.toFixed(3)));
+      (run.costUsd && run.costUsd < .001 ? '<$0.001' : '$' + run.costUsd.toFixed(3)), 'cost');
     cost.title = `${dollars(run.costUsd)} · ${run.costSource}`;
     stats.append(cost, ' ');
   }
-  const extra = element('span', [elapsed(run.durationMs).replaceAll(' ', ''), num(run.gzipBytes) + 'B'].filter(Boolean).join(' '), 'extra');
-  extra.title = 'Duration · Gzipped HTML size';
-  stats.append(extra);
-  find('time').title = clock(run.endedAt);
+  if (run.durationMs != null) {
+    const duration = element('span', elapsed(run.durationMs).replaceAll(' ', ''));
+    duration.title = 'Duration';
+    stats.append(duration, ' ');
+  }
+  const size = element('span', num(run.gzipBytes) + 'B');
+  size.title = 'Gzipped HTML size';
+  stats.append(size);
   return item;
 }
 
@@ -266,7 +275,7 @@ function closeDialog() {
   history.replaceState(null, '', location.pathname + location.search);
   route();
 }
-$('#close').onclick = closeDialog;
+$('#viewer .close').onclick = closeDialog;
 dialog.oncancel = closeDialog;
 dialog.onclick = event => {
   if (event.target !== dialog) return;
@@ -276,7 +285,7 @@ dialog.onclick = event => {
 window.addEventListener('hashchange', route);
 try {
   runs = await load('catalog.json');
-  $('#count').textContent = num(runs.length);
+  gallery.setAttribute('aria-label', `Submissions (${num(runs.length)})`);
   $('#status').hidden = runs.length > 0;
   $('#status').textContent = 'No submissions yet. Copy the prompt above to try the benchmark.';
   nextBatch();
