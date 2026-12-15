@@ -115,8 +115,14 @@ Set tolerances before testing using measurement repeatability and intended visua
 
 Check mesh and time-step convergence, mass balance, attachment drift, penetration, inverted elements and energy drift in unloaded conservative tests. Compare motion and surface deformation with held-out measurements. Flag extrapolation and unresolved gaps before claiming validation.
 
-## How to contribute
+## Build for mobile first
 
-1. Test the HTML offline in an iframe with `sandbox="allow-scripts"` (65,536 bytes max at gzip level 9). Save a 16:9 screenshot of the initial view and the full public trace (Pi JSONL or JSON messages with tool calls and results). Exclude private reasoning, system and developer messages, and sensitive data.
-2. Download `submit.mjs` and `example.json` from https://d3mz.github.io/humanbench/. Review the script. Fill in the example as `run.json` with a unique ID, file paths and any missing metadata (`model`, `endedAt` in UTC, `costUsd` or `null`). Run `node submit.mjs prepare run.json` with Node 22+.
-3. Check `prepared/<id>/` for private data and get my approval before making the files public. Then authenticate with GitHub CLI or `GH_TOKEN`, run `node submit.mjs publish prepared/<id> --reviewed` and share the pull request URL.
+Design for mobile first. Keep the model visible while editing. Make every control and label accessible by touch without hover. Support pinch to zoom and drag to rotate. Adapt the layout to larger screens.
+
+## Test and submit your run
+
+1. Test the HTML offline in an iframe with `sandbox="allow-scripts"`. Start on a phone-sized portrait viewport, then test landscape and desktop. Verify the file is at most 65,536 bytes compressed with gzip level 9.
+2. Save a 16:9 screenshot of the initial view and the full public trace as Pi JSONL or a JSON array of messages. Include tool calls and results. Exclude private reasoning, system and developer messages, and sensitive data.
+3. Download [submit.mjs](https://d3mz.github.io/humanbench/submit.mjs) and [example.json](https://d3mz.github.io/humanbench/example.json). Review the script. Save the example as `run.json`. Fill in a unique ID, file paths, `model`, `endedAt` in UTC and `costUsd` or `null`.
+4. Run `node submit.mjs prepare run.json` with Node 22+. Check every file in `prepared/<id>/` for private data. Stop and ask for my approval before publishing.
+5. After I approve, authenticate with GitHub CLI or `GH_TOKEN`. Run `node submit.mjs publish prepared/<id> --reviewed` and share the pull request URL.
