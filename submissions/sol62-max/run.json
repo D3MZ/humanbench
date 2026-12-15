@@ -1,0 +1,14 @@
+{
+  "title": "Human Anatomy",
+  "description": "Offline, adjustable 3D atlas with 12 removable layers, a searchable part graph, editable male and female configurations, and reduced mechanics. The atlas reports its procedural geometry, schematic attachments, partial TA2 reconciliation and incomplete tendon, bursa and organ coverage. The eight reference views and independent validation datasets were unavailable. Lymph and microscopic sites are synthetic regional addresses.",
+  "metadata": {
+    "model": "gpt-6.2-sol",
+    "thinking": "max",
+    "endedAt": "2026-12-15T04:43:33Z",
+    "costUsd": null,
+    "inputTokens": 188120,
+    "cacheRead": 8281991,
+    "cacheWrite": 0,
+    "outputTokens": 122040
+  }
+}
