@@ -32,8 +32,19 @@ export function stageSubmission(repo, merge, head, destination) {
   return folder;
 }
 
+// Apply the entry rule only to the proposed run. Historical baselines must
+// remain readable with their actual settings. The trace takes precedence over
+// the submitted label, including when different turns used different levels.
+export function requireMaximumThinking({ thinking, maxThinking }) {
+  const maximum = maxThinking ?? (thinking === 'fixed' ? 'fixed' : 'max');
+  assert(['max', 'xhigh', 'high', 'on', 'fixed'].includes(thinking) && thinking === maximum,
+    'Run every turn at maximum thinking before submitting. For a different native maximum (xhigh, high or on), set metadata.maxThinking to that level.');
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const folder = stageSubmission('.', 'refs/check/merge', process.argv[2], 'submissions');
-  build('submissions', '_site');
-  console.log(submissionId(folder));
+  const id = submissionId(folder);
+  const catalog = build('submissions', '_site');
+  requireMaximumThinking(catalog.find(run => run.id === id));
+  console.log(id);
 }

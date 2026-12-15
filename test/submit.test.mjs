@@ -109,6 +109,11 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   assert.equal(summary.thinking, 'max');
   assert.equal(summary.costSource, 'estimated');
   assert.equal(summary.costUsd, entry.metadata.costUsd);
+  writeFileSync(manifest, JSON.stringify({ ...entry, metadata: { ...entry.metadata, thinking: 'xhigh', maxThinking: 'XHigh' } }));
+  const native = bundle(manifest);
+  assert.equal(native.summary.thinking, 'xhigh');
+  assert.equal(native.summary.maxThinking, 'xhigh');
+  assert.equal(JSON.parse(native.files.get('run.json')).metadata.maxThinking, 'xhigh');
   writeFileSync(manifest, JSON.stringify({ ...entry, metadata: { ...entry.metadata, costUsd: null } }));
   assert.throws(retry, /costUsd/);
   writeFileSync(manifest, JSON.stringify(entry));

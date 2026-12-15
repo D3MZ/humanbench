@@ -4,7 +4,29 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { stageSubmission } from '../submission.mjs';
+import { publicTrace, summarize } from '../build.mjs';
+import { requireMaximumThinking, stageSubmission } from '../submission.mjs';
+
+test('new entries must use maximum thinking for every assistant turn', () => {
+  const check = (thinking, maxThinking) => requireMaximumThinking({ thinking, maxThinking });
+  check('max');
+  check('fixed');
+  for (const native of ['xhigh', 'high', 'on']) {
+    check(native, native);
+    assert.throws(() => check(native, 'max'), /maximum thinking/);
+    assert.throws(() => check(native), /maximum thinking/);
+  }
+  for (const level of ['off', 'low', 'medium', 'mixed', 'unknown']) {
+    assert.throws(() => check(level, level), /maximum thinking/);
+  }
+  const assistant = { role: 'assistant', content: 'Answer' };
+  const trace = publicTrace(JSON.stringify([
+    { role: 'user', content: 'Build' }, assistant,
+    { type: 'thinking_level_change', thinkingLevel: 'low' }, assistant,
+  ]));
+  const run = summarize(trace, { model: 'test', thinking: 'max', costUsd: 1, endedAt: '2026-01-01' });
+  assert.throws(() => requireMaximumThinking(run), /maximum thinking/);
+});
 
 test('only the four new regular files from the expected PR are eligible', t => {
   const repo = mkdtempSync(join(tmpdir(), 'submission-'));

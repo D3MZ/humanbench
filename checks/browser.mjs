@@ -11,8 +11,9 @@ test('long model names cannot push the thinking level off phone previews', async
   const browser = await chromium.launch({ headless: true, chromiumSandbox: true, executablePath: process.env.CHROMIUM_PATH });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 320, height: 680 }, serviceWorkers: 'block' });
-  const catalog = ['off', 'max'].map(thinking => ({
-    id: thinking, thinking, model: 'Long model name with quantization '.repeat(4), title: 'Study',
+  const catalog = ['off', 'max', 'xhigh'].map(thinking => ({
+    id: thinking, thinking, maxThinking: thinking === 'xhigh' ? thinking : undefined,
+    model: 'Long model name with quantization '.repeat(4), title: 'Study',
     preview: 'preview.webp', gzipBytes: 128, endedAt: '2026-01-01T00:00:00Z',
   }));
   await page.route('**/*', route => {
@@ -25,7 +26,7 @@ test('long model names cannot push the thinking level off phone previews', async
   await page.goto('https://gallery.invalid/index.html');
   const labels = page.locator('.preview .thinking');
   await labels.first().waitFor({ timeout: 5000 });
-  assert.deepEqual(await labels.allInnerTexts(), ['Thinking: Off', 'Thinking: Max']);
+  assert.deepEqual(await labels.allInnerTexts(), ['Thinking: Off', 'Thinking: Max', 'Thinking: Max (XHigh)']);
   assert(await labels.evaluateAll(nodes => nodes.every(node => {
     const label = node.getBoundingClientRect();
     const image = node.closest('.preview').getBoundingClientRect();

@@ -79,7 +79,8 @@ function tokens(row) {
 
 function thinkingLabel(run) {
   const level = run.thinking || 'unreported'; // Older cached catalogs can lack this field.
-  return level === 'xhigh' ? 'XHigh' : level.charAt(0).toUpperCase() + level.slice(1);
+  const label = level === 'xhigh' ? 'XHigh' : level.charAt(0).toUpperCase() + level.slice(1);
+  return level === run.maxThinking && ['xhigh', 'high', 'on'].includes(level) ? `Max (${label})` : label;
 }
 
 function card(run) {

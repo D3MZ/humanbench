@@ -294,6 +294,10 @@ export function bundle(path, prepared = false) {
   }
   const summary = { id, title, preview, ...size, ...summarize(trace, metadata) };
   metadata.thinking = summary.thinking;
+  if (Object.hasOwn(data.metadata ?? {}, 'maxThinking')) {
+    metadata.maxThinking = thinkingLevel(data.metadata.maxThinking, 'metadata.maxThinking');
+    summary.maxThinking = metadata.maxThinking;
+  }
   const run = { id, title, description, entry: 'entry.txt', preview, trace: 'trace.json', metadata };
   const files = new Map([
     ['run.json', Buffer.from(json(run))],
@@ -339,6 +343,7 @@ export function build(source, site) {
   }
   catalog.sort((a, b) => b.endedAt.localeCompare(a.endedAt));
   writeFileSync(join(site, 'catalog.json'), json(catalog));
+  return catalog;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)

@@ -152,7 +152,9 @@ Add exactly four files under `submissions/<name>/` in [HumanBench64](https://git
 - `trace.json` — full public message array, including tool calls and results
 - [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.thinking`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
 
-Report the actual thinking setting (e.g. `"max"`, `"xhigh"`, `"off"`, or `"fixed"` if not configurable). The gallery uses `thinking_level_change` events when present, otherwise `metadata.thinking`. Include the setting, never private reasoning.
+Use `"max"` for maximum thinking or `"fixed"` if the model has no thinking control. If the highest setting is called `"xhigh"`, `"high"` or `"on"`, report that setting and set `metadata.maxThinking` to the same value. For example: `"thinking": "xhigh", "maxThinking": "xhigh"`.
+
+The check uses the `thinking_level_change` in effect for each assistant turn, falling back to `metadata.thinking` before the first change. New submissions with lower or mixed levels fail the check. Include the setting, never private reasoning.
 
 Remove sensitive data from all files. 
 Get my approval before opening a PR against `main` and share the URL.
