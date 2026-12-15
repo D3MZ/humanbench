@@ -3,7 +3,8 @@ import MarkdownIt from 'markdown-it';
 import { isUtf8 } from 'node:buffer';
 import { gzipSync } from 'node:zlib';
 import { cpSync, existsSync, readdirSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const LIMIT = 65_536;
@@ -189,7 +190,7 @@ export function bundle(path, prepared = false) {
     data.preview = names[1];
     data.trace = names[3];
   }
-  const { id } = data;
+  const id = prepared ? data.id : createHash('sha256').update(basename(dirname(path))).digest('hex').slice(0, 24);
   check(typeof id === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(id), 'id must be a lowercase slug (1–63 characters)');
   const title = label(data.title, 'title', 80);
   const description = label(data.description, 'description', 3000);
@@ -239,8 +240,7 @@ export function build(source, site) {
     for (const item of readdirSync(source, { withFileTypes: true })) {
       check(item.isDirectory(), 'Expected only submission directories');
       const run = bundle(join(source, item.name, 'run.json'));
-      check(run.summary.id === item.name, 'Folder must match run ID');
-      check(!catalog.some(row => row.id === item.name), 'Duplicate run ID');
+      check(!catalog.some(row => row.id === run.summary.id), 'Duplicate run ID');
       catalog.push(run.summary);
       runs.push(run);
     }

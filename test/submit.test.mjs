@@ -64,7 +64,7 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   const root = mkdtempSync(join(tmpdir(), 'humanbench-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const src = join(root, 'submissions');
-  const dir = join(src, 'my-run');
+  const dir = join(src, 'Human Study #1 🐈');
   const site = join(root, 'site');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'run.json'), readFileSync('docs/example.json'));
@@ -75,9 +75,9 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   const page = readFileSync(join(site, 'index.html'), 'utf8');
   assert.equal(page.match(/<table>/g)?.length, 4);
   assert.doesNotMatch(page, /<textarea|id="edit"|id="reset"|class="details"/);
-  const row = JSON.parse(readFileSync(join(site, 'catalog.json'))).find(r => r.id === 'my-run');
+  const row = JSON.parse(readFileSync(join(site, 'catalog.json'))).find(r => r.title === 'Human study');
   assert.equal(row.costUsd, 0.45);
-  const out = join(site, 'runs/my-run');
+  const out = join(site, 'runs', row.id);
   assert.deepEqual(readdirSync(out).sort(), ['entry.txt', 'preview.webp', 'run.json', 'trace.json']);
   assert.equal(readFileSync(join(out, 'entry.txt'), 'utf8'), '<html>hello</html>');
   const retry = () => build(src, join(root, 'retry'));
