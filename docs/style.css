@@ -23,7 +23,7 @@ button { display: inline-flex; align-items: center; justify-content: center; min
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid #83baab; outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.masthead, h1, .prompt-tools, .caption, .toolbar, .trace-tools, .downloads {
+.masthead, h1, .prompt-tools, .toolbar, .trace-tools, .downloads {
   display: flex;
   align-items: center;
 }
@@ -41,52 +41,48 @@ h1 { gap: .6rem; font-size: 1.45rem; letter-spacing: -.05em; }
 
 #status { padding: 2.5rem 1rem; color: var(--muted); text-align: center; }
 #more { margin: 2rem auto 0; display: flex; }
-#gallery { display: flex; flex-wrap: wrap; align-items: start; gap: 2rem 1.5rem; }
-.submission { flex: 1 1 0; min-width: min(100%, 20rem); container-type: inline-size; color: var(--ink); border-radius: .85rem; }
-.preview { position: relative; border-radius: .85rem; overflow: hidden; background: var(--paper); }
-.preview img { display: block; width: 100%; aspect-ratio: auto 9 / 16; object-fit: contain; max-height: 75svh; }
+#gallery { display: flex; flex-wrap: wrap; align-items: start; gap: 1rem; }
+.submission { flex: 1 1 0; min-width: min(100%, 20rem); container-type: inline-size; color: white; border-radius: .85rem; }
+.preview { position: relative; border-radius: inherit; overflow: hidden; background: #102022; }
+.preview img { display: block; width: 100%; aspect-ratio: auto 9 / 16; object-fit: contain; max-height: max(24rem, 75svh); }
 .submission:only-child img { aspect-ratio: auto 16 / 9; max-height: none; }
 .metrics {
+  position: absolute;
+  inset: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: .4em min(.8em, 2cqi);
-  padding: .6em .25em;
-  font: 500 clamp(.7rem, 3.35cqi, .875rem)/1.3 ui-monospace, Menlo, monospace;
+  gap: .35em min(.8em, 1.7cqi);
+  padding: .65em .35em 1.6em;
+  font: 500 clamp(.65rem, 3.55cqi, .875rem)/1.3 ui-monospace, Menlo, monospace;
   color: #f5faf9;
-  background: #102022;
+  background: linear-gradient(#041012fa, #041012ed 58%, transparent);
 }
 .metrics b { color: #8fdcc7; font-weight: 600; }
 .metrics .cost { color: #adf4d8; }
-.metrics .cost:not(:first-child), .metrics .cost + span { padding-left: .8em; border-left: 1px solid #ffffff38; }
-.caption { padding-top: .85rem; gap: 1rem; font-size: .925rem; overflow-wrap: anywhere; }
-.caption h2 { font-size: 1.1rem; }
-.name, time { color: var(--muted); font-weight: 400; }
-time { margin-left: auto; white-space: nowrap; }
-@container (min-width: 60rem) {
-  .metrics {
-    position: absolute;
-    top: .8cqi;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: 95%;
-    padding: .45em .85em;
-    border: 1px solid #ffffff29;
-    border-radius: .65em;
-    font-size: clamp(.75rem, 1.2cqi, .9375rem);
-    background: #081416e8;
-  }
+.metrics .cost:not(:first-child), .metrics .cost + span { padding-left: min(.8em, 1.7cqi); border-left: 1px solid #ffffff38; }
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .15rem .55rem;
+  padding: clamp(1.25rem, 8cqi, 2.8rem) clamp(.8rem, 4cqi, 1.25rem) clamp(.6rem, 3cqi, .85rem);
+  background: linear-gradient(transparent, #041012e8 46%, #041012fa);
+  font-size: clamp(.75rem, 3.65cqi, .875rem);
+  line-height: 1.35;
+  text-shadow: 0 1px 3px #0008;
 }
-@container (max-width: 42rem) {
-  .caption { flex-wrap: wrap; gap: .1rem .7rem; font-size: .85rem; padding-top: .65rem; }
-  .caption h2 { font-size: 1rem; }
-  .name { order: 1; width: 100%; }
-}
+.caption h2 { font-size: clamp(1rem, 4.8cqi, 1.2rem); }
+.caption h2, .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.name, .caption time { color: #d5dfdc; font-weight: 400; }
+.caption time { text-align: right; white-space: nowrap; }
+.caption svg { grid-area: 1 / 2; justify-self: end; width: 1rem; height: 1rem; }
 @media (hover: hover) {
   .prompt-tools button:hover, .filled:hover { background: #004e3c; }
-  .submission:hover h2, .submission:hover svg { color: var(--accent); }
+  .submission:hover h2, .submission:hover svg { color: #adf4d8; }
   dialog a:hover, #more:hover { text-decoration: underline; text-underline-offset: .22em; }
 }
 
