@@ -1,0 +1,10 @@
+{
+  "title": "Meridian · anatomical study",
+  "description": "An interactive procedural WebGL study with selectable anatomical meshes, independent layer controls, free-angle clipping, pose and morphology controls. Simplified illustrative geometry, not scan-derived or clinically validated. Surface mode includes an opaque garment. See Body → Notes for coverage and limitations.",
+  "metadata": {
+    "model": "GPT-6.3 Astra",
+    "endedAt": "2026-12-15T16:12:45.333Z",
+    "costUsd": 1.8175959999999998,
+    "costSource": "estimated"
+  }
+}
