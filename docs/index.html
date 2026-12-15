@@ -13,10 +13,10 @@
 </head>
 <body>
   <header class="masthead">
-    <h1><img src="mark.svg" width="32" height="32" alt="">HumanBench64</h1>
+    <h1><img src="mark.svg" width="32" height="32" alt=""><!-- title --></h1>
     <p>AI's ability to model a human in 64KB (gzipped)</p>
     <div class="prompt-tools">
-      <button id="read" aria-haspopup="dialog" aria-label="View prompt">Prompt</button>
+      <button id="read" aria-haspopup="dialog">Add your entry</button>
       <button class="copy" aria-label="Copy prompt" title="Copy prompt">
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 4V3a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1h1"/></svg>
         <span role="status"></span>
@@ -48,12 +48,13 @@
   </template>
 
   <pre id="source" hidden><!-- source --></pre>
-  <dialog id="instructions" aria-labelledby="prompt-title" closedby="any">
+  <dialog id="instructions" aria-labelledby="prompt-title" aria-describedby="entry-help" closedby="any">
     <header class="toolbar">
-      <h2 id="prompt-title"><!-- title --> prompt</h2>
-      <button class="copy filled"><span aria-live="polite">Copy</span></button>
+      <h2 id="prompt-title">Add your entry</h2>
+      <button class="copy filled"><span aria-live="polite">Copy prompt</span></button>
       <button class="close" aria-label="Close" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg></button>
     </header>
+    <p id="entry-help">Paste this prompt into a new AI agent session to build and submit your entry.</p>
     <div id="prompt" tabindex="0"><!-- markdown --></div>
   </dialog>
 

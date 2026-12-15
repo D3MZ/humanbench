@@ -32,10 +32,10 @@ button { display: inline-flex; align-items: center; justify-content: center; min
 h1 { gap: .6rem; font-size: 1.45rem; letter-spacing: -.05em; }
 .masthead p { color: var(--muted); text-wrap: balance; }
 .masthead a { display: grid; place-items: center; min-height: 2.3rem; }
-.prompt-tools { margin-left: auto; border: 1px solid var(--line); border-radius: .55rem; }
-.prompt-tools button { color: var(--ink); border-radius: inherit; }
+.prompt-tools { margin-left: auto; border-radius: .55rem; background: var(--accent); }
+.prompt-tools button { color: white; white-space: nowrap; }
 #read { padding: 0 .9rem; border-radius: .5rem 0 0 .5rem; }
-.prompt-tools .copy { position: relative; width: 2.6rem; border-left: 1px solid var(--line); border-radius: 0 .5rem .5rem 0; }
+.prompt-tools .copy { position: relative; width: 2.6rem; border-left: 1px solid #ffffff45; border-radius: 0 .5rem .5rem 0; }
 .copy [role=status]:not(:empty) { position: absolute; z-index: 1; top: 110%; background: var(--ink); color: white; padding: .25rem .6rem; font-size: .825rem; border-radius: .4rem; }
 .filled { color: white; background: var(--accent); border-radius: .5rem; }
 
@@ -85,15 +85,15 @@ time { margin-left: auto; white-space: nowrap; }
   .name { order: 1; width: 100%; }
 }
 @media (hover: hover) {
-  .prompt-tools button:hover { background: var(--paper); }
-  .filled:hover { background: #004e3c; }
+  .prompt-tools button:hover, .filled:hover { background: #004e3c; }
   .submission:hover h2, .submission:hover svg { color: var(--accent); }
   dialog a:hover, #more:hover { text-decoration: underline; text-underline-offset: .22em; }
 }
 
 .toolbar { gap: 1rem; }
 .toolbar h2 { margin-right: auto; }
-.toolbar .copy { min-width: 5rem; min-height: 2.25rem; padding: .3rem .65rem; font-size: .9rem; }
+.toolbar .copy { min-width: 6.75rem; min-height: 2.25rem; padding: .3rem .65rem; font-size: .9rem; }
+#entry-help { padding: .85rem 1.35rem; background: #edf5f2; color: var(--accent); font-size: .95rem; }
 #prompt { color: #38423f; }
 #prompt > * + *, #prompt li + li { margin-top: .85em; }
 #prompt h2 { color: var(--ink); margin-top: 1.5em; }
@@ -157,9 +157,14 @@ input[type=search] { flex: 1; min-width: 10rem; font: inherit; color: inherit; b
   h1 img { width: 1.4em; height: 1.4em; }
   #read { padding-inline: .6rem; }
   .prompt-tools .copy { width: 2.3rem; }
+  #entry-help { padding-inline: 1rem; }
   #panel, #prompt { padding: 1rem; }
   dialog .toolbar { padding: .55rem .9rem; gap: .6rem; }
   dialog h2 { font-size: 1rem; }
   dialog nav { gap: .65rem; font-size: .825rem; }
   dialog[data-view="play"] { width: 100vw; height: 100dvh; border-radius: 0; }
+}
+@media (max-width: 24rem) {
+  #read { border-radius: inherit; font-size: .82rem; padding-inline: .5rem; }
+  .prompt-tools .copy { display: none; }
 }
