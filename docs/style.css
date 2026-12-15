@@ -14,13 +14,13 @@
 body { width: min(95%, 96rem); margin: 0 auto; padding: 0 0 4rem; }
 body:has(dialog[open]) { overflow: hidden; }
 h1, h2, h3, p, dl, dd, pre { margin: 0; }
-h1, h2, h3, label, strong { font-weight: 620; }
+h1, h2, h3, strong { font-weight: 620; }
 h2 { font-size: 1.15rem; letter-spacing: -.025em; }
 h3 { font-size: 1rem; letter-spacing: -.01em; }
 svg { width: 1.15em; height: 1.15em; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 a, button { font: inherit; color: var(--accent); font-weight: 530; text-decoration: none; cursor: pointer; }
-button, input, textarea { appearance: none; background: none; border: 0; padding: 0; }
-button, nav a, .actions a, label, h1 { display: inline-flex; align-items: center; gap: .45rem; }
+button, input { appearance: none; background: none; border: 0; padding: 0; }
+button, nav a, .actions a, h1 { display: inline-flex; align-items: center; gap: .45rem; }
 button { min-height: 2.2rem; justify-content: center; }
 button:disabled { opacity: .55; cursor: default; }
 [hidden], :is(.badges, .corner) > :empty { display: none !important; }
@@ -45,26 +45,30 @@ nav a { color: inherit; }
   padding: .9rem 1.25rem 1.1rem;
   box-shadow: 0 1px 3px #19322706;
 }
-.editor:has(textarea:focus) { border-color: #7fa79e; box-shadow: 0 0 0 2px #00624c12; }
+.editor .toolbar { justify-content: space-between; }
+.editor .toolbar h2 { font-size: 1.25rem; letter-spacing: -.04em; }
 .toolbar { gap: 1rem; }
-label { margin-right: auto; letter-spacing: -.015em; }
-label svg { color: var(--accent); stroke-width: 2; }
 .editor button { font-size: .9rem; }
 .filled { padding: .4rem 1rem; background: var(--accent); color: white; border-radius: .55rem; }
 #copy { min-width: 6rem; }
-textarea {
-  display: block;
-  margin-top: .55rem;
-  width: 100%;
-  font: inherit;
-  font-size: .965rem;
-  color: #38423f;
-  resize: vertical;
-  min-height: 4.9em;
+#prompt {
+  margin-top: .9rem;
+  padding-right: .5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
   max-height: max(20rem, 50vh);
-  caret-color: var(--accent);
+  color: #38423f;
+  font-size: .965rem;
 }
-textarea:focus-visible { outline: none; color: var(--ink); }
+#prompt > * + *, #prompt li + li { margin-top: .85em; }
+#prompt h2 { color: var(--ink); margin-top: 1.5em; }
+#prompt table { width: 100%; border-collapse: collapse; font-size: .92em; }
+#prompt th, #prompt td { padding: .45rem .55rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+#prompt th { background: #edf5f2; color: var(--accent); }
+#prompt td:first-child { width: 36%; font-weight: 530; }
+#prompt ol { padding-left: 1.4rem; }
+#prompt code { background: var(--paper); padding: .1em .2em; }
+#prompt a { text-decoration: underline; text-underline-offset: .15em; }
 .submissions { margin-top: 2.1rem; }
 .submissions h2 { margin-bottom: .95rem; }
 #count { font-size: .9rem; letter-spacing: 0; color: var(--muted); font-weight: 480; margin-left: .25rem; }
@@ -167,7 +171,7 @@ input[type=search] { flex: 1; min-width: 10rem; font: inherit; color: inherit; b
     margin-top: clamp(.75rem, 2.4vw, 2.65rem);
   }
   main:has(#gallery > :only-child) .editor { grid-column: 2; padding: 1.25rem 1.45rem 1.35rem; }
-  main:has(#gallery > :only-child) textarea { margin-top: 1rem; max-height: max(25rem, 70vh); }
+  main:has(#gallery > :only-child) #prompt { margin-top: 1rem; max-height: max(25rem, 70vh); }
   .submissions:has(article:only-child) { grid-area: 1 / 1; margin-top: 0; }
   .submissions:has(article:only-child) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   article:only-child .preview { border-radius: 1rem; padding: .85rem; }
@@ -198,8 +202,7 @@ input[type=search] { flex: 1; min-width: 10rem; font: inherit; color: inherit; b
   nav, .toolbar { gap: .8rem; }
   .editor, #panel { padding: .85rem; }
   #copy { min-width: 4.6rem; padding: .3rem .55rem; }
-  label { font-size: .95rem; gap: .25rem; }
-  textarea { font-size: 1rem; line-height: 1.45; max-height: max(22rem, 54svh); }
+  #prompt { font-size: 1rem; line-height: 1.45; max-height: max(22rem, 54svh); }
   .submissions { margin-top: 1.5rem; }
   .submissions h2 { margin-bottom: .7rem; }
   .metrics { font-size: .84rem; }
@@ -212,9 +215,7 @@ input[type=search] { flex: 1; min-width: 10rem; font: inherit; color: inherit; b
 @media (max-width: 400px) {
   body { width: calc(100% - 1.5rem); }
   .masthead nav { gap: .7rem; font-size: .78rem; }
-  label svg { display: none; }
   .editor .toolbar { gap: .45rem; }
-  label { font-size: .9rem; }
   .actions { font-size: .875rem; }
   .metrics { font-size: .775rem; }
   .corner > *, .badges > * { font-size: .75rem; }

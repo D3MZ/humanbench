@@ -3,7 +3,7 @@ const num = n => n.toLocaleString('en-US');
 const date = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'medium' });
 const clock = iso => `${iso.slice(11, 16)} UTC`;
 const root = run => `runs/${run.id}/`;
-const prompt = $('#prompt');
+const source = $('#source');
 const gallery = $('#gallery');
 const more = $('#more');
 const dialog = $('dialog');
@@ -32,57 +32,26 @@ async function load(path, signal) {
 }
 
 let copyTimer;
-function updateEditor() {
-  clearTimeout(copyTimer);
-  $('#copy span').textContent = 'Copy';
-  $('#reset').hidden = prompt.value === prompt.defaultValue;
-  $('#edit').hidden = !$('#reset').hidden;
-  $('#copy').disabled = !prompt.value.trim();
-  prompt.style.height = '0px';
-  prompt.style.height = `${prompt.scrollHeight}px`;
-}
-prompt.addEventListener('input', updateEditor);
-window.addEventListener('resize', updateEditor);
-$('#edit').onclick = () => prompt.focus();
-$('#reset').onclick = () => {
-  prompt.value = prompt.defaultValue;
-  updateEditor();
-  prompt.focus();
-};
 $('#copy').onclick = async () => {
   const text = $('#copy span');
-  const instructions = prompt.value;
+  const instructions = source.textContent;
   try {
     await navigator.clipboard.writeText(instructions);
-    if (prompt.value !== instructions) return;
+    if (source.textContent !== instructions) return;
     text.textContent = 'Copied';
   } catch {
-    prompt.select();
+    source.hidden = false;
+    source.className = 'sr';
+    getSelection().selectAllChildren(source);
     let copied = false;
     try { copied = document.execCommand?.('copy'); } catch { /* keep the text selected */ }
-    text.textContent = copied ? 'Copied' : 'Selected';
+    source.hidden = true;
+    if (!copied) return location.assign('agents.md');
+    text.textContent = 'Copied';
   }
   clearTimeout(copyTimer);
   copyTimer = setTimeout(() => { text.textContent = 'Copy'; }, 2000);
 };
-
-async function loadPrompt() {
-  $('#prompt-error').hidden = true;
-  prompt.hidden = false;
-  try {
-    const text = await load('agents.md');
-    if (!text.trim()) throw new Error('Empty prompt');
-    prompt.defaultValue = text;
-    prompt.placeholder = '';
-    prompt.disabled = $('#edit').disabled = false;
-    updateEditor();
-  } catch {
-    prompt.hidden = true;
-    $('#prompt-error').hidden = false;
-  }
-}
-$('#retry-prompt').onclick = loadPrompt;
-loadPrompt();
 
 function elapsed(ms) {
   if (ms == null) return '';
@@ -102,7 +71,8 @@ function tokens(row) {
 function card(run) {
   const item = $('#card').content.firstElementChild.cloneNode(true);
   const find = name => item.querySelector(name);
-  for (const [view, title] of Object.entries(views)) {
+  for (const view of ['play', 'trace']) {
+    const title = views[view];
     const action = find(view === 'play' ? '.preview' : `.${view}`);
     action.href = `#${view}/${run.id}`;
     action.setAttribute('aria-label', `${title}: ${run.title}`);
@@ -293,8 +263,7 @@ try {
   $('#status').hidden = runs.length > 0;
   $('#status').textContent = 'No submissions yet. Copy the prompt above to try the benchmark.';
   nextBatch();
-  // A single entry shares its row with the prompt at desktop widths.
-  updateEditor();
+
 } catch {
   $('#status').hidden = false;
   const retry = element('button', 'Reload the gallery');

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import MarkdownIt from 'markdown-it';
 import { isUtf8 } from 'node:buffer';
 import { gzipSync } from 'node:zlib';
 import { cpSync, existsSync, readdirSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -246,6 +247,14 @@ export function build(source, site) {
   }
   mkdirSync(site);
   cpSync('docs', site, { recursive: true });
+  const md = new MarkdownIt();
+  const markdown = readFileSync('docs/agents.md', 'utf8');
+  const index = join(site, 'index.html');
+  const page = readFileSync(index, 'utf8')
+    .replace('<!-- title -->', () => md.renderInline(markdown.split('\n')[0].replace(/^# /, '')))
+    .replace('<!-- markdown -->', () => md.render(markdown.slice(markdown.indexOf('\n'))))
+    .replace('<!-- source -->', () => md.utils.escapeHtml(markdown));
+  writeFileSync(index, page);
   for (const { summary, files } of runs) {
     const folder = join(site, 'runs', summary.id);
     mkdirSync(folder);

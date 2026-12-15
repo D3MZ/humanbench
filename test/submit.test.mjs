@@ -72,6 +72,9 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   writeFileSync(join(dir, 'trace.json'), JSON.stringify(publicTrace(log)));
   writeFileSync(join(dir, 'preview.webp'), readFileSync('docs/runs/forma-01/preview.webp'));
   build(src, site);
+  const page = readFileSync(join(site, 'index.html'), 'utf8');
+  assert.equal(page.match(/<table>/g)?.length, 4);
+  assert.doesNotMatch(page, /<textarea|id="edit"|id="reset"|class="details"/);
   const row = JSON.parse(readFileSync(join(site, 'catalog.json'))).find(r => r.id === 'my-run');
   assert.equal(row.costUsd, 0.45);
   const out = join(site, 'runs/my-run');

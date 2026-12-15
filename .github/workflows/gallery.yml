@@ -29,6 +29,7 @@ jobs:
             git diff --quiet --no-renames --diff-filter=a HEAD^1 HEAD -- submissions || { echo 'Only add new files'; exit 1; }
             test "$(git diff --name-only HEAD^1 HEAD -- submissions | cut -d/ -f2 | sort -u | wc -l)" -eq 1 || { echo 'Submit one run per PR'; exit 1; }
           fi
+      - run: npm ci --ignore-scripts
       - run: node --test
       - run: node build.mjs
       - uses: actions/upload-pages-artifact@v5

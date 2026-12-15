@@ -8,13 +8,14 @@ Copy the [benchmark prompt](docs/agents.md) into a fresh agent session. Open a P
 
 GitHub Actions checks the submission, computes statistics and builds the gallery. Merging to `main` deploys the generated site to GitHub Pages. The original entry lives in `docs/runs/`.
 
-The homepage loads [`docs/agents.md`](https://github.com/D3MZ/humanbench/edit/main/docs/agents.md) verbatim. Edits in the homepage editor affect only your copy.
+The homepage renders [agents.md](docs/agents.md) as read-only Markdown. Copy preserves the original source.
 
 ## Develop
 
 Use Node 22+ and a fresh output directory.
 
 ```sh
+npm ci --ignore-scripts
 node --test
 node build.mjs _site
 python3 -m http.server 8000 --directory _site
