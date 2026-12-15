@@ -75,7 +75,15 @@ Show how each edit changes surface shape, forces and motion under gravity, accel
 
 ## Appearance
 
-Focus on incorporating Anatomical geometry and asymmetry, physically based materials and lighting, global illumination, subsurface scattering, specular reflection, refraction, surface roughness, albedo variation, microgeometry, soft shadows, ambient occlusion, hair and eye rendering, tissue deformation, camera perspective, depth of field, exposure, tone mapping, and anti-aliasing.
+Keep every layer and cross-section true to life. Never exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.
+
+Match proportions, posture, silhouette and natural asymmetry to photographs and 3D scans of real people. Use human dissection photographs as references for exposed tissue. Let the visibility of veins reflect their depth, the overlying skin and fat, and the degree of exertion.
+
+Shape each muscle in 3D from origin to insertion. Show how muscles wrap around bone, overlap, flatten against neighbouring tissues and blend into tendons. Preserve soft contours at rest and let definition change with load. Avoid repeated rounded shapes, uniform bright red and deep grooves between muscles.
+
+Keep striations subtle at full-body scale. Up close, reveal the grain of fibre bundles, fine vessels, translucent fascia and the moist sheen of connective tissue.
+
+Use physically based materials and lighting, global illumination, subsurface scattering, specular reflection, refraction, surface roughness, albedo variation, microgeometry, soft shadows, ambient occlusion, hair and eye rendering, tissue deformation, camera perspective, depth of field, exposure, tone mapping and anti-aliasing.
 
 Aim for photorealism. Research and model all sex characteristics explicitly. Make each independently adjustable.
 
@@ -86,8 +94,6 @@ Choose and cite your anatomical references. Audit every region from head to toes
 Give each instance a stable ID, selectable label, name, aliases, side, parent, geometry and attachment IDs. Report presence, geometry, properties and test results for both male and female presets. Mark presence as present, absent with evidence, variant or unknown.
 
 Report expected, labelled, meshed, connected, parameterized and validated counts by model and region. List unmatched IDs, duplicates, missing properties, simplified behaviours and reasons for exclusions.
-
-Fit the eight supplied views to one character with a pose per view. Flag conflicting hand orientations and arm positions. Use the comic for expression and styling only.
 
 ## Parametric generation
 
