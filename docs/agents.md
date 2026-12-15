@@ -119,9 +119,13 @@ Check mesh and time-step convergence, mass balance, attachment drift, penetratio
 
 Design for mobile first. Keep controls intuitive and unobtrusive. Follow Apple’s Human Interface Guidelines and use native phone interactions before adding sliders, button bars or other on-screen controls.
 
-## Test and submit your run
+## Submit
 
-1. Test the HTML offline in an iframe with `sandbox="allow-scripts"`. Start on a phone-sized portrait viewport, then test landscape and desktop. Verify the file is at most 65,536 bytes compressed with gzip level 9.
-2. Save a 9:16 portrait screenshot of the initial phone view. Record the full public trace as a JSON array of messages, including tool calls and results. Exclude sensitive data.
-3. In [HumanBench64](https://github.com/D3MZ/humanbench), add a folder under `submissions/`. Name it anything. Include only `index.html`, `preview.webp` (or `preview.png` or `preview.jpg`), `trace.json` and [run.json](https://d3mz.github.io/humanbench/example.json). Supply `metadata.model`, `metadata.endedAt` in UTC and `metadata.costUsd` (or null) when missing from the trace.
-4. Review all four files for sensitive data. Get my approval before pushing. Open a pull request against `main`, share its URL and fix any failed checks. GitHub Actions builds the catalog and publishes the run after merge.
+Add exactly four files under `submissions/<name>/` in [HumanBench64](https://github.com/D3MZ/humanbench).
+
+- `index.html` — self-contained model, ≤65,536 bytes gzipped
+- `preview.{webp,png,jpg}` — 9:16 screenshot of the initial phone view
+- `trace.json` — full public message array, including tool calls and results
+- [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.endedAt` (UTC) and `metadata.costUsd` (`null` if unknown) where missing from the trace
+
+Remove sensitive data from all files. Get my approval before pushing. Open a PR against `main` and share the URL.
