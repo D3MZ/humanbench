@@ -1,10 +1,15 @@
 {
   "title": "HumanBench64 — Luna 6 Max",
-  "description": "Offline, mobile-first anatomical atlas prototype with front/back clinical SVG, 12 removable overlays, 30 named adipose labels, 336 selectable example records and a simplified muscle force/torque calculator. Coverage is explicitly partial: no 3D meshes, rig connections, validated mechanics or supplied pose views.",
+  "description": "Offline, mobile-first anatomical atlas prototype with front/back clinical SVG, 12 removable overlays, 30 named adipose labels, 336 selectable example records and a simplified muscle force/torque calculator. Coverage is explicitly partial: no 3D meshes, rig connections, validated mechanics or supplied pose views. The coordinator appended clinical rendering and isolation instructions and exported the public trace. Usage covers the entire CLI run, including PR preparation. Input excludes cached reads.",
   "metadata": {
     "model": "gpt-6-luna",
     "thinking": "max",
-    "endedAt": "2026-12-15T04:07:15Z",
-    "costUsd": null
+    "endedAt": "2026-12-15T04:10:10Z",
+    "costUsd": null,
+    "inputTokens": 292913,
+    "cacheRead": 13016890,
+    "outputTokens": 146656,
+    "cacheWrite": 0,
+    "durationMs": 3083000
   }
 }
