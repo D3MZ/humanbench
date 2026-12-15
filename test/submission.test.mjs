@@ -29,10 +29,11 @@ test('new entries must use maximum thinking for every assistant turn', () => {
 });
 
 test('direct gallery pushes follow the same thinking rule as PRs', () => {
-  // These six runs predate the rule. Pin their actual levels, not just a
+  // These submissions predate the rule. Pin their actual levels, not just a
   // cutoff date that a new submission could backdate.
   const historical = new Map([
     ['meridian', 'low'],
+    ['opus55-layered', 'xhigh'], // PR #13 opened before maxThinking was required.
     ['q4-ora-clinical', 'off'],
     ['q4-s-clinical', 'off'],
     ['q38-q8-resumed-clinical', 'off'],

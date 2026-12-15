@@ -2,11 +2,9 @@
 
 [HumanBench64](https://d3mz.github.io/humanbench/) challenges AI models to build the most complete, photorealistic model of the human body they can fit into **64 KB after gzip compression**. That includes bones, fat, muscles, organs, nerves, and a mobile interface for exploring them.
 
-[RTX 3090 benchmark report](https://d3mz.github.io/humanbench/reports/rtx-3090-20261215/) — 11 local variants, all 29 requests, and estimated OpenRouter costs. Five variants passed the startup checks, which don't measure anatomical accuracy.
-
 ## How to submit
 
-Anyone can enter. Use any prompts or references you like and iterate as often as you want. There is no token budget. Use the model’s native context window, compact and continue as needed, and count every request. Only the finished HTML must fit in 64 KB gzipped.
+Each PR adds only `index.html`, `preview.png` (or `.jpg` or `.webp`), `run.json` and `trace.json` under one new `submissions/<run>/` directory. Keep results in that bundle. The gallery builds automatically. Use any prompts or references you like and iterate as often as you want. There is no token budget. Use the model’s native context window, compact and continue as needed, and count every request. Only the finished HTML must fit in 64 KB gzipped.
 
 1. Give your favorite agent the [starter prompt](docs/agents.md). Feel free to customize it.
 2. Run at the model’s highest thinking level. Include the actual setting in the public trace or [`metadata.thinking`](docs/example.json), along with estimated API costs and input and output token counts. If the model calls its maximum `xhigh`, `high` or `on`, specify that in [`metadata.maxThinking`](docs/agents.md#submit) too. The gallery labels each preview automatically.

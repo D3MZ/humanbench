@@ -1,17 +1,36 @@
 name: Submission
 on:
-  pull_request_target:
-    branches: [main]
-    paths: ['submissions/**']
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+  workflow_run:
+    workflows: ['Submission request']
+    types: [completed]
 
 permissions: {}
 
 jobs:
+  identify:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      number: ${{ steps.lookup.outputs.number }}
+    steps:
+      # Fork runs can have an empty pull_requests array. Resolve from GitHub,
+      # never from a file or output supplied by the contributor.
+      - id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?base=main&state=open&per_page=100" |
+            jq -rs --arg sha "$HEAD_SHA" --arg repo "$HEAD_REPO" '
+              add[] | select(.head.sha == $sha and .head.repo.full_name == $repo and .draft == false)
+              | "number=\(.number)"' >> "$GITHUB_OUTPUT"
+
   validate:
-    if: >-
-      !github.event.pull_request.draft &&
-      (github.event.action != 'edited' || github.event.changes.base != null)
+    needs: identify
+    if: needs.identify.outputs.number != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -20,6 +39,7 @@ jobs:
       # Only check out trusted main. The proposed merge is inspected as data.
       - uses: actions/checkout@v7
         with:
+          ref: refs/heads/main
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -29,8 +49,8 @@ jobs:
       - name: Validate the proposed submission and build the gallery
         id: check
         env:
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ needs.identify.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           git fetch --no-tags --no-recurse-submodules --depth=2 origin \
             "refs/pull/$PR/merge:refs/check/merge" refs/heads/main:refs/check/base
@@ -43,7 +63,7 @@ jobs:
         run: bash checks/offline.sh render.mjs "$RUN_ID"
 
   auto-merge:
-    needs: validate
+    needs: [identify, validate]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -55,8 +75,8 @@ jobs:
       - name: Merge only the tested revision and publish the updated gallery
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ needs.identify.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"
           current=$(gh api "$endpoint")

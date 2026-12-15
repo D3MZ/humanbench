@@ -1,0 +1,13 @@
+name: Submission request
+on:
+  pull_request:
+    branches: [main]
+    paths: ['submissions/**']
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions: {}
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Request validation on main"
