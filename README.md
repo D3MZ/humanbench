@@ -4,11 +4,11 @@
 
 ## Submit a run
 
-Copy the [benchmark prompt](docs/llms.txt) into a fresh agent session. Open a PR adding one folder under `submissions/<id>/` with `index.html`, a 9:16 phone preview (`preview.webp`, `preview.png` or `preview.jpg`), a public message array in `trace.json` and [run.json](docs/example.json). Match the folder name to the run ID. Review all files before pushing. PRs are public and automated credential checks are limited.
+Copy the [benchmark prompt](docs/agents.md) into a fresh agent session. Open a PR adding one folder under `submissions/<id>/` with `index.html`, a 9:16 phone preview (`preview.webp`, `preview.png` or `preview.jpg`), a public message array in `trace.json` and [run.json](docs/example.json). Match the folder name to the run ID. Review all files before pushing. PRs are public and automated credential checks are limited.
 
-GitHub Actions checks the submission, computes statistics and builds the gallery. Merging to `main` deploys the generated site to GitHub Pages. Leave `docs/catalog.json` and `docs/runs/` unchanged. They supply the original entry.
+GitHub Actions checks the submission, computes statistics and builds the gallery. Merging to `main` deploys the generated site to GitHub Pages. The original entry lives in `docs/runs/`.
 
-The homepage loads [`docs/llms.txt`](https://github.com/D3MZ/humanbench/edit/main/docs/llms.txt) verbatim. Edits in the homepage editor affect only your copy.
+The homepage loads [`docs/agents.md`](https://github.com/D3MZ/humanbench/edit/main/docs/agents.md) verbatim. Edits in the homepage editor affect only your copy.
 
 ## Develop
 

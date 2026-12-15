@@ -84,8 +84,11 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   assert.throws(retry, /files/);
 });
 
-test('published catalog matches each prepared run byte for byte', () => {
-  const catalog = JSON.parse(readFileSync('docs/catalog.json'));
+test('published catalog matches each prepared run byte for byte', t => {
+  const site = join(mkdtempSync(join(tmpdir(), 'gallery-')), 'site');
+  t.after(() => rmSync(join(site, '..'), { recursive: true, force: true }));
+  build(join(site, 'missing'), site);
+  const catalog = JSON.parse(readFileSync(join(site, 'catalog.json')));
   const ids = catalog.map(row => row.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const row of catalog) {

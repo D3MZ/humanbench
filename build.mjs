@@ -227,7 +227,11 @@ export function bundle(path, prepared = false) {
 }
 
 export function build(source, site) {
-  const catalog = JSON.parse(readFileSync('docs/catalog.json'));
+  const catalog = readdirSync('docs/runs').map(id => {
+    const { summary } = bundle(join('docs/runs', id, 'run.json'), true);
+    check(summary.id === id, 'Legacy folder must match run ID');
+    return summary;
+  });
   const runs = [];
   if (existsSync(source)) {
     check(lstatSync(source).isDirectory(), 'Invalid submissions directory');

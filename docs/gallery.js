@@ -70,7 +70,7 @@ async function loadPrompt() {
   $('#prompt-error').hidden = true;
   prompt.hidden = false;
   try {
-    const text = await load('llms.txt');
+    const text = await load('agents.md');
     if (!text.trim()) throw new Error('Empty prompt');
     prompt.defaultValue = text;
     prompt.placeholder = '';
