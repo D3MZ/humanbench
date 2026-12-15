@@ -272,7 +272,7 @@ export async function publish(folder, api = github()) {
   }
   tree.push({ path: 'docs/catalog.json', mode: '100644', type: 'blob', content: json([summary, ...catalog]) });
   const next = await api(`${dest}/git/trees`, { base_tree: head.commit.tree.sha, tree });
-  const message = `Add Humanbench run: ${id}`;
+  const message = `Add HumanBench64 run: ${id}`;
   const commit = await api(`${dest}/git/commits`, { message, tree: next.sha, parents: [head.sha] });
   const branch = `runs/${id}-${randomUUID().slice(0, 8)}`;
   await api(`${dest}/git/refs`, { ref: `refs/heads/${branch}`, sha: commit.sha });

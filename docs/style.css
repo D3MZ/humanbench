@@ -37,7 +37,7 @@ button:disabled { opacity: .55; cursor: default; }
 h1 { gap: .7rem; font-size: 1.65rem; letter-spacing: -.055em; line-height: 1.2; }
 .masthead p { color: var(--muted); font-size: .95rem; }
 nav { margin-left: auto; gap: 1.4rem; font-size: .925rem; }
-nav a { color: inherit; gap: .2rem; }
+nav a { color: inherit; }
 .editor {
   background: white;
   border: 1px solid var(--line);
@@ -58,7 +58,6 @@ textarea {
   width: 100%;
   font: inherit;
   font-size: .965rem;
-  line-height: 1.65;
   color: #38423f;
   resize: vertical;
   min-height: 4.9em;
@@ -73,7 +72,6 @@ textarea:focus-visible { outline: none; color: var(--ink); }
 #more { margin: 2rem auto 0; display: flex; }
 #gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.55vw; row-gap: 2rem; }
 article { min-width: 0; }
-.metrics h3 { display: none; }
 #panel > p { white-space: pre-line; }
 .preview {
   position: relative;
@@ -135,11 +133,8 @@ dialog [aria-current] { color: var(--accent); text-decoration: underline; text-u
 #close { color: inherit; font-size: 1.2rem; min-width: 2rem; margin-right: -.4rem; }
 #panel { padding: 1.35rem; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 #panel p { color: #414c47; }
-#panel > h3 { margin: 1.35rem 0 .25rem; }
 #panel a { text-decoration: underline; text-underline-offset: .2em; }
-#panel > p + p, #panel > pre { margin-top: .7rem; }
-pre, code { font: .86rem/1.55 ui-monospace, "SFMono-Regular", Consolas, monospace; }
-pre { background: var(--paper); padding: .8rem; border-radius: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre { font: .86rem/1.55 ui-monospace, "SFMono-Regular", Consolas, monospace; background: var(--paper); padding: .8rem; border-radius: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 dl { margin-top: 1rem; }
 dl > div { display: flex; justify-content: space-between; gap: 1rem; font-size: .93rem; padding: .53rem 0; border-bottom: 1px solid var(--line); }
 dt { color: var(--muted); flex-shrink: 0; }
@@ -160,9 +155,6 @@ input[type=search] { flex: 1; min-width: 10rem; font: inherit; color: inherit; b
 .event details { margin-top: .4rem; }
 /* Give one submission room to be seen without adding filler cards. */
 #gallery:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
-article:only-child .metrics h3 { display: block; margin-bottom: .35rem; overflow-wrap: anywhere; }
-.entry-name { display: inline-flex; align-items: baseline; gap: .4rem; color: var(--ink); font-weight: 610; }
-.entry-name svg { width: .8em; height: .8em; fill: var(--accent); stroke: var(--accent); flex-shrink: 0; }
 @media (min-width: 1101px) {
   #gallery:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -175,14 +167,13 @@ article:only-child .metrics h3 { display: block; margin-bottom: .35rem; overflow
     margin-top: clamp(.75rem, 2.4vw, 2.65rem);
   }
   main:has(#gallery > :only-child) .editor { grid-column: 2; padding: 1.25rem 1.45rem 1.35rem; }
-  main:has(#gallery > :only-child) textarea { margin-top: 1rem; max-height: max(25rem, 65vh); }
+  main:has(#gallery > :only-child) textarea { margin-top: 1rem; max-height: max(25rem, 70vh); }
   .submissions:has(article:only-child) { grid-area: 1 / 1; margin-top: 0; }
   .submissions:has(article:only-child) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   article:only-child .preview { border-radius: 1rem; padding: .85rem; }
   article:only-child :is(.corner, .badges) > * { font-size: .92rem; padding: .32rem .72rem; }
-  article:only-child .caption { margin-top: 1rem; align-items: baseline; }
+  article:only-child .caption { margin-top: 1rem; }
   article:only-child .metrics { font-size: .9125rem; }
-  article:only-child h3 { font-size: 1.15rem; letter-spacing: -.025em; }
   article:only-child .actions { font-size: 1rem; gap: 1.2rem; }
 }
 @media (max-width: 1100px) {
@@ -213,10 +204,6 @@ article:only-child .metrics h3 { display: block; margin-bottom: .35rem; overflow
   .submissions h2 { margin-bottom: .7rem; }
   .metrics { font-size: .84rem; }
   .actions { gap: .6rem; }
-  article:only-child .caption { display: grid; grid-template-columns: 1fr auto; row-gap: 0; }
-  article:only-child .metrics { display: contents; }
-  article:only-child h3 { grid-column: 1 / -1; }
-  article:only-child .actions { grid-area: 2 / 2 / 4 / 3; }
   dialog .toolbar { padding: .55rem .9rem; gap: .6rem; }
   dialog h2 { font-size: 1rem; }
   dialog nav { gap: .65rem; }
@@ -225,7 +212,7 @@ article:only-child .metrics h3 { display: block; margin-bottom: .35rem; overflow
 @media (max-width: 400px) {
   body { width: calc(100% - 1.5rem); }
   .masthead nav { gap: .7rem; font-size: .78rem; }
-  .masthead svg, label svg { display: none; }
+  label svg { display: none; }
   .editor .toolbar { gap: .45rem; }
   label { font-size: .9rem; }
   .actions { font-size: .875rem; }

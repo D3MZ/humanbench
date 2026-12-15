@@ -65,7 +65,24 @@ $('#copy').onclick = async () => {
   clearTimeout(copyTimer);
   copyTimer = setTimeout(() => { text.textContent = 'Copy'; }, 2000);
 };
-updateEditor();
+
+async function loadPrompt() {
+  $('#prompt-error').hidden = true;
+  prompt.hidden = false;
+  try {
+    const text = await load('llms.txt');
+    if (!text.trim()) throw new Error('Empty prompt');
+    prompt.defaultValue = text;
+    prompt.placeholder = '';
+    prompt.disabled = $('#edit').disabled = false;
+    updateEditor();
+  } catch {
+    prompt.hidden = true;
+    $('#prompt-error').hidden = false;
+  }
+}
+$('#retry-prompt').onclick = loadPrompt;
+loadPrompt();
 
 function elapsed(ms) {
   if (ms == null) return '';
@@ -90,8 +107,6 @@ function card(run) {
     action.href = `#${view}/${run.id}`;
     action.setAttribute('aria-label', `${title}: ${run.title}`);
   }
-  find('.entry-name span').textContent = run.title;
-  find('.entry-name').href = find('.preview').hash;
   find('img').src = root(run) + run.preview;
   find('.preview').title = run.title;
   find('time').dateTime = run.endedAt;
@@ -225,21 +240,17 @@ async function route() {
   pending?.abort();
   const [view, id] = location.hash.slice(1).split('/');
   const run = runs.find(item => item.id === id);
-  if (view !== 'submit' && (!run || !Object.hasOwn(views, view))) {
+  if (!run || !Object.hasOwn(views, view)) {
     panel.replaceChildren();
     dialog.close();
     return;
   }
   dialog.dataset.view = view;
-  $('#dialog-title').textContent = view === 'submit' ? 'How to submit' : run.title;
+  $('#dialog-title').textContent = run.title;
   const tabs = $('#tabs');
   tabs.replaceChildren();
   if (!dialog.open) dialog.showModal();
   panel.scrollTop = 0;
-  if (view === 'submit') {
-    panel.replaceChildren($('#guide').content.cloneNode(true));
-    return;
-  }
   for (const [page, title] of Object.entries(views)) {
     const tab = link(title, `#${page}/${id}`);
     if (page === view) tab.setAttribute('aria-current', 'page');
@@ -276,7 +287,7 @@ try {
   runs = await load('catalog.json');
   $('#count').textContent = num(runs.length);
   $('#status').hidden = runs.length > 0;
-  $('#status').textContent = 'No submissions yet. Copy the instructions above to try the benchmark.';
+  $('#status').textContent = 'No submissions yet. Copy the prompt above to try the benchmark.';
   nextBatch();
   // A single entry shares its row with the prompt at desktop widths.
   updateEditor();

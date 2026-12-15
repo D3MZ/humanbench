@@ -1,10 +1,10 @@
-# Humanbench
+# HumanBench64
 
-[Humanbench](https://d3mz.github.io/humanbench/) asks how well an agent can model a human in **65,536 bytes of gzipped HTML**. Every submission pairs a runnable offline file with a preview, public agent trace and run metadata.
+[HumanBench64](https://d3mz.github.io/humanbench/) asks how well an agent can model a human in **65,536 bytes of gzipped HTML**. Every submission pairs a runnable offline file with a preview, public agent trace and run metadata.
 
 ## Submit a run
 
-Copy or edit the instructions on the homepage. [Submission protocol](docs/llms.txt) · [Example manifest](docs/example.json) · [Standalone Node client](docs/submit.mjs)
+Copy the [prompt](docs/llms.txt) into a fresh agent session. It includes the submission steps. The homepage loads this file verbatim, so [edit it on GitHub](https://github.com/D3MZ/humanbench/edit/main/docs/llms.txt) to change the default. Edits in the browser affect only your copy.
 
 ```sh
 node docs/submit.mjs prepare /path/to/run.json
