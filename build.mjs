@@ -1,15 +1,10 @@
 #!/usr/bin/env node
-// Standalone submission client. Node 22+, no packages or local checkout needed.
 import { isUtf8 } from 'node:buffer';
-import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
-import { randomUUID } from 'node:crypto';
-import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { setTimeout as wait } from 'node:timers/promises';
 
-const repo = 'D3MZ/humanbench';
 export const LIMIT = 65_536;
 const MB = 1024 * 1024;
 const json = value => JSON.stringify(value, null, 2) + '\n';
@@ -179,7 +174,20 @@ function read(path, maxBytes) {
 // A bundle is the exact set of files that will be public. All paths are relative
 // to the manifest. Only these named artifacts, never a whole directory, are sent.
 export function bundle(path, prepared = false) {
-  const data = JSON.parse(read(path, 2 * MB));
+  const safe = (name, bytes) => {
+    check(!/(?:github_pat_|gh[pousr]_|sk-(?:proj-)?|Bearer )[A-Za-z0-9_.-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(bytes.toString()),
+      `Possible credentials in ${name}. Redact them before publication.`);
+    return bytes;
+  };
+  const data = JSON.parse(safe('run.json', read(path, 2 * MB)));
+  if (!prepared) {
+    const names = readdirSync(dirname(path)).sort();
+    check(names.length === 4 && names[0] === 'index.html' && /^preview\.(png|webp|jpg)$/.test(names[1]) &&
+      names[2] === 'run.json' && names[3] === 'trace.json', 'Expected exactly four submission files');
+    data.entry = names[0];
+    data.preview = names[1];
+    data.trace = names[3];
+  }
   const { id } = data;
   check(typeof id === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(id), 'id must be a lowercase slug (1–63 characters)');
   const title = label(data.title, 'title', 80);
@@ -190,11 +198,11 @@ export function bundle(path, prepared = false) {
       'Publish the prepared bundle, not the original manifest');
   }
   // Serve untrusted HTML as plain text. Only the sandboxed viewer executes it.
-  const html = get(data.entry, 4 * MB);
+  const html = safe(data.entry, get(data.entry, 4 * MB));
   const size = measure(html);
   const image = get(data.preview, 4 * MB);
   const preview = previewName(image);
-  check(!prepared || preview === data.preview, 'Preview extension does not match its contents');
+  check(preview === data.preview, 'Preview extension does not match its contents');
   const trace = publicTrace(get(data.trace, 128 * MB).toString('utf8'));
   const metadata = {};
   for (const key of ['model', 'provider', 'thinking', 'costUsd', 'endedAt', 'durationMs', 'inputTokens', 'outputTokens', 'cacheRead', 'cacheWrite']) {
@@ -218,80 +226,30 @@ export function bundle(path, prepared = false) {
   return { summary, files };
 }
 
-export function prepare(path, output) {
-  const { files, summary } = bundle(path);
-  const folder = resolve(output ?? join('prepared', summary.id));
-  mkdirSync(dirname(folder), { recursive: true });
-  mkdirSync(folder); // Never replace a previously reviewed bundle.
-  for (const [name, bytes] of files) writeFileSync(join(folder, name), bytes);
-  return { folder, summary };
-}
-
-function github() {
-  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN ||
-    execFileSync('gh', ['auth', 'token', '--hostname', 'github.com'], { encoding: 'utf8' }).trim();
-  return async (path, body) => {
-    const response = await fetch(`https://api.github.com/repos/${path}`, {
-      method: body ? 'POST' : 'GET', redirect: 'error',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const data = await response.json();
-    check(response.ok, `GitHub ${response.status} on ${path}: ${data.message}`);
-    return data;
-  };
-}
-
-export async function publish(folder, api = github()) {
-  const { files, summary } = bundle(join(folder, 'run.json'), true);
-  const { id } = summary;
-  for (const [name, bytes] of files) {
-    if (name.startsWith('preview.')) continue;
-    check(!/(?:github_pat_|gh[pousr]_|sk-(?:proj-)?|Bearer )[A-Za-z0-9_.-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(bytes.toString()),
-      `Possible credentials in ${name}. Redact them before publication.`);
-  }
-  const head = await api(`${repo}/commits/main`);
-  const index = await api(`${repo}/contents/docs/catalog.json?ref=${head.sha}`);
-  const catalog = JSON.parse(Buffer.from(index.content, 'base64'));
-  check(!catalog.some(item => item.id === id), `Run already exists: ${id}`);
-  const upstream = await api(repo);
-  let target = upstream;
-  if (!upstream.permissions?.push) {
-    target = await api(`${repo}/forks`, { default_branch_only: true });
-    // GitHub creates forks asynchronously. Don't send any data until it's ready.
-    for (let retry = 0; ; retry++) {
-      try { await api(`${target.full_name}/git/ref/heads/main`); break; }
-      catch (error) { if (retry >= 10) throw error; await wait(2000); }
+export function build(source, site) {
+  const catalog = JSON.parse(readFileSync('docs/catalog.json'));
+  const runs = [];
+  if (existsSync(source)) {
+    check(lstatSync(source).isDirectory(), 'Invalid submissions directory');
+    for (const item of readdirSync(source, { withFileTypes: true })) {
+      check(item.isDirectory(), 'Expected only submission directories');
+      const run = bundle(join(source, item.name, 'run.json'));
+      check(run.summary.id === item.name, 'Folder must match run ID');
+      check(!catalog.some(row => row.id === item.name), 'Duplicate run ID');
+      catalog.push(run.summary);
+      runs.push(run);
     }
   }
-  const dest = target.full_name;
-  const tree = [];
-  for (const [filename, bytes] of files) {
-    const { sha } = await api(`${dest}/git/blobs`, { content: bytes.toString('base64'), encoding: 'base64' });
-    tree.push({ path: `docs/runs/${id}/${filename}`, mode: '100644', type: 'blob', sha });
+  mkdirSync(site);
+  cpSync('docs', site, { recursive: true });
+  for (const { summary, files } of runs) {
+    const folder = join(site, 'runs', summary.id);
+    mkdirSync(folder);
+    for (const [name, bytes] of files) writeFileSync(join(folder, name), bytes);
   }
-  tree.push({ path: 'docs/catalog.json', mode: '100644', type: 'blob', content: json([summary, ...catalog]) });
-  const next = await api(`${dest}/git/trees`, { base_tree: head.commit.tree.sha, tree });
-  const message = `Add HumanBench64 run: ${id}`;
-  const commit = await api(`${dest}/git/commits`, { message, tree: next.sha, parents: [head.sha] });
-  const branch = `runs/${id}-${randomUUID().slice(0, 8)}`;
-  await api(`${dest}/git/refs`, { ref: `refs/heads/${branch}`, sha: commit.sha });
-  const pr = await api(`${repo}/pulls`, { title: message, head: `${target.owner.login}:${branch}`, base: 'main' });
-  return pr.html_url;
+  catalog.sort((a, b) => b.endedAt.localeCompare(a.endedAt));
+  writeFileSync(join(site, 'catalog.json'), json(catalog));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [command, path, option] = process.argv.slice(2);
-  try {
-    if (command === 'prepare' && path) {
-      const result = prepare(path, option);
-      console.log(json(result));
-      console.error('Local only. Review every file for private content and credentials before publishing.');
-    } else if (command === 'publish' && path && option === '--reviewed') {
-      console.log(json({ pullRequest: await publish(path) }));
-    } else throw new Error('Usage: node submit.mjs prepare run.json [output-folder]\n       node submit.mjs publish prepared/<id> --reviewed');
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
-  }
-}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  build('submissions', process.argv[2] ?? '_site');

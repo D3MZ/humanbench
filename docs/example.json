@@ -2,9 +2,6 @@
   "id": "my-run",
   "title": "Human study",
   "description": "Describe the editable anatomy, how to explore it, and any approximations or missing structures.",
-  "entry": "human.html",
-  "preview": "preview.webp",
-  "trace": "session.jsonl",
   "metadata": {
     "costUsd": null
   }
