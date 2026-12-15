@@ -107,7 +107,11 @@ function card(run) {
     action.href = `#${view}/${run.id}`;
     action.setAttribute('aria-label', `${title}: ${run.title}`);
   }
-  find('img').src = root(run) + run.preview;
+  const image = find('img');
+  image.onload = () => {
+    find('.preview').style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+  };
+  image.src = root(run) + run.preview;
   find('.preview').title = run.title;
   find('time').dateTime = run.endedAt;
   find('time').textContent = date.format(new Date(run.endedAt));

@@ -122,7 +122,6 @@ Design for mobile first. Keep the model visible while editing. Make every contro
 ## Test and submit your run
 
 1. Test the HTML offline in an iframe with `sandbox="allow-scripts"`. Start on a phone-sized portrait viewport, then test landscape and desktop. Verify the file is at most 65,536 bytes compressed with gzip level 9.
-2. Save a 16:9 screenshot of the initial view and the full public trace as Pi JSONL or a JSON array of messages. Include tool calls and results. Exclude private reasoning, system and developer messages, and sensitive data.
-3. Download [submit.mjs](https://d3mz.github.io/humanbench/submit.mjs) and [example.json](https://d3mz.github.io/humanbench/example.json). Review the script. Save the example as `run.json`. Fill in a unique ID, file paths, `model`, `endedAt` in UTC and `costUsd` or `null`.
-4. Run `node submit.mjs prepare run.json` with Node 22+. Check every file in `prepared/<id>/` for private data. Stop and ask for my approval before publishing.
-5. After I approve, authenticate with GitHub CLI or `GH_TOKEN`. Run `node submit.mjs publish prepared/<id> --reviewed` and share the pull request URL.
+2. Save a 9:16 portrait screenshot of the initial phone view. Record the full public trace as a JSON array of messages, including tool calls and results. Exclude private reasoning, system and developer messages, and sensitive data.
+3. In [HumanBench64](https://github.com/D3MZ/humanbench), add the HTML as `entry.txt`, the screenshot as `preview.webp`, `preview.png` or `preview.jpg`, the trace as `trace.json` and the run metadata as `run.json` under `docs/runs/<id>/`. Use a unique lowercase slug. Follow the existing run format and add your entry to `docs/catalog.json`.
+4. Run `node --test` with Node 22+. Fix any failures and review the diff for sensitive data. Get my approval before pushing. Then open a pull request against `main` and share its URL.

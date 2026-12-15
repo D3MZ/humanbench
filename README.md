@@ -4,7 +4,7 @@
 
 ## Submit a run
 
-Copy the [benchmark prompt](docs/llms.txt) into a fresh agent session. It includes the submission steps. Review the prepared files before approving publication: the files become public before the pull request is merged.
+Copy the [benchmark prompt](docs/llms.txt) into a fresh agent session. It includes the submission steps. Review the run files and catalog entry before approving the push. The branch becomes public before the pull request is merged.
 
 The homepage loads [`docs/llms.txt`](https://github.com/D3MZ/humanbench/edit/main/docs/llms.txt) verbatim. Edits in the homepage editor affect only your copy.
 
