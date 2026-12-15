@@ -1,0 +1,26 @@
+{
+  "title": "Parametric clinical anatomy explorer",
+  "description": "A self-contained, mobile-first procedural anatomy viewer with a pinned opaque clinical garment, front/oblique/side/rear orbit views, layered tissue overlays, cross-section controls, sex-linked presets, adjustable body and mechanics parameters, stable structure IDs, fat-compartment selection, coverage ledger, and in-app evidence/uncertainty trace. The renderer uses compact proxy geometry and deterministic ID ranges to fit the artifact budget; it is educational, not diagnostic, and does not claim full-resolution clinical meshes or individualized measurements.\n\nThis trial used permanent opaque clinical coverage. The runner captured the preview and public trace and estimated USD token cost at standard API rates. Local identifiers and binary attachments are omitted.",
+  "controls": "Tap layer rows, drag the figure to orbit, wheel/pinch to zoom, use Model sliders, toggle Cross section, tap Labels, and select named fat compartments. Clinical coverage remains pinned in all views.",
+  "limitations": "Proxy geometry, compact anatomy ledger, estimated biomechanics, and schematic internal/cross-sectional views. No photorealistic nudity. Exact anatomical variants, subject-specific scans, and microscopic structures require validated clinical datasets.",
+  "sources": [
+    "https://openstax.org/books/anatomy-and-physiology-2e/pages/9-introduction",
+    "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-introduction",
+    "https://www.nlm.nih.gov/research/visible/getting_data.html",
+    "https://www.ncbi.nlm.nih.gov/sites/books/NBK559006/?report=reader",
+    "https://pubmed.ncbi.nlm.nih.gov/15059176/"
+  ],
+  "metadata": {
+    "model": "gpt-5.6-luna",
+    "provider": "OpenAI",
+    "thinking": "max",
+    "endedAt": "2026-12-15T05:10:10Z",
+    "durationMs": 744000,
+    "inputTokens": 79261,
+    "outputTokens": 37980,
+    "cacheRead": 2008446,
+    "cacheWrite": 0,
+    "costUsd": 0.10159712,
+    "costSource": "estimated"
+  }
+}
