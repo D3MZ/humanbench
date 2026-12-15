@@ -77,6 +77,11 @@ function tokens(row) {
   return [row.inputTokens != null && `${num(row.inputTokens)} in`, row.outputTokens != null && `${num(row.outputTokens)} out`].filter(Boolean).join(' / ');
 }
 
+function thinkingLabel(run) {
+  const level = run.thinking || 'unreported'; // Older cached catalogs can lack this field.
+  return level === 'xhigh' ? 'XHigh' : level.charAt(0).toUpperCase() + level.slice(1);
+}
+
 function card(run) {
   const item = $('#card').content.firstElementChild.cloneNode(true);
   const find = name => item.querySelector(name);
@@ -89,8 +94,8 @@ function card(run) {
   find('time').textContent = date.format(new Date(run.endedAt));
   find('time').title = clock(run.endedAt);
   const model = run.model.replace(/\bgpt-([\d.]+)-([a-z])/g, (_, version, letter) => `GPT-${version} ${letter.toUpperCase()}`);
-  const thinking = run.thinking && run.thinking[0].toUpperCase() + run.thinking.slice(1);
-  find('h2').textContent = [model, thinking].filter(Boolean).join(' · ');
+  find('h2').textContent = model;
+  find('.thinking').textContent = `Thinking: ${thinkingLabel(run)}`;
   const stats = find('.metrics');
   const counts = [['↑', 'input', run.inputTokens], ['↓', 'output', run.outputTokens],
     ['R', 'cache read', run.cacheRead], ['W', 'cache write', run.cacheWrite]];
@@ -140,7 +145,7 @@ more.onclick = nextBatch;
 function details(run, info) {
   const list = element('dl');
   const fields = {
-    'Model': run.model, 'Provider': run.provider, 'Thinking level': run.thinking,
+    'Model': run.model, 'Provider': run.provider, 'Thinking level': thinkingLabel(run),
     'Cost (USD)': `${dollars(run.costUsd)}${run.costUsd == null ? '' : ` · ${run.costSource}`}`,
     'Tokens': tokens(run), 'Cache': run.cacheRead || run.cacheWrite ? [
       run.cacheRead != null && `${num(run.cacheRead)} read`, run.cacheWrite != null && `${num(run.cacheWrite)} written`,

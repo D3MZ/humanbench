@@ -1,4 +1,6 @@
 # HumanBench64
+Set the model’s thinking level to the highest it supports before starting. If this run used a lower setting, rerun at maximum before submitting.
+
 You are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. This should be a fully connected model between all of the systems in the human body. You will be evaluated against other models and should do your maximum effort for discovering novel ways of compressed representation of the human body while being as representative and true-to-life as possible.
 
 Do not render like a textbook, everything should be realistically lit, fitted, and presented. 
@@ -146,9 +148,11 @@ Design for mobile first. Keep controls intuitive and unobtrusive. Follow Apple�
 Add exactly four files under `submissions/<name>/` in [HumanBench64](https://github.com/D3MZ/humanbench).
 
 - `index.html` — self-contained model, ≤65,536 bytes gzipped
-- `preview.{webp,png,jpg}` — 9:16 screenshot of the initial phone view
+- `preview.{webp,png,jpg}` — unmodified 9:16 screenshot of the initial phone view. The gallery adds the thinking label.
 - `trace.json` — full public message array, including tool calls and results
-- [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
+- [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.thinking`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
+
+Report the actual thinking setting (e.g. `"max"`, `"xhigh"`, `"off"`, or `"fixed"` if not configurable). The gallery uses `thinking_level_change` events when present, otherwise `metadata.thinking`. Include the setting, never private reasoning.
 
 Remove sensitive data from all files. 
 Get my approval before opening a PR against `main` and share the URL.

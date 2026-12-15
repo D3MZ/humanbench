@@ -75,14 +75,28 @@ h1 { gap: .6rem; font-size: 1.45rem; letter-spacing: -.05em; }
   line-height: 1.35;
   text-shadow: 0 1px 3px #0008;
 }
-.caption h2 { font-size: clamp(1rem, 4.8cqi, 1.2rem); }
-.caption h2, .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.caption h2 {
+  font-size: clamp(1rem, 4.8cqi, 1.2rem);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.thinking {
+  justify-self: end;
+  max-width: 42cqi;
+  overflow-wrap: anywhere;
+  color: #adf4d8;
+  font-weight: 600;
+  text-align: right;
+}
+.name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .name, .caption time { color: #d5dfdc; font-weight: 400; }
 .caption time { text-align: right; white-space: nowrap; }
-.caption svg { grid-area: 1 / 2; justify-self: end; width: 1rem; height: 1rem; }
 @media (hover: hover) {
   .prompt-tools button:hover, .filled:hover { background: #004e3c; }
-  .submission:hover h2, .submission:hover svg { color: #adf4d8; }
+  .submission:hover h2 { color: #adf4d8; }
   dialog a:hover, #more:hover { text-decoration: underline; text-underline-offset: .22em; }
 }
 

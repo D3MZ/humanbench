@@ -3,6 +3,7 @@
   "description": "The whole figure fits above the controls. Dragging, switching presets, selecting Skeleton and using Section all change the view. The torso is a stack of ovals; the listed anatomy counts are not verified.\n\nThe first response hit the token limit. A fresh compact retry was continued once. The two chunks were joined verbatim. Local RTX 3090 inference, no tools or manual edits. The file and initial rendering passed automated checks; anatomical accuracy was not assessed.\n\nWe priced all three requests, including the failed first attempt, at OpenRouter’s thinkingmachines/inkling-2-mini rates on 2026-12-15 ($0.075 input / $0.3 output per million tokens, no cache discounts). Actual API charge: $0.",
   "metadata": {
     "model": "Inkling 2 Mini UD-Q4_K_XL",
+    "thinking": "off",
     "provider": "Maya + prefix adapter",
     "endedAt": "2026-12-15T20:27:37.836Z",
     "inputTokens": 16568,

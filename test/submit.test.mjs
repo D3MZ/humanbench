@@ -40,7 +40,7 @@ test('Pi messages retain observable events, identifiers and usage, not private s
 
 test('fallback metadata never hides incomplete usage or converts missing cost to zero', () => {
   const trace = publicTrace(JSON.stringify([{ role: 'user', content: 'Create' }, { role: 'assistant', content: 'Done' }]));
-  const meta = { model: 'reported', endedAt: '2026-01-01T00:00:00Z', durationMs: 20 };
+  const meta = { model: 'reported', thinking: 'max', endedAt: '2026-01-01T00:00:00Z', durationMs: 20 };
   assert.throws(() => summarize(trace, meta), /cost/);
   assert.throws(() => summarize(trace, { ...meta, costUsd: null }), /costUsd/);
   assert.equal(summarize(trace, { ...meta, costUsd: 0 }).costUsd, 0);
@@ -49,6 +49,23 @@ test('fallback metadata never hides incomplete usage or converts missing cost to
   assert.throws(() => summarize(partial), /incomplete/);
   assert.equal(summarize(partial, { costUsd: 2 }).costUsd, 2);
   assert.throws(() => publicTrace('[{"role":"user","content":"only prompt"}]'), /full public trace/);
+});
+
+test('thinking is required and reflects the settings used for assistant turns', () => {
+  const trace = publicTrace(log);
+  const noLevel = trace.filter(event => event.type !== 'thinking_level_change');
+  for (const thinking of [undefined, '', '  ', false, 'max or low']) {
+    assert.throws(() => summarize(noLevel, { thinking }), /metadata.thinking/);
+  }
+  assert.equal(summarize(noLevel, { thinking: 'None' }).thinking, 'off');
+  assert.equal(summarize(noLevel, { thinking: 'XHigh' }).thinking, 'xhigh');
+  assert.throws(() => publicTrace(log.replace('"thinkingLevel":"high"', '"thinkingLevel":{}')), /thinkingLevel/);
+  const change = thinkingLevel => ({ type: 'thinking_level_change', thinkingLevel });
+  trace.unshift(change('max'));
+  trace.push(change('off'));
+  assert.equal(summarize(trace, { thinking: 'max' }).thinking, 'high');
+  trace.splice(-2, 0, change('low'));
+  assert.equal(summarize(trace).thinking, 'mixed');
 });
 
 test('size applies only to the exact HTML bytes, not a raw length or gzip approximation', () => {
@@ -77,7 +94,9 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   assert.doesNotMatch(page, /<textarea|id="edit"|id="reset"|class="details"/);
   const row = JSON.parse(readFileSync(join(site, 'catalog.json'))).find(r => r.title === 'Human study');
   assert.equal(row.costUsd, 0.45);
+  assert.equal(row.thinking, 'high');
   const out = join(site, 'runs', row.id);
+  assert.equal(JSON.parse(readFileSync(join(out, 'run.json'))).metadata.thinking, row.thinking);
   assert.deepEqual(readdirSync(out).sort(), ['entry.txt', 'preview.webp', 'run.json', 'trace.json']);
   assert.equal(readFileSync(join(out, 'entry.txt'), 'utf8'), '<html>hello</html>');
   const retry = () => build(src, join(root, 'retry'));
@@ -87,6 +106,7 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   const entry = JSON.parse(readFileSync(manifest));
   writeFileSync(trace, JSON.stringify([{ role: 'user', content: 'Build' }, { role: 'assistant', content: 'Done' }]));
   const { summary } = bundle(manifest);
+  assert.equal(summary.thinking, 'max');
   assert.equal(summary.costSource, 'estimated');
   assert.equal(summary.costUsd, entry.metadata.costUsd);
   writeFileSync(manifest, JSON.stringify({ ...entry, metadata: { ...entry.metadata, costUsd: null } }));

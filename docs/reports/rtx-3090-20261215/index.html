@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HumanBench64 · 11 local variants on an RTX 3090</title>
+<title>HumanBench64 · RTX 3090 · Thinking: Off</title>
 <style>
 :root{font:15px/1.5 system-ui,sans-serif;color:#162d31;background:#f6f7f5}
 *{box-sizing:border-box}
@@ -18,8 +18,9 @@ nav{display:flex;gap:18px;flex-wrap:wrap}
 .stats b{font-size:27px;color:#154e48;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(206px,100%),1fr));gap:22px 16px}
 article{min-width:0}
-article .phone{display:block;width:100%;border-radius:10px;overflow:hidden;border:1px solid #d6dfdb;padding:0;background:#fff}
+article .phone{position:relative;display:block;width:100%;border-radius:10px;overflow:hidden;border:1px solid #d6dfdb;padding:0;background:#fff}
 img{display:block;width:100%;height:auto}
+.thinking{position:absolute;bottom:0;left:0;right:0;padding:20px 10px 8px;background:linear-gradient(transparent,#041012ee 52%);color:#adf4d8;font-weight:600;font-size:13px;text-align:right}
 h3{font-size:15px;margin:8px 0 1px;line-height:1.35}
 article div{color:#516763;font-size:13px}
 article p{font-size:14px;margin:5px 0 0}
@@ -41,6 +42,7 @@ td:nth-child(2){max-width:270px;min-width:100px;overflow-wrap:anywhere}
 </style></head><body>
 <header><small><a href="../../">HumanBench64</a> &nbsp; / &nbsp; 2026-12-15</small><nav><a href="#pricing">API estimates</a><a href="#attempts">All requests</a><a href="comparison.png">Comparison PNG</a><a href="results.json">Results JSON</a></nav></header>
 <h1>11 variants on one RTX 3090</h1>
+<p><strong>Thinking: Off.</strong> This baseline used disabled thinking or <code>reasoning_effort: none</code> on all 29 requests.</p>
 <section class="stats"><div><b>5 / 11</b>Passed startup checks</div><div><b>29</b>Requests including retries</div><div><b>243,735</b>Output tokens</div><div><b>$0.195858</b>Estimated API cost</div></section>
 <p>Two variants passed on the first attempt and three after a retry. Four had JavaScript errors at startup and two ran out of tokens. Only Inkling 2 Mini Q4 showed a whole figure that responded to rotation, preset changes, skeleton selection and cross-sections.</p>
 <p>To pass, a valid bundle must contain HTML no larger than 65,536 bytes after gzip and display nonblank pixels without a startup error in the offline 432 × 768 viewer. Controls alone can pass. These checks do not score anatomy.</p>
@@ -63,31 +65,31 @@ td:nth-child(2){max-width:270px;min-width:100px;overflow-wrap:anywhere}
 <h2>Phone previews</h2><p>Select a preview to open the original output in the sandboxed gallery. <a href="interaction.json">Interaction checks</a></p>
 <section class="grid">
 <article>
-<a class="phone" href="../../#play/89ceb7eff02d91ecf30f8f58"><img src="../../runs/89ceb7eff02d91ecf30f8f58/preview.png" width="432" height="768" alt="Open Qwen4-35B-A3B Ora 3.5bpw"></a>
+<a class="phone" href="../../#play/89ceb7eff02d91ecf30f8f58"><img src="../../runs/89ceb7eff02d91ecf30f8f58/preview.png" width="432" height="768" alt="Open Qwen4-35B-A3B Ora 3.5bpw"><span class="thinking">Thinking: Off</span></a>
 <h3>Qwen4-35B-A3B Ora 3.5bpw</h3>
 <div>8,024 B gzip · <a href="../../runs/89ceb7eff02d91ecf30f8f58/preview.png">PNG</a> · <a href="../../#trace/89ceb7eff02d91ecf30f8f58">Trace</a></div>
 <p>The controls load, but the viewer shows no body. Dragging and changing the preset did not change the central view.</p>
 </article>
 <article>
-<a class="phone" href="../../#play/be4f30268a5225f3588b5d8e"><img src="../../runs/be4f30268a5225f3588b5d8e/preview.png" width="432" height="768" alt="Open Qwen4-35B-A3B GSQ-RCO IQ3_S"></a>
+<a class="phone" href="../../#play/be4f30268a5225f3588b5d8e"><img src="../../runs/be4f30268a5225f3588b5d8e/preview.png" width="432" height="768" alt="Open Qwen4-35B-A3B GSQ-RCO IQ3_S"><span class="thinking">Thinking: Off</span></a>
 <h3>Qwen4-35B-A3B GSQ-RCO IQ3_S</h3>
 <div>7,081 B gzip · <a href="../../runs/be4f30268a5225f3588b5d8e/preview.png">PNG</a> · <a href="../../#trace/be4f30268a5225f3588b5d8e">Trace</a></div>
 <p>Torso shapes and dotted arms respond to touch, preset changes and the skeleton toggle. The initial view lacks a complete head, hands and legs.</p>
 </article>
 <article>
-<a class="phone" href="../../#play/85048c6e4e53bc451ccfc14b"><img src="../../runs/85048c6e4e53bc451ccfc14b/preview.png" width="432" height="768" alt="Open Inkling 2 Mini UD-Q4_K_XL"></a>
+<a class="phone" href="../../#play/85048c6e4e53bc451ccfc14b"><img src="../../runs/85048c6e4e53bc451ccfc14b/preview.png" width="432" height="768" alt="Open Inkling 2 Mini UD-Q4_K_XL"><span class="thinking">Thinking: Off</span></a>
 <h3>Inkling 2 Mini UD-Q4_K_XL</h3>
 <div>6,971 B gzip · <a href="../../runs/85048c6e4e53bc451ccfc14b/preview.png">PNG</a> · <a href="../../#trace/85048c6e4e53bc451ccfc14b">Trace</a></div>
 <p>The whole figure fits above the controls. Dragging, switching presets, selecting Skeleton and using Section all change the view. The torso is a stack of ovals; the listed anatomy counts are not verified.</p>
 </article>
 <article>
-<a class="phone" href="../../#play/d89f8fad5a91dd51c9fd7245"><img src="../../runs/d89f8fad5a91dd51c9fd7245/preview.png" width="432" height="768" alt="Open Inkling 2 Mini NVFP4"></a>
+<a class="phone" href="../../#play/d89f8fad5a91dd51c9fd7245"><img src="../../runs/d89f8fad5a91dd51c9fd7245/preview.png" width="432" height="768" alt="Open Inkling 2 Mini NVFP4"><span class="thinking">Thinking: Off</span></a>
 <h3>Inkling 2 Mini NVFP4</h3>
 <div>5,297 B gzip · <a href="../../runs/d89f8fad5a91dd51c9fd7245/preview.png">PNG</a> · <a href="../../#trace/d89f8fad5a91dd51c9fd7245">Trace</a></div>
 <p>The controls load, but the viewer shows no body. Dragging, switching presets and toggling the skeleton did not change the central view.</p>
 </article>
 <article>
-<a class="phone" href="../../#play/c66dff42c9e835a96e839125"><img src="../../runs/c66dff42c9e835a96e839125/preview.png" width="432" height="768" alt="Open Qwen3.8-27B Unsloth UD-Q8_K_XL"></a>
+<a class="phone" href="../../#play/c66dff42c9e835a96e839125"><img src="../../runs/c66dff42c9e835a96e839125/preview.png" width="432" height="768" alt="Open Qwen3.8-27B Unsloth UD-Q8_K_XL"><span class="thinking">Thinking: Off</span></a>
 <h3>Qwen3.8-27B Unsloth UD-Q8_K_XL</h3>
 <div>8,196 B gzip · <a href="../../runs/c66dff42c9e835a96e839125/preview.png">PNG</a> · <a href="../../#trace/c66dff42c9e835a96e839125">Trace</a></div>
 <p>A 15-part figure rotates on touch. The controls overlap its legs. The skeleton setting tints those same shapes rather than drawing bones. Turning on Section triggers a JavaScript error.</p>

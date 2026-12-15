@@ -1,5 +1,6 @@
 {
   "stats": {
+    "thinking": "off",
     "planned": 11,
     "completed": 11,
     "finished": 11,
@@ -46,6 +47,7 @@
     {
       "model": "Qwen4-35B-A3B Ora 3.5bpw",
       "id": "q4-ora",
+      "thinking": "off",
       "attempts": [
         {
           "id": "q4-ora",
@@ -116,6 +118,7 @@
     {
       "model": "Bonsai 2 27B PQ2_0",
       "id": "bonsai",
+      "thinking": "off",
       "attempts": [
         {
           "id": "bonsai",
@@ -254,6 +257,7 @@
     {
       "model": "Qwen4-35B-A3B GSQ-RCO IQ3_XXS",
       "id": "q4-xxs",
+      "thinking": "off",
       "attempts": [
         {
           "id": "q4-xxs",
@@ -392,6 +396,7 @@
     {
       "model": "Qwen4-35B-A3B GSQ-RCO IQ3_S",
       "id": "q4-s",
+      "thinking": "off",
       "attempts": [
         {
           "id": "q4-s",
@@ -462,6 +467,7 @@
     {
       "model": "Qwen4-35B-A3B Unsloth UD-IQ4_XS",
       "id": "q4-xs",
+      "thinking": "off",
       "attempts": [
         {
           "id": "q4-xs",
@@ -583,6 +589,7 @@
     {
       "model": "Qwen3.8-27B Unsloth UD-Q4_K_XL",
       "id": "q38-q4",
+      "thinking": "off",
       "attempts": [
         {
           "id": "q38-q4",
@@ -704,6 +711,7 @@
     {
       "model": "Inkling 2 Mini UD-Q4_K_XL",
       "id": "inkling-q4",
+      "thinking": "off",
       "attempts": [
         {
           "id": "inkling-q4",
@@ -843,6 +851,7 @@
     {
       "model": "Qwen3.8-27B W4A16 AutoRound fast",
       "id": "q38-w4-fast",
+      "thinking": "off",
       "attempts": [
         {
           "id": "q38-w4-fast",
@@ -980,6 +989,7 @@
     {
       "model": "Qwen3.8-27B W4A16 AutoRound",
       "id": "q38-w4",
+      "thinking": "off",
       "attempts": [
         {
           "id": "q38-w4",
@@ -1117,6 +1127,7 @@
     {
       "model": "Inkling 2 Mini NVFP4",
       "id": "inkling-nvfp4",
+      "thinking": "off",
       "attempts": [
         {
           "id": "inkling-nvfp4",
@@ -1256,6 +1267,7 @@
     {
       "model": "Qwen3.8-27B Unsloth UD-Q8_K_XL",
       "id": "q38-q8",
+      "thinking": "off",
       "attempts": [
         {
           "id": "q38-q8",

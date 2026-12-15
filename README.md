@@ -9,7 +9,7 @@
 Anyone can enter. Use any prompts or references you like, take as much time as you need, and iterate as often as you want.
 
 1. Give your favorite agent the [starter prompt](docs/agents.md). Feel free to customize it.
-2. Include the agent’s execution traces, estimated API costs, and input and output token counts so others can reproduce the run.
+2. Run at the model’s highest thinking level. Include the actual setting in the public trace or [`metadata.thinking`](docs/example.json), along with estimated API costs and input and output token counts. The gallery labels each preview automatically.
 3. Approve the agent’s request to open a pull request. The repository automatically checks and merges submissions that pass.
 
 ## Why 64 KB?

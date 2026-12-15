@@ -22,6 +22,12 @@ function label(value, field, limit = 120) {
   return value.trim();
 }
 
+function thinkingLevel(value, field) {
+  const level = label(value, field, 24).toLowerCase();
+  check(/^[a-z][a-z0-9_-]*$/.test(level), `Invalid ${field}: use a single thinking level such as "max" or "off"`);
+  return level === 'none' ? 'off' : level;
+}
+
 function timestamp(value) {
   const ms = new Date(value).getTime();
   check(Number.isFinite(ms), 'Expected an ISO timestamp or Unix milliseconds');
@@ -142,7 +148,7 @@ export function publicTrace(text) {
       continue;
     }
     if (row.type === 'thinking_level_change') {
-      trace.push({ ...at, type: row.type, thinkingLevel: row.thinkingLevel });
+      trace.push({ ...at, type: row.type, thinkingLevel: thinkingLevel(row.thinkingLevel, 'thinkingLevel') });
       continue;
     }
     for (const message of messages(row)) {
@@ -164,7 +170,15 @@ export function summarize(trace, metadata = {}) {
   if (!models.length) models.push(...unique(trace.map(e => e.modelId)));
   if (!models.length) models.push(label(metadata.model, 'metadata.model'));
   const providers = unique(trace.map(e => e.provider));
-  const levels = unique(trace.map(e => e.thinkingLevel));
+  // A harness can change its initial default before the first request. Only
+  // levels in effect for assistant turns belong on the preview.
+  const levels = new Set();
+  let active = metadata.thinking;
+  for (const event of trace) {
+    if (event.type === 'thinking_level_change') active = event.thinkingLevel;
+    if (event.role === 'assistant') levels.add(thinkingLevel(active, 'metadata.thinking'));
+  }
+  const thinking = levels.size > 1 ? 'mixed' : [...levels][0];
   const times = trace.filter(e => e.role && e.timestamp).map(e => e.timestamp).sort();
   check(times.length || metadata.endedAt, 'Trace has no dates. Provide metadata.endedAt as a UTC timestamp.');
   const endedAt = times.at(-1) ?? timestamp(metadata.endedAt);
@@ -189,7 +203,7 @@ export function summarize(trace, metadata = {}) {
   return {
     model: label(models.join(' + '), 'model', 500),
     provider: providers.join(' + ') || metadata.provider,
-    thinking: levels.join(' → ') || metadata.thinking,
+    thinking,
     costUsd,
     costSource: cost == null ? metadata.costSource ?? 'submitted' :
       turns.some(e => e.usage.cost.totalFromProvider === false) ? 'estimated' : 'trace',
@@ -279,6 +293,7 @@ export function bundle(path, prepared = false) {
     }
   }
   const summary = { id, title, preview, ...size, ...summarize(trace, metadata) };
+  metadata.thinking = summary.thinking;
   const run = { id, title, description, entry: 'entry.txt', preview, trace: 'trace.json', metadata };
   const files = new Map([
     ['run.json', Buffer.from(json(run))],

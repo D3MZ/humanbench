@@ -3,6 +3,7 @@
   "description": "The controls load, but the viewer shows no body. Dragging and changing the preset did not change the central view.\n\nSingle response. Local RTX 3090 inference, no tools or manual edits. The file and initial rendering passed automated checks; anatomical accuracy was not assessed.\n\nWe priced this request at OpenRouter’s qwen/qwen4-35b-a3b rates on 2026-12-15 ($0.024 input / $0.144 output per million tokens, no cache discounts). Actual API charge: $0.",
   "metadata": {
     "model": "Qwen4-35B-A3B Ora 3.5bpw",
+    "thinking": "off",
     "provider": "llama.cpp b13045",
     "endedAt": "2026-12-15T18:47:12.813Z",
     "inputTokens": 2568,
