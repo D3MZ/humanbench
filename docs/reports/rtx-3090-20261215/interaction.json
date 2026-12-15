@@ -1,0 +1,82 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": [
+    432,
+    768
+  ],
+  "crop": [
+    98,
+    112,
+    236,
+    292
+  ],
+  "method": "Changed pixels (>4 levels in at least one RGB channel) in a fixed crop of the initial viewing area after consecutive actions. The crop excludes most controls. Changes can include animation or labels, not proof of anatomical response. A null means no matching control.",
+  "entries": {
+    "q4-ora": {
+      "idle": 0,
+      "drag": 0,
+      "touchDrag": 0,
+      "preset": 0,
+      "skeleton": 0,
+      "section": 0,
+      "labels": null,
+      "errors": [],
+      "warnings": []
+    },
+    "q4-s": {
+      "idle": 0,
+      "drag": 3847,
+      "touchDrag": 4389,
+      "preset": 3881,
+      "skeleton": 814,
+      "section": 0,
+      "labels": null,
+      "errors": [],
+      "warnings": []
+    },
+    "inkling-q4-resumed": {
+      "idle": 0,
+      "drag": 20570,
+      "touchDrag": 16822,
+      "preset": 7853,
+      "skeleton": 16506,
+      "section": 16275,
+      "labels": null,
+      "errors": [],
+      "warnings": []
+    },
+    "inkling-nvfp4-resumed": {
+      "idle": 0,
+      "drag": 0,
+      "touchDrag": 0,
+      "preset": 0,
+      "skeleton": 0,
+      "section": 0,
+      "labels": 0,
+      "errors": [],
+      "warnings": []
+    },
+    "q38-q8-resumed": {
+      "idle": 0,
+      "drag": 14111,
+      "touchDrag": 12157,
+      "preset": 132,
+      "skeleton": 160,
+      "section": 9363,
+      "labels": 0,
+      "errors": [
+        {
+          "action": "section",
+          "message": "Cannot read properties of undefined (reading 'x')",
+          "location": "at sub (about:srcdoc:104:22)"
+        },
+        {
+          "action": "labels",
+          "message": "Cannot read properties of undefined (reading 'x')",
+          "location": "at sub (about:srcdoc:104:22)"
+        }
+      ],
+      "warnings": []
+    }
+  }
+}

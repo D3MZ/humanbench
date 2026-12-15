@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HumanBench64 · 11 local variants on an RTX 3090</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#162d31;background:#f6f7f5}
+*{box-sizing:border-box}
+body{max-width:1260px;margin:auto;padding:clamp(16px,4vw,54px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+small{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:650;color:#436261}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.12;letter-spacing:-.055em;margin:10px 0 16px}
+h2{margin:36px 0 12px;letter-spacing:-.035em}
+p{max-width:82ch;color:#485e60;margin:8px 0 16px}
+a{color:#16685d;text-underline-offset:3px}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#d5dedb;border:1px solid #d5dedb;border-radius:12px;overflow:hidden;margin:16px 0}
+.stats div{display:grid;background:white;padding:12px 18px;color:#506362;font-size:13px}
+.stats b{font-size:27px;color:#154e48;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(206px,100%),1fr));gap:22px 16px}
+article{min-width:0}
+article .phone{display:block;width:100%;border-radius:10px;overflow:hidden;border:1px solid #d6dfdb;padding:0;background:#fff}
+img{display:block;width:100%;height:auto}
+h3{font-size:15px;margin:8px 0 1px;line-height:1.35}
+article div{color:#516763;font-size:13px}
+article p{font-size:14px;margin:5px 0 0}
+.table{overflow:auto;border:1px solid #d7dfdd;border-radius:12px}
+table{width:100%;border-spacing:0;background:white;font-variant-numeric:tabular-nums;font-size:14px}
+td,th{padding:12px;text-align:right;border-bottom:1px solid #e4e9e8;line-height:1.4;white-space:nowrap}
+thead th{background:#eff3f0;color:#526965;font-size:12px}
+tr:last-child>*{border-bottom:0}
+th:first-child,td:nth-child(2),th:nth-child(2){text-align:left;white-space:normal}
+tbody th{font-weight:550;min-width:190px}
+th span{display:block;font-weight:400;font-size:12px;color:#6a7e7c}
+td:nth-child(2){max-width:270px;min-width:100px;overflow-wrap:anywhere}
+.ok{color:#007055;font-weight:650}
+.bad{color:#9c422a}
+@media(max-width:690px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats div{padding:10px}
+.stats b{font-size:23px}
+}
+</style></head><body>
+<header><small><a href="../../">HumanBench64</a> &nbsp; / &nbsp; 2026-12-15</small><nav><a href="#pricing">API estimates</a><a href="#attempts">All requests</a><a href="comparison.png">Comparison PNG</a><a href="results.json">Results JSON</a></nav></header>
+<h1>11 variants on one RTX 3090</h1>
+<section class="stats"><div><b>5 / 11</b>Passed startup checks</div><div><b>29</b>Requests including retries</div><div><b>243,735</b>Output tokens</div><div><b>$0.195858</b>Estimated API cost</div></section>
+<p>Two variants passed on the first attempt and three after a retry. Four had JavaScript errors at startup and two ran out of tokens. Only Inkling 2 Mini Q4 showed a whole figure that responded to rotation, preset changes, skeleton selection and cross-sections.</p>
+<p>To pass, a valid bundle must contain HTML no larger than 65,536 bytes after gzip and display nonblank pixels without a startup error in the offline 432 × 768 viewer. Controls alone can pass. These checks do not score anatomy.</p>
+<div class="table"><table>
+<thead><tr><th>Variant</th><th>Result</th><th>Requests</th><th>Input</th><th>Output</th><th>Est. USD</th><th>Records</th></tr></thead>
+<tbody>
+<tr><th>Qwen4-35B-A3B Ora 3.5bpw</th><td class="ok">Pass</td><td>1</td><td>2,568</td><td>9,813</td><td>$0.001475</td><td><a href="../../runs/89ceb7eff02d91ecf30f8f58/trace.json">Trace</a> · <a href="../../runs/89ceb7eff02d91ecf30f8f58/preview.png">PNG</a></td></tr>
+<tr><th>Bonsai 2 27B PQ2_0</th><td class="bad">JavaScript error</td><td>3</td><td>16,022</td><td>24,155</td><td>$0.013279</td><td><a href="traces/bonsai.json">Trace</a> · <a href="traces/bonsai.png">PNG</a></td></tr>
+<tr><th>Qwen4-35B-A3B GSQ-RCO IQ3_XXS</th><td class="bad">JavaScript error</td><td>3</td><td>16,060</td><td>23,805</td><td>$0.003813</td><td><a href="traces/q4-xxs.json">Trace</a> · <a href="traces/q4-xxs.png">PNG</a></td></tr>
+<tr><th>Qwen4-35B-A3B GSQ-RCO IQ3_S</th><td class="ok">Pass</td><td>1</td><td>2,568</td><td>8,671</td><td>$0.001310</td><td><a href="../../runs/be4f30268a5225f3588b5d8e/trace.json">Trace</a> · <a href="../../runs/be4f30268a5225f3588b5d8e/preview.png">PNG</a></td></tr>
+<tr><th>Qwen4-35B-A3B Unsloth UD-IQ4_XS</th><td class="bad">Token limit</td><td>3</td><td>16,060</td><td>28,672</td><td>$0.004514</td><td><a href="traces/q4-xs.json">Trace</a></td></tr>
+<tr><th>Qwen3.8-27B Unsloth UD-Q4_K_XL</th><td class="bad">Token limit</td><td>3</td><td>16,024</td><td>28,672</td><td>$0.043569</td><td><a href="traces/q38-q4.json">Trace</a></td></tr>
+<tr><th>Inkling 2 Mini UD-Q4_K_XL</th><td class="ok">Pass on retry</td><td>3</td><td>16,568</td><td>24,413</td><td>$0.008566</td><td><a href="../../runs/85048c6e4e53bc451ccfc14b/trace.json">Trace</a> · <a href="../../runs/85048c6e4e53bc451ccfc14b/preview.png">PNG</a></td></tr>
+<tr><th>Qwen3.8-27B W4A16 AutoRound fast</th><td class="bad">JavaScript error</td><td>3</td><td>16,023</td><td>25,600</td><td>$0.038961</td><td><a href="traces/q38-w4-fast.json">Trace</a> · <a href="traces/q38-w4-fast.png">PNG</a></td></tr>
+<tr><th>Qwen3.8-27B W4A16 AutoRound</th><td class="bad">JavaScript error</td><td>3</td><td>16,023</td><td>26,621</td><td>$0.040492</td><td><a href="traces/q38-w4.json">Trace</a> · <a href="traces/q38-w4.png">PNG</a></td></tr>
+<tr><th>Inkling 2 Mini NVFP4</th><td class="ok">Pass on retry</td><td>3</td><td>14,626</td><td>22,291</td><td>$0.007784</td><td><a href="../../runs/d89f8fad5a91dd51c9fd7245/trace.json">Trace</a> · <a href="../../runs/d89f8fad5a91dd51c9fd7245/preview.png">PNG</a></td></tr>
+<tr><th>Qwen3.8-27B Unsloth UD-Q8_K_XL</th><td class="ok">Pass on retry</td><td>3</td><td>16,024</td><td>21,022</td><td>$0.032094</td><td><a href="../../runs/c66dff42c9e835a96e839125/trace.json">Trace</a> · <a href="../../runs/c66dff42c9e835a96e839125/preview.png">PNG</a></td></tr>
+</tbody>
+</table></div>
+<h2>Phone previews</h2><p>Select a preview to open the original output in the sandboxed gallery. <a href="interaction.json">Interaction checks</a></p>
+<section class="grid">
+<article>
+<a class="phone" href="../../#play/89ceb7eff02d91ecf30f8f58"><img src="../../runs/89ceb7eff02d91ecf30f8f58/preview.png" width="432" height="768" alt="Open Qwen4-35B-A3B Ora 3.5bpw"></a>
+<h3>Qwen4-35B-A3B Ora 3.5bpw</h3>
+<div>8,024 B gzip · <a href="../../runs/89ceb7eff02d91ecf30f8f58/preview.png">PNG</a> · <a href="../../#trace/89ceb7eff02d91ecf30f8f58">Trace</a></div>
+<p>The controls load, but the viewer shows no body. Dragging and changing the preset did not change the central view.</p>
+</article>
+<article>
+<a class="phone" href="../../#play/be4f30268a5225f3588b5d8e"><img src="../../runs/be4f30268a5225f3588b5d8e/preview.png" width="432" height="768" alt="Open Qwen4-35B-A3B GSQ-RCO IQ3_S"></a>
+<h3>Qwen4-35B-A3B GSQ-RCO IQ3_S</h3>
+<div>7,081 B gzip · <a href="../../runs/be4f30268a5225f3588b5d8e/preview.png">PNG</a> · <a href="../../#trace/be4f30268a5225f3588b5d8e">Trace</a></div>
+<p>Torso shapes and dotted arms respond to touch, preset changes and the skeleton toggle. The initial view lacks a complete head, hands and legs.</p>
+</article>
+<article>
+<a class="phone" href="../../#play/85048c6e4e53bc451ccfc14b"><img src="../../runs/85048c6e4e53bc451ccfc14b/preview.png" width="432" height="768" alt="Open Inkling 2 Mini UD-Q4_K_XL"></a>
+<h3>Inkling 2 Mini UD-Q4_K_XL</h3>
+<div>6,971 B gzip · <a href="../../runs/85048c6e4e53bc451ccfc14b/preview.png">PNG</a> · <a href="../../#trace/85048c6e4e53bc451ccfc14b">Trace</a></div>
+<p>The whole figure fits above the controls. Dragging, switching presets, selecting Skeleton and using Section all change the view. The torso is a stack of ovals; the listed anatomy counts are not verified.</p>
+</article>
+<article>
+<a class="phone" href="../../#play/d89f8fad5a91dd51c9fd7245"><img src="../../runs/d89f8fad5a91dd51c9fd7245/preview.png" width="432" height="768" alt="Open Inkling 2 Mini NVFP4"></a>
+<h3>Inkling 2 Mini NVFP4</h3>
+<div>5,297 B gzip · <a href="../../runs/d89f8fad5a91dd51c9fd7245/preview.png">PNG</a> · <a href="../../#trace/d89f8fad5a91dd51c9fd7245">Trace</a></div>
+<p>The controls load, but the viewer shows no body. Dragging, switching presets and toggling the skeleton did not change the central view.</p>
+</article>
+<article>
+<a class="phone" href="../../#play/c66dff42c9e835a96e839125"><img src="../../runs/c66dff42c9e835a96e839125/preview.png" width="432" height="768" alt="Open Qwen3.8-27B Unsloth UD-Q8_K_XL"></a>
+<h3>Qwen3.8-27B Unsloth UD-Q8_K_XL</h3>
+<div>8,196 B gzip · <a href="../../runs/c66dff42c9e835a96e839125/preview.png">PNG</a> · <a href="../../#trace/c66dff42c9e835a96e839125">Trace</a></div>
+<p>A 15-part figure rotates on touch. The controls overlap its legs. The skeleton setting tints those same shapes rather than drawing bones. Turning on Section triggers a JavaScript error.</p>
+</article>
+</section>
+<h2 id="pricing">OpenRouter estimates</h2>
+<p>Local inference incurred <strong>$0 in API charges</strong>. The same token counts would cost approximately <strong>$0.195858</strong> at <a href="https://openrouter.ai/api/v1/models">OpenRouter’s published rates</a> on 2026-12-15. Prices below are USD per million tokens.</p>
+<div class="table"><table>
+<thead><tr><th>Base model</th><th>Input rate</th><th>Output rate</th><th>Requests</th><th>Input</th><th>Output</th><th>Est. USD</th></tr></thead>
+<tbody>
+<tr><th><a href="https://openrouter.ai/qwen/qwen4-35b-a3b">qwen/qwen4-35b-a3b</a></th><td>$0.024</td><td>$0.144</td><td>8</td><td>37,256</td><td>70,961</td><td>$0.011113</td></tr>
+<tr><th><a href="https://openrouter.ai/thinkingmachines/inkling-2-mini">thinkingmachines/inkling-2-mini</a></th><td>$0.075</td><td>$0.3</td><td>6</td><td>31,194</td><td>46,704</td><td>$0.016351</td></tr>
+<tr><th><a href="https://openrouter.ai/prism-ml/ternary-bonsai-2-27b">prism-ml/ternary-bonsai-2-27b</a></th><td>$0.075</td><td>$0.5</td><td>3</td><td>16,022</td><td>24,155</td><td>$0.013279</td></tr>
+<tr><th><a href="https://openrouter.ai/qwen/qwen3.8-27b">qwen/qwen3.8-27b</a></th><td>$0.035</td><td>$1.5</td><td>12</td><td>64,094</td><td>101,915</td><td>$0.155116</td></tr>
+</tbody>
+</table></div>
+<p>Standard base-model prompt and completion rates, with no cache discounts. Each request counts once, including failed attempts and re-reading the prefix. Local quantizations may differ from hosted weights. Estimates exclude electricity and hardware. Tables round to six decimals; <a href="results.json">results.json</a> preserves the full amounts.</p>
+<h2 id="attempts">All requests</h2>
+<p><a href="prompt.md">First prompt</a> · <a href="retry.md">Retry prompt</a> · <a href="inventory.json">Weight inventory</a></p>
+<div class="table"><table>
+<thead><tr><th>Variant</th><th>Result</th><th>Gzip (B)</th><th>Seconds</th><th>Input</th><th>Output</th><th>Est. USD</th></tr></thead>
+<tbody>
+<tr><th>Qwen4-35B-A3B Ora 3.5bpw<span>First</span></th><td>Pass</td><td>8,024</td><td>97</td><td>2,568</td><td>9,813</td><td>$0.001475</td></tr>
+<tr><th>Bonsai 2 27B PQ2_0<span>First</span></th><td>Token limit</td><td>—</td><td>203</td><td>2,556</td><td>12,288</td><td>$0.006336</td></tr>
+<tr><th>Bonsai 2 27B PQ2_0<span>Retry</span></th><td>Token limit</td><td>—</td><td>137</td><td>2,638</td><td>8,192</td><td>$0.004294</td></tr>
+<tr><th>Bonsai 2 27B PQ2_0<span>Continuation</span></th><td>Missing initializer in destructuring declaration</td><td>7,180</td><td>74</td><td>10,828</td><td>3,675</td><td>$0.002650</td></tr>
+<tr><th>Qwen4-35B-A3B GSQ-RCO IQ3_XXS<span>First</span></th><td>Token limit</td><td>—</td><td>125</td><td>2,568</td><td>12,288</td><td>$0.001831</td></tr>
+<tr><th>Qwen4-35B-A3B GSQ-RCO IQ3_XXS<span>Retry</span></th><td>Token limit</td><td>—</td><td>79</td><td>2,650</td><td>8,192</td><td>$0.001243</td></tr>
+<tr><th>Qwen4-35B-A3B GSQ-RCO IQ3_XXS<span>Continuation</span></th><td>Identifier 'h' has already been declared</td><td>7,332</td><td>39</td><td>10,842</td><td>3,325</td><td>$0.000739</td></tr>
+<tr><th>Qwen4-35B-A3B GSQ-RCO IQ3_S<span>First</span></th><td>Pass</td><td>7,081</td><td>85</td><td>2,568</td><td>8,671</td><td>$0.001310</td></tr>
+<tr><th>Qwen4-35B-A3B Unsloth UD-IQ4_XS<span>First</span></th><td>Token limit</td><td>—</td><td>117</td><td>2,568</td><td>12,288</td><td>$0.001831</td></tr>
+<tr><th>Qwen4-35B-A3B Unsloth UD-IQ4_XS<span>Retry</span></th><td>Token limit</td><td>—</td><td>76</td><td>2,650</td><td>8,192</td><td>$0.001243</td></tr>
+<tr><th>Qwen4-35B-A3B Unsloth UD-IQ4_XS<span>Continuation</span></th><td>Token limit</td><td>—</td><td>86</td><td>10,842</td><td>8,192</td><td>$0.001440</td></tr>
+<tr><th>Qwen3.8-27B Unsloth UD-Q4_K_XL<span>First</span></th><td>Token limit</td><td>—</td><td>97</td><td>2,556</td><td>12,288</td><td>$0.018521</td></tr>
+<tr><th>Qwen3.8-27B Unsloth UD-Q4_K_XL<span>Retry</span></th><td>Token limit</td><td>—</td><td>72</td><td>2,638</td><td>8,192</td><td>$0.012380</td></tr>
+<tr><th>Qwen3.8-27B Unsloth UD-Q4_K_XL<span>Continuation</span></th><td>Token limit</td><td>—</td><td>76</td><td>10,830</td><td>8,192</td><td>$0.012667</td></tr>
+<tr><th>Inkling 2 Mini UD-Q4_K_XL<span>First</span></th><td>Token limit</td><td>—</td><td>67</td><td>2,726</td><td>12,288</td><td>$0.003891</td></tr>
+<tr><th>Inkling 2 Mini UD-Q4_K_XL<span>Retry</span></th><td>Token limit</td><td>—</td><td>43</td><td>2,822</td><td>8,192</td><td>$0.002669</td></tr>
+<tr><th>Inkling 2 Mini UD-Q4_K_XL<span>Continuation</span></th><td>Pass</td><td>6,971</td><td>30</td><td>11,020</td><td>3,933</td><td>$0.002006</td></tr>
+<tr><th>Qwen3.8-27B W4A16 AutoRound fast<span>First</span></th><td>Token limit</td><td>—</td><td>260</td><td>2,556</td><td>12,288</td><td>$0.018521</td></tr>
+<tr><th>Qwen3.8-27B W4A16 AutoRound fast<span>Retry</span></th><td>Token limit</td><td>—</td><td>170</td><td>2,638</td><td>8,192</td><td>$0.012380</td></tr>
+<tr><th>Qwen3.8-27B W4A16 AutoRound fast<span>Continuation</span></th><td>Cannot read properties of null (reading '0')</td><td>11,228</td><td>103</td><td>10,829</td><td>5,120</td><td>$0.008059</td></tr>
+<tr><th>Qwen3.8-27B W4A16 AutoRound<span>First</span></th><td>Token limit</td><td>—</td><td>257</td><td>2,556</td><td>12,288</td><td>$0.018521</td></tr>
+<tr><th>Qwen3.8-27B W4A16 AutoRound<span>Retry</span></th><td>Token limit</td><td>—</td><td>149</td><td>2,638</td><td>8,192</td><td>$0.012380</td></tr>
+<tr><th>Qwen3.8-27B W4A16 AutoRound<span>Continuation</span></th><td>Unexpected token ']'</td><td>9,934</td><td>118</td><td>10,829</td><td>6,141</td><td>$0.009591</td></tr>
+<tr><th>Inkling 2 Mini NVFP4<span>First</span></th><td>Token limit</td><td>—</td><td>188</td><td>2,724</td><td>12,288</td><td>$0.003891</td></tr>
+<tr><th>Inkling 2 Mini NVFP4<span>Retry</span></th><td>Token limit</td><td>—</td><td>123</td><td>2,820</td><td>8,192</td><td>$0.002669</td></tr>
+<tr><th>Inkling 2 Mini NVFP4<span>Continuation</span></th><td>Pass</td><td>5,297</td><td>35</td><td>9,082</td><td>1,811</td><td>$0.001224</td></tr>
+<tr><th>Qwen3.8-27B Unsloth UD-Q8_K_XL<span>First</span></th><td>Token limit</td><td>—</td><td>988</td><td>2,556</td><td>12,288</td><td>$0.018521</td></tr>
+<tr><th>Qwen3.8-27B Unsloth UD-Q8_K_XL<span>Retry</span></th><td>Token limit</td><td>—</td><td>715</td><td>2,638</td><td>8,192</td><td>$0.012380</td></tr>
+<tr><th>Qwen3.8-27B Unsloth UD-Q8_K_XL<span>Continuation</span></th><td>Pass</td><td>8,196</td><td>103</td><td>10,830</td><td>542</td><td>$0.001192</td></tr>
+</tbody>
+</table></div>
+<h2>Method</h2>
+<p>All variants received the same adult clinical prompt requiring opaque garments, with temperature 0.6, top-p 0.95, seed 408691 and up to 12,288 output tokens. Incomplete HTML triggered a fresh compact prompt with an 8,192-token limit. A truncated retry could continue once, up to 16,384 output tokens across both requests. The runner used the full returned document if the engine echoed the exact prefix; otherwise it joined the prefix and suffix verbatim. No manual HTML fixes, tools or imported assets. Each trace includes the original public responses. “Continuation” rows show incremental time and usage, including re-reading the prefix, but the full combined gzip size.</p>
+<p>The engines reported 148,566 input and 243,735 output tokens. Request times exclude model loading and time spent waiting in the queue. Each variant’s trace includes all its requests, even when a retry started with a fresh context.</p>
+<p>Each saved text-generation checkpoint or quantization is counted once. Shared shards, duplicate copies, draft heads, projectors and non-generative or image-only models are not separate entrants. Inkling NVFP4 used a temporary GGUF repack preserving NVFP4 experts. The source weights were left intact. Inkling Q4 ran on Maya. After llama.cpp failed to load the Q4 weights for the continuation, a local adapter gave Maya the original prompt and the exact public retry text as a prefix. The installed engine and model files were not changed. Engines and cache behavior differ, so throughput is not a controlled hardware comparison.</p>
+</body></html>

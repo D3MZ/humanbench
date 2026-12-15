@@ -1,0 +1,13 @@
+{
+  "title": "Inkling 2 Mini NVFP4 · clinical trial",
+  "description": "The controls load, but the viewer shows no body. Dragging, switching presets and toggling the skeleton did not change the central view.\n\nThe first response hit the token limit. A fresh compact retry was continued once. The continuation returned the full document, including the prefix. Local RTX 3090 inference, no tools or manual edits. The file and initial rendering passed automated checks; anatomical accuracy was not assessed.\n\nWe priced all three requests, including the failed first attempt, at OpenRouter’s thinkingmachines/inkling-2-mini rates on 2026-12-15 ($0.075 input / $0.3 output per million tokens, no cache discounts). Actual API charge: $0.",
+  "metadata": {
+    "model": "Inkling 2 Mini NVFP4",
+    "provider": "llama.cpp b13045",
+    "endedAt": "2026-12-15T19:18:13.552Z",
+    "inputTokens": 14626,
+    "outputTokens": 22291,
+    "costUsd": 0.00778425,
+    "costSource": "estimated"
+  }
+}
