@@ -227,6 +227,10 @@ function read(path, maxBytes) {
   return readFileSync(path);
 }
 
+export function submissionId(folder) {
+  return createHash('sha256').update(folder).digest('hex').slice(0, 24);
+}
+
 // A bundle is the exact set of files that will be public. All paths are relative
 // to the manifest. Only these named artifacts, never a whole directory, are sent.
 export function bundle(path, prepared = false) {
@@ -244,7 +248,7 @@ export function bundle(path, prepared = false) {
     data.preview = names[1];
     data.trace = names[3];
   }
-  const id = prepared ? data.id : createHash('sha256').update(basename(dirname(path))).digest('hex').slice(0, 24);
+  const id = prepared ? data.id : submissionId(basename(dirname(path)));
   check(typeof id === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(id), 'id must be a lowercase slug (1–63 characters)');
   const title = label(data.title, 'title', 80);
   const description = label(data.description, 'description', 3000);

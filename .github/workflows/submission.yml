@@ -1,0 +1,72 @@
+name: Submission
+on:
+  pull_request_target:
+    branches: [main]
+    paths: ['submissions/**']
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions: {}
+
+jobs:
+  validate:
+    if: >-
+      !github.event.pull_request.draft &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # Only check out trusted main. The proposed merge is inspected as data.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Validate the proposed submission and build the gallery
+        id: check
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags --no-recurse-submodules --depth=2 origin \
+            "refs/pull/$PR/merge:refs/check/merge" refs/heads/main:refs/check/base
+          test "$(git rev-parse refs/check/merge^1)" = "$(git rev-parse refs/check/base)"
+          id=$(node submission.mjs "$HEAD_SHA")
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Render offline in the sandboxed phone viewer
+        env:
+          RUN_ID: ${{ steps.check.outputs.id }}
+        run: bash checks/offline.sh render.mjs "$RUN_ID"
+
+  auto-merge:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: write
+    # This fresh runner receives no files or outputs from the validation job.
+    steps:
+      - name: Merge only the tested revision and publish the updated gallery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"
+          current=$(gh api "$endpoint")
+          if ! jq -e --arg sha "$HEAD_SHA" '
+            .state == "open" and .draft == false and .base.ref == "main" and
+            .head.sha == $sha and .changed_files == 4
+          ' <<< "$current" > /dev/null; then
+            echo 'PR changed or no longer eligible; leaving it alone.'
+            exit 0
+          fi
+          gh api --method PUT "$endpoint/merge" -f sha="$HEAD_SHA" -f merge_method=squash | jq -e '.merged'
+          # Merges by GITHUB_TOKEN do not trigger the push workflow.
+          gh workflow run gallery.yml --repo "$GITHUB_REPOSITORY" --ref main

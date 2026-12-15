@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { stageSubmission } from '../submission.mjs';
+
+test('only the four new regular files from the expected PR are eligible', t => {
+  const repo = mkdtempSync(join(tmpdir(), 'submission-'));
+  t.after(() => rmSync(repo, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.org',
+    ...args], { cwd: repo, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  const commit = (...parents) => {
+    git('add', '-A');
+    return git('commit-tree', git('write-tree'), ...parents.flatMap(p => ['-p', p]), '-m', 'test');
+  };
+  const base = commit();
+  const dir = join(repo, 'submissions', 'Human study #2 🐈');
+  mkdirSync(dir, { recursive: true });
+  for (const file of ['index.html', 'preview.png', 'run.json', 'trace.json']) writeFileSync(join(dir, file), file);
+  const head = commit(base);
+  const merge = commit(base, head);
+  const stage = (revision, sha = head) => stageSubmission(repo, revision, sha, join(repo, 'out'));
+  assert.throws(() => stage(merge, base), /head/i);
+  writeFileSync(join(repo, 'build.mjs'), '');
+  assert.throws(() => stage(commit(base, head)), /four/i);
+  rmSync(join(repo, 'build.mjs'));
+  rmSync(join(dir, 'trace.json'));
+  symlinkSync('run.json', join(dir, 'trace.json'));
+  assert.throws(() => stage(commit(base, head)), /regular/i);
+  assert.equal(stage(merge), 'Human study #2 🐈');
+});
