@@ -117,7 +117,7 @@ Check mesh and time-step convergence, mass balance, attachment drift, penetratio
 
 ## Build for mobile first
 
-Design for mobile first. Keep the model visible while editing. Make every control and label accessible by touch without hover. Support pinch to zoom and drag to rotate. Adapt the layout to larger screens.
+Design for mobile first. Keep controls intuitive and unobtrusive. Follow Apple’s Human Interface Guidelines and use native phone interactions before adding sliders, button bars or other on-screen controls.
 
 ## Test and submit your run
 
