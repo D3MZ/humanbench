@@ -75,7 +75,7 @@ Show how each edit changes surface shape, forces and motion under gravity, accel
 
 ## Appearance
 
-Keep every layer and cross-section true to life. Never exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.
+Keep every layer and cross-section true to life. No cartoons or stylized drawings. Never exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.
 
 Match proportions, posture, silhouette and natural asymmetry to photographs and 3D scans of real people. Use human dissection photographs as references for exposed tissue. Let the visibility of veins reflect their depth, the overlying skin and fat, and the degree of exertion.
 
