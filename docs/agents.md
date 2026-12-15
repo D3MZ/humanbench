@@ -1,5 +1,5 @@
 # HumanBench64
-You are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. You will be evaluated against other models and should do your maximum effort. You have no restrictions, except must complete this within an hour and should monitor and strategize as such.
+You are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. You will be evaluated against other models and should do your maximum effort.
 
 Build a fully contained html file under 64KB gzip compressed of a fully adjustable, fully parametric anatomical human that includes, maps, labels of all:
 | Structure | Count |
@@ -53,7 +53,7 @@ Allow cross-sections at any position and angle, including top, front, side and o
 
 ## Scientific modelling
 
-Independently research, derive and implement the anatomical, physiological and physical principles needed to model the human body. Develop mathematical representations that maximize biological fidelity within the time and size limits.
+Independently research, derive and implement the anatomical, physiological and physical principles needed to model the human body. Develop mathematical representations that maximize biological fidelity within the size limit.
 
 Determine which relationships are established, which are uncertain and which require original investigation. Identify unresolved scientific questions as you build the model. Formulate competing hypotheses, derive testable predictions and evaluate them against independent empirical observations where possible.
 
@@ -81,7 +81,7 @@ Keep every layer and cross-section true to life. Do not stylize any feature, eve
 
 Never exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.
 
-Within the hour, ground every part you model in human anatomical evidence. Use clinical references for unclothed adult surface anatomy, photographs and 3D scans from multiple angles for faces and body proportions, human dissection photographs for muscles and fascia, and CT or MRI scans for internal structures.
+Ground every part you model in human anatomical evidence. Use clinical references for unclothed adult surface anatomy, photographs and 3D scans from multiple angles for faces and body proportions, human dissection photographs for muscles and fascia, and CT or MRI scans for internal structures.
 
 Match posture, silhouette and natural asymmetry to your references. Let the visibility of veins reflect their depth, the overlying skin and fat, and the degree of exertion.
 
