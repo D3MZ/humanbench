@@ -49,6 +49,8 @@ This model should have the following overlays that are removable:
 | 11. Lymphatic | Lymph vessels and nodes |
 | 12. Nervous | Brain, spinal cord, peripheral nerves |
 
+Allow cross-sections at any position and angle, including top, front, side and oblique views.
+
 ## Scientific modelling
 
 Independently research, derive and implement the anatomical, physiological and physical principles needed to model the human body. Develop mathematical representations that maximize biological fidelity within the time and size limits.
