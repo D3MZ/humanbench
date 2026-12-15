@@ -110,9 +110,9 @@ article { min-width: 0; }
   text-overflow: ellipsis;
   overflow: hidden;
 }
-.caption { flex-wrap: wrap; justify-content: space-between; gap: .25rem .7rem; margin-top: .55rem; }
-.metrics { color: var(--muted); font-size: clamp(.775rem, 1vw, .925rem); line-height: 1.45; }
-.tokens { color: #414b47; }
+.caption { container-type: inline-size; justify-content: space-between; gap: .5rem; margin-top: .35rem; }
+.metrics { color: var(--muted); white-space: nowrap; overflow-x: auto; font: clamp(.75rem, 3.1cqi, .925rem)/1.5 ui-monospace, Menlo, monospace; }
+@container (max-width: 25rem) { .metrics .extra { display: none; } }
 .actions { gap: .8rem; font-size: clamp(.875rem, 1.05vw, 1rem); }
 .actions a { min-height: 2.25rem; gap: .15rem; }
 .actions svg { width: 1em; }
@@ -176,20 +176,16 @@ input[type=search] { flex: 1; min-width: 10rem; font: inherit; color: inherit; b
   .submissions:has(article:only-child) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   article:only-child .preview { border-radius: 1rem; padding: .85rem; }
   article:only-child :is(.corner, .badges) > * { font-size: .92rem; padding: .32rem .72rem; }
-  article:only-child .caption { margin-top: 1rem; }
-  article:only-child .metrics { font-size: .9125rem; }
   article:only-child .actions { font-size: 1rem; gap: 1.2rem; }
 }
 @media (max-width: 1100px) {
   #gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
-  .metrics { font-size: .875rem; }
   .actions { font-size: .95rem; }
   .corner > *, .badges > * { font-size: .85rem; }
 }
 @media (max-width: 850px) {
   .masthead { flex-wrap: wrap; gap: .7rem; }
   .masthead p { width: 100%; order: 1; }
-  .metrics { font-size: .8rem; }
 }
 @media (max-width: 700px) {
   body { width: calc(100% - 2rem); }
@@ -205,7 +201,6 @@ input[type=search] { flex: 1; min-width: 10rem; font: inherit; color: inherit; b
   #prompt { font-size: 1rem; line-height: 1.45; max-height: max(22rem, 54svh); }
   .submissions { margin-top: 1.5rem; }
   .submissions h2 { margin-bottom: .7rem; }
-  .metrics { font-size: .84rem; }
   .actions { gap: .6rem; }
   dialog .toolbar { padding: .55rem .9rem; gap: .6rem; }
   dialog h2 { font-size: 1rem; }
@@ -217,6 +212,5 @@ input[type=search] { flex: 1; min-width: 10rem; font: inherit; color: inherit; b
   .masthead nav { gap: .7rem; font-size: .78rem; }
   .editor .toolbar { gap: .45rem; }
   .actions { font-size: .875rem; }
-  .metrics { font-size: .775rem; }
   .corner > *, .badges > * { font-size: .75rem; }
 }

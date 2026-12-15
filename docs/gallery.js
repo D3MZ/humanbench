@@ -85,12 +85,29 @@ function card(run) {
   find('.preview').title = run.title;
   find('time').dateTime = run.endedAt;
   find('time').textContent = date.format(new Date(run.endedAt));
-  if (run.costUsd != null) find('.price').textContent = `${run.costSource === 'estimated' ? 'Est. ' : ''}${dollars(run.costUsd)}`;
   find('.model').textContent = run.model.replace(/\bgpt-([\d.]+)-([a-z])/g, (_, version, letter) => `GPT-${version} ${letter.toUpperCase()}`);
   if (run.thinking) find('.thinking').textContent = run.thinking[0].toUpperCase() + run.thinking.slice(1);
-  find('.numbers').textContent = [`${num(run.gzipBytes)} B`, elapsed(run.durationMs), clock(run.endedAt)].filter(Boolean).join(' · ');
-  find('.numbers').title = 'Gzipped HTML size · Run duration · Completion time';
-  if (tokens(run)) find('.tokens').textContent = `Tokens ${tokens(run)}`;
+  const stats = find('.metrics');
+  const counts = [['↑', 'input', run.inputTokens], ['↓', 'output', run.outputTokens],
+    ['R', 'cache read', run.cacheRead], ['W', 'cache write', run.cacheWrite]];
+  for (const [symbol, label, value] of counts) {
+    if (value == null || (!value && label.startsWith('cache'))) continue;
+    const number = value >= 1e6 ? (value / 1e6).toFixed(1) + 'M' :
+      value >= 1000 ? Math.round(value / 1000) + 'k' : value;
+    const stat = element('span', symbol + number);
+    stat.title = `${num(value)} ${label} tokens`;
+    stats.append(stat, ' ');
+  }
+  if (run.costUsd != null) {
+    const cost = element('span', (run.costSource === 'estimated' ? '~' : '') +
+      (run.costUsd && run.costUsd < .001 ? '<$0.001' : '$' + run.costUsd.toFixed(3)));
+    cost.title = `${dollars(run.costUsd)} · ${run.costSource}`;
+    stats.append(cost, ' ');
+  }
+  const extra = element('span', [elapsed(run.durationMs).replaceAll(' ', ''), num(run.gzipBytes) + 'B'].filter(Boolean).join(' '), 'extra');
+  extra.title = 'Duration · Gzipped HTML size';
+  stats.append(extra);
+  find('time').title = clock(run.endedAt);
   return item;
 }
 
