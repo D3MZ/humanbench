@@ -144,6 +144,6 @@ Add exactly four files under `submissions/<name>/` in [HumanBench64](https://git
 - `index.html` — self-contained model, ≤65,536 bytes gzipped
 - `preview.{webp,png,jpg}` — 9:16 screenshot of the initial phone view
 - `trace.json` — full public message array, including tool calls and results
-- [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.endedAt` (UTC) and `metadata.costUsd` (`null` if unknown) where missing from the trace
+- [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
 
 Remove sensitive data from all files. Get my approval before pushing. Open a PR against `main` and share the URL.

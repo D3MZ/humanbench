@@ -175,7 +175,7 @@ export function summarize(trace, metadata = {}) {
   };
   const cost = sum(u => u?.cost?.total);
   const costUsd = cost ?? metadata.costUsd;
-  check(costUsd === null || nonnegative(costUsd), 'Missing or incomplete trace cost. Set metadata.costUsd to the full USD total or null for unknown.');
+  check(nonnegative(costUsd), 'Missing or incomplete trace cost. Set metadata.costUsd to the full run cost in USD. Mark estimates with metadata.costSource = "estimated".');
   const numbers = {
     durationMs,
     inputTokens: sum(u => u?.input, metadata.inputTokens),
@@ -191,7 +191,7 @@ export function summarize(trace, metadata = {}) {
     provider: providers.join(' + ') || metadata.provider,
     thinking: levels.join(' → ') || metadata.thinking,
     costUsd,
-    costSource: costUsd === null ? 'unknown' : cost == null ? 'submitted' :
+    costSource: cost == null ? metadata.costSource ?? 'submitted' :
       turns.some(e => e.usage.cost.totalFromProvider === false) ? 'estimated' : 'trace',
     endedAt, ...numbers, events: trace.length, turns: turns.length,
   };
@@ -261,12 +261,16 @@ export function bundle(path, prepared = false) {
   check(preview === data.preview, 'Preview extension does not match its contents');
   const trace = publicTrace(safe(data.trace, get(data.trace, 128 * MB)).toString('utf8'));
   const metadata = {};
+  if (Object.hasOwn(data.metadata ?? {}, 'costSource')) {
+    check(['submitted', 'estimated'].includes(data.metadata.costSource), 'Invalid metadata.costSource');
+    metadata.costSource = data.metadata.costSource;
+  }
   for (const key of ['model', 'provider', 'thinking', 'costUsd', 'endedAt', 'durationMs', 'inputTokens', 'outputTokens', 'cacheRead', 'cacheWrite']) {
     if (!Object.hasOwn(data.metadata ?? {}, key)) continue;
     const value = data.metadata[key];
     if (['model', 'provider', 'thinking', 'endedAt'].includes(key)) metadata[key] = label(value, key);
     else {
-      check((key === 'costUsd' && value === null) || nonnegative(value), `Invalid metadata.${key}`);
+      check(nonnegative(value), `Invalid metadata.${key}`);
       metadata[key] = value;
     }
   }

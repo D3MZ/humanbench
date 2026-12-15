@@ -42,7 +42,7 @@ test('fallback metadata never hides incomplete usage or converts missing cost to
   const trace = publicTrace(JSON.stringify([{ role: 'user', content: 'Create' }, { role: 'assistant', content: 'Done' }]));
   const meta = { model: 'reported', endedAt: '2026-01-01T00:00:00Z', durationMs: 20 };
   assert.throws(() => summarize(trace, meta), /cost/);
-  assert.equal(summarize(trace, { ...meta, costUsd: null }).costSource, 'unknown');
+  assert.throws(() => summarize(trace, { ...meta, costUsd: null }), /costUsd/);
   assert.equal(summarize(trace, { ...meta, costUsd: 0 }).costUsd, 0);
   const partial = publicTrace(log);
   delete partial.at(-1).usage.cost;
@@ -83,6 +83,15 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   const retry = () => build(src, join(root, 'retry'));
   const trace = join(dir, 'trace.json');
   const clean = readFileSync(trace, 'utf8');
+  const manifest = join(dir, 'run.json');
+  const entry = JSON.parse(readFileSync(manifest));
+  writeFileSync(trace, JSON.stringify([{ role: 'user', content: 'Build' }, { role: 'assistant', content: 'Done' }]));
+  const { summary } = bundle(manifest);
+  assert.equal(summary.costSource, 'estimated');
+  assert.equal(summary.costUsd, entry.metadata.costUsd);
+  writeFileSync(manifest, JSON.stringify({ ...entry, metadata: { ...entry.metadata, costUsd: null } }));
+  assert.throws(retry, /costUsd/);
+  writeFileSync(manifest, JSON.stringify(entry));
   writeFileSync(trace, clean.replace('Build the entry', 'ghp_' + 'a'.repeat(35)));
   assert.throws(retry, /credentials in trace.json/);
   writeFileSync(trace, clean);
