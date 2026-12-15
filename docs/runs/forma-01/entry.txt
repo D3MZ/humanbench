@@ -852,6 +852,13 @@ function program(vs,fs){
  }
  return {p,u}
 }
+const backdrop=`uniform vec2 size;
+vec3 background(){
+ vec2 uv=gl_FragCoord.xy/size;
+ vec2 d=(uv-vec2(.35,.55))*vec2(1.35,1.);
+ float glow=exp(-dot(d,d)*4.);
+ return mix(vec3(.033,.065,.08),vec3(.199,.28,.296),glow)+vec3(.032,.031,.024)*uv.y;
+}`
 const bodyProg=program(`layout(location=0) in vec3 aPos;
 layout(location=1) in vec3 aNormal;
 layout(location=2) in vec3 offset;
@@ -945,6 +952,8 @@ void main(){
 }`,`in vec3 P,N,UV,localN;
 flat in vec2 ID;
 uniform sampler2D noiseMap;
+uniform bool faceStudy;
+${backdrop}
 layout(location=0) out vec4 color;
 layout(location=1) out vec4 data;
 float sq(float a){return a*a;}
@@ -973,9 +982,9 @@ vec3 skin(vec3 p,inout float gloss,inout float thin,inout float rough,inout floa
  base+=vec3(.056,-.025,-.026)*(front*(cheek+G((a-vec2(0.,7.69))*vec2(6.,6.)))+ears)*blood*.02;
  base*=vec3(1.,1.-blood*.0013,1.-blood*.0016);
  base=mix(base,base*vec3(.98,.56,.62),lip*.71);
- base*=1.+.06*variation+.048*small-.36*socket-freckle*freckles*.007;
+ base*=1.+.06*variation+.048*small-(faceStudy?.25:.36)*socket-freckle*freckles*(faceStudy?.003:.007);
  float eyelid=G((a-vec2(.296,8.036))*vec2(5.8,16.))*front;
- base*=1.-.46*eyelid;
+ base*=1.-(faceStudy?.35:.46)*eyelid;
  float lash=G(vec2((x-.291)*6.1,(y-8.09+.034*sq((x-.304)*5.))*75.))*front;
  base=mix(base,vec3(.075,.037,.021),lash*.61);
  float beard=front*(1.-smoothstep(7.12,7.62,y+.065*sin(x*9.)))*(1.-lip)*.16;
@@ -985,24 +994,28 @@ vec3 skin(vec3 p,inout float gloss,inout float thin,inout float rough,inout floa
  float sideburn=smoothstep(.53,.72,x)*(1.-smoothstep(.67,.732,x))*G((vec2(y,z)-vec2(8.093,.941))*vec2(3.4,7.));
  float line=7.37+1.27*smoothstep(-.28,1.34,z)-.148*smoothstep(.38,.65,x)-.038*cos(10.*x);
  float fuzz=noise(p*175.);
- float hairline=max(sideburn,smoothstep(0.,.12,y-line+.052*variation+.09*(fuzz-.5))*(1.-ears))*smoothstep(0.,12.,hair);
+ float hairline=max(sideburn,smoothstep(0.,faceStudy?.16:.12,y-line+.052*variation+(faceStudy?.045:.09)*(fuzz-.5))*(1.-ears))*smoothstep(0.,12.,hair);
  float strand=tex(vec2((p.x+z*.5)*380.+sin(y*8.)*2.,y*32.));
  base=mix(base,vec3(.135,.094,.072)*(.7+.55*strand+.36*small),hairline*min(1.,hair*.013));
- float garmentEdge=max(x-2.12,max(y-1.92-.08*sin(x*2.5),-1.32-y));
- float hem=5.57+.875*smoothstep(.09,1.047,x)-1.91*smoothstep(1.19,1.84,x);
-  float tank=max(1.681-y,max(y-hem,x-1.658));
- float cloth=min(garmentEdge,tank);
- if(cloth<0.){
-  float weave=(tex(vec2(x*140.,y*288.))-.5)*.028;
-  base=vec3(.108,.19,.213)+weave+.045*variation;
-  float seam=1.-smoothstep(.004,.013,abs(cloth+.048));
-  base+=vec3(.16,.235,.214)*seam;
-  gloss=.075;rough=.76;thin=0.;fiber=weave;return base;
- }
  thin=(1.-hairline)*(.34+.55*ears+.18*cheek+.32*lip+.36*smoothstep(4.7,5.6,x));
  gloss=mix(.16+oil*.0037+lip*.13,.13,hairline);
  rough=roughness*.01;
  fiber=((noise(p*167.)-.5)*.23+small*.055)*pores*.01+hairline*(strand-.5)*.21;
+ if(faceStudy){
+  float crease=G(vec2((x-.32)*5.7,(y-7.937+.035*cos(12.*x))*68.))*front;
+  float grooves=tex(vec2(x*190.+sin(y*32.),y*17.))-.5;
+  float speck=pow(abs(2.*fuzz-1.),5.);
+  float grain=tex(vec2(x*475.+y*56.,y*59.))-.5;
+  base*=1.+grain*(.38*hairline+.22*brow);
+  base+=vec3(.044,.021,.014)*G((a-vec2(.281,8.14))*vec2(6.,26.))*front;
+  base*=1.-.56*G((a-vec2(.092,7.57))*vec2(18.,35.))*front;
+  base*=1.-.17*crease+.24*lip*grooves-.64*beard*speck;
+  base+=vec3(.047,-.012,-.02)*front*variation;
+  float mouth=G(vec2(x*4.45,(y-7.302+.007*sin(x*33.))*100.))*front;
+  base=mix(base,vec3(.174,.048,.036),mouth*.76);
+  gloss*=.65+.43*lip+.24*cheek+.35*variation;
+  fiber+=grooves*lip*.15;
+ }
  return base;
 }
 vec3 eye(vec3 loc,vec3 n){
@@ -1012,6 +1025,11 @@ vec3 eye(vec3 loc,vec3 n){
  float rings=sin(ang*95.+sin(ang*63.)+r*9.)*.07;
  vec3 irisColor=mix(vec3(.18,.39,.37),vec3(.46,.24,.076),iris*.01);
  vec3 irisMap=irisColor*(.59+grain*.65+rings+.35*sin(r*11.));
+ if(faceStudy){
+  float streak=tex(vec2(ang*137.,r*6.))-.5;
+  irisMap*=.91+.55*streak+.18*cos(ang*47.+r*25.);
+  irisMap+=vec3(.29,.123,.032)*bell((r-.202)*19.)*(.55+grain);
+ }
  vec3 albedo=mix(vec3(.024,.02,.018),irisMap,smoothstep(pupil*.003,pupil*.003+.021,r));
  albedo*=1.-.72*smoothstep(.29,.36,r);
  albedo=mix(albedo,vec3(.87,.829,.767),smoothstep(.37,.393,r));
@@ -1019,10 +1037,19 @@ vec3 eye(vec3 loc,vec3 n){
  vec3 V=vec3(0,0,1);
  float light=pow(max(0.,dot(n,normalize(vec3(-.27,.14,1)))),210.)+.55*pow(max(0.,dot(n,normalize(vec3(.41,.07,1)))),690.);
  float lid=smoothstep(.05,.52,abs(loc.y+.02))*blink*.01;
+ if(faceStudy){
+  float shade=smoothstep(-.18,.24,loc.y);
+  albedo*=mix(vec3(1.,.945,.934),vec3(.28,.19,.20),shade);
+  albedo*=1.-.33*smoothstep(.36,.83,length(loc.xy));
+  albedo+=vec3(.075,.114,.13)*G((st-vec2(-.04,.093))*vec2(2.8,7.));
+  light=.45*light+.96*G((st-vec2(-.153,-.012))*vec2(23.,29.))+.44*G((st-vec2(.23,-.119))*vec2(38.,49.));
+ }
  albedo+=.052*vec3(.48,.64,.71)*G((loc.xy-vec2(0.,.02))*vec2(3.5,4.));
  return mix(albedo+light,vec3(.635,.372,.274)*(1.-.41*lid),smoothstep(.68,.99,blink*.01));
 }
 void main(){
+ // The portrait is a separate, head-only study, even when panning or zooming.
+ if(faceStudy&&P.y<6.56)discard;
  float id=ID.x,k=ID.y;
  bool shell=k==4.||k==7.;
  float reveal=P.x-cut*.01-.095*sin(P.y*1.4)-.08*P.z;
@@ -1073,6 +1100,12 @@ void main(){
  float sub=thin*scatter*.01;
  if(k==4.&&P.y>6.8)sub*=1.+.4*max(0.,-l.z);
  float wrapped=max(0.,(d+.72*sub)/(1.+.72*sub));
+ // Illustrated skin: three diffuse tones with a continuous scattering response.
+ if(k==4.&&!faceStudy){
+  float t=dot(normalize(N)*sign(N.z),l)+.26*sub;
+  float bands=.08+.42*smoothstep(.06,.085,t)+.42*smoothstep(.62,.645,t);
+  wrapped=mix(bands,wrapped,.22);
+ }
  float shine=pow(max(dot(n,normalize(l+view)),0.),mix(144.,8.,rough))*gloss;
  float edge=pow(1.-v,3.);
  vec3 albedo=base*(.39+.13*n.y+.08*n.x+warm*.72*wrapped);
@@ -1087,13 +1120,15 @@ void main(){
  float rim=pow(max(0.,dot(n,r)),2.7);
  albedo+=cool*rim*(.28+.64*v)+sub*rim*vec3(.82,.11,.012);
  albedo+=cool*.12*max(0.,dot(n,normalize(vec3(.7,.14,.48))));
+ if(k==4.&&!faceStudy)albedo=mix(vec3(.16,.105,.09),albedo,smoothstep(.055,.16,abs(normalize(N).z)));
  if(k==5.)albedo=eye(normalize(localN),n);
  if(layer==1.&&shell&&reveal>-.022)albedo+=vec3(.26,.158,.075);
  if(id==picked&&solo==0.)albedo=mix(albedo,vec3(.65,1.,.78),.18+.65*edge);
+ if(faceStudy)albedo=mix(background(),albedo,smoothstep(6.56,6.985,P.y));
  color=vec4(albedo+.012*(grain-.5),min(1.,sub));
  data=vec4(.5+.5*n.xy,mod(id,256.)/255.,floor(id/256.)/255.);
 }`),postProg=program('void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}',`uniform sampler2D colors,info,depths;
-uniform vec2 size;
+${backdrop}
 uniform float unitPx;
 out vec4 result;
 void main(){
@@ -1101,11 +1136,7 @@ void main(){
  float z=texture(depths,uv).r;
  float grain=fract(52.982*fract(dot(pixel,vec2(.06711056,.00583715))));
  if(z>.999){
-  vec2 d=(uv-vec2(.35,.55))*vec2(1.35,1.);
-  float glow=exp(-dot(d,d)*4.);
-  vec3 bg=mix(vec3(.033,.065,.08),vec3(.199,.28,.296),glow);
-  bg+=vec3(.032,.031,.024)*uv.y;
-  result=vec4(bg+(grain-.5)*.009,1.);return;
+  result=vec4(background()+(grain-.5)*.009,1.);return;
  }
  vec4 sampleColor=texture(colors,uv),detail=texture(info,uv);
  vec2 n=detail.xy*2.-1.;
@@ -1176,7 +1207,7 @@ setScales()
 const views={
  portrait:[[.25,6.43,.45],6.24,21,-1],
  whole:[[0,.35,.18],19,0,0],
- face:[[0,7.95,.65],2.96,16,0],
+ face:[[0,7.9,.65],2.85,16,0],
  ear:[[.698,7.974,.616],1.19,87,0],
  arm:[[2.22,5.16,.23],4.5,24,1],
  hand:[[5,1.6,3.08],2.96,65,-23],
@@ -1229,6 +1260,8 @@ function draw(time){
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let u=activate(bodyProg)
+ gl.uniform2f(u.size,W,H)
+ gl.uniform1i(u.faceStudy,cam.key==='face'&&state.layer===0&&!state.solo)
  gl.uniform3fv(u.target,center);gl.uniform2f(u.frame,frameX,frameY);gl.uniform2f(u.shift,ox,oy)
  gl.uniformMatrix3fv(u.camera,false,rot)
  gl.uniform1i(u.noiseMap,3);gl.uniform1i(u.values,4)

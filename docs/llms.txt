@@ -7,7 +7,7 @@ For an id from the catalog, GET runs/{id}/run.json, trace.json or entry.txt unde
 
 ## Task
 
-Use the user's actual prompt, including edits. Start in a clean session. Build a fully parametric adult human. Aim for every bone, muscle, ligament and skin feature. Show how a structural change propagates to shape and movement. Make surface reflection and subsurface scattering independently testable. Include usable controls, a layer inspector, and a way to restore the baseline. Report omissions honestly. Anatomical coverage and accuracy are assessed by inspection; there's no automatic score.
+Use the user's actual prompt, including edits. Start in a clean session. Build a fully parametric anatomical illustration of an unclothed adult. Keep the body illustrated and aim for photorealism in a separate head-only portrait. Aim for every bone, muscle, ligament and skin feature. Show how a structural change propagates to shape and movement. Make surface reflection and subsurface scattering independently testable. Include usable controls, a layer inspector, and a way to restore the baseline. Report omissions honestly. Anatomical coverage and accuracy are assessed by inspection; there's no automatic score.
 
 ## Deliverables
 
