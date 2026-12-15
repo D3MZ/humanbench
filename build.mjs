@@ -24,7 +24,6 @@ function label(value, field, limit = 120) {
 
 function thinkingLevel(value, field) {
   const level = label(value, field, 24).toLowerCase();
-  check(/^[a-z][a-z0-9_-]*$/.test(level), `Invalid ${field}: use a single thinking level such as "max" or "off"`);
   return level === 'none' ? 'off' : level;
 }
 
@@ -173,7 +172,7 @@ export function summarize(trace, metadata = {}) {
   // A harness can change its initial default before the first request. Only
   // levels in effect for assistant turns belong on the preview.
   const levels = new Set();
-  let active = metadata.thinking;
+  let active = metadata.thinking ?? 'unreported';
   for (const event of trace) {
     if (event.type === 'thinking_level_change') active = event.thinkingLevel;
     if (event.role === 'assistant') levels.add(thinkingLevel(active, 'metadata.thinking'));

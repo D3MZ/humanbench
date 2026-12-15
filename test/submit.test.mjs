@@ -51,10 +51,14 @@ test('fallback metadata never hides incomplete usage or converts missing cost to
   assert.throws(() => publicTrace('[{"role":"user","content":"only prompt"}]'), /full public trace/);
 });
 
-test('thinking is required and reflects the settings used for assistant turns', () => {
+test('optional thinking labels reflect the settings used for assistant turns', () => {
   const trace = publicTrace(log);
   const noLevel = trace.filter(event => event.type !== 'thinking_level_change');
-  for (const thinking of [undefined, '', '  ', false, 'max or low']) {
+  assert.equal(summarize(noLevel).thinking, 'unreported');
+  for (const thinking of ['off', 'low', 'medium', 'adaptive', 'custom level']) {
+    assert.equal(summarize(noLevel, { thinking, maxThinking: 'max' }).thinking, thinking);
+  }
+  for (const thinking of ['', '  ', false]) {
     assert.throws(() => summarize(noLevel, { thinking }), /metadata.thinking/);
   }
   assert.equal(summarize(noLevel, { thinking: 'None' }).thinking, 'off');
