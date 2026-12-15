@@ -1,5 +1,9 @@
 # HumanBench64
-You are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. You will be evaluated against other models and should do your maximum effort.
+You are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. This should be a fully connected model between all of the systems in the human body. You will be evaluated against other models and should do your maximum effort for discovering novel ways of compressed representation of the human body while being as representative and true-to-life as possible.
+
+Do not render like a textbook, everything should be realistically lit, fitted, and presented. 
+
+See https://github.com/D3MZ/humanbench for the latest on scoring rubrics.
 
 Build a fully contained html file under 64KB gzip compressed of a fully adjustable, fully parametric anatomical human that includes, maps, labels of all:
 | Structure | Count |
@@ -77,7 +81,7 @@ Show how each edit changes surface shape, forces and motion under gravity, accel
 
 Default to a natural A-pose with relaxed shoulders and arms angled down and out.
 
-Keep every layer and cross-section true to life. Do not stylize any feature, even when simplifying the face, skin, muscles or internal anatomy to fit the budget. No cartoons or stylized drawings.
+Keep every layer and cross-section true to life. Do not stylize any feature - No cartoons or stylized drawings.
 
 Never exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.
 
@@ -131,7 +135,7 @@ Label both globes, orbits, extraocular muscles, attachments, orbital fat compart
 
 ## Build for mobile first
 
-Target 60 fps (16.67 ms per frame) on the iPhone 16’s five-core A18 GPU. Budget 500 MB per frame (30 GB/s) for memory traffic.
+Target 60 fps (16.67 ms per frame) on the iPhone 16’s five-core A18 GPU. Maximize 500 MB per frame (30 GB/s) for memory traffic.
 
 Keep the app unbranded. Omit visible app names, logos and watermarks.
 
@@ -146,4 +150,5 @@ Add exactly four files under `submissions/<name>/` in [HumanBench64](https://git
 - `trace.json` — full public message array, including tool calls and results
 - [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
 
-Remove sensitive data from all files. Get my approval before pushing. Open a PR against `main` and share the URL.
+Remove sensitive data from all files. 
+Get my approval before opening a PR against `main` and share the URL.
