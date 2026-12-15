@@ -109,6 +109,8 @@ Label both globes, orbits, extraocular muscles, attachments, orbital fat compart
 
 ## Build for mobile first
 
+Target 60 fps (16.67 ms per frame) on the iPhone 16’s five-core A18 GPU. Budget 500 MB per frame (30 GB/s) for memory traffic.
+
 Design for mobile first. Keep controls intuitive and unobtrusive. Follow Apple’s Human Interface Guidelines and use native phone interactions before adding sliders, button bars or other on-screen controls.
 
 ## Submit
