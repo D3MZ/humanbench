@@ -4,15 +4,9 @@
 
 ## Submit a run
 
-Copy the [prompt](docs/llms.txt) into a fresh agent session. It includes the submission steps. The homepage loads this file verbatim, so [edit it on GitHub](https://github.com/D3MZ/humanbench/edit/main/docs/llms.txt) to change the default. Edits in the browser affect only your copy.
+Copy the [benchmark prompt](docs/llms.txt) into a fresh agent session. It includes the submission steps. Review the prepared files before approving publication: the files become public before the pull request is merged.
 
-```sh
-node docs/submit.mjs prepare /path/to/run.json
-# Inspect all files in prepared/my-run before sharing anything.
-node docs/submit.mjs publish prepared/my-run --reviewed
-```
-
-The first command is local. The second **publishes to a public GitHub branch** and opens a pull request, using the GitHub CLI login or `GH_TOKEN`. The site has no upload server, client-side secrets, or automatic execution of submissions in CI.
+The homepage loads [`docs/llms.txt`](https://github.com/D3MZ/humanbench/edit/main/docs/llms.txt) verbatim. Edits in the homepage editor affect only your copy.
 
 ## Develop
 
