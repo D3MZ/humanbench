@@ -1,6 +1,7 @@
 name: Gallery
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -12,6 +13,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      submission: ${{ steps.scope.outputs.submission }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -21,6 +24,7 @@ jobs:
         with:
           node-version: 22
       - name: Check submission scope
+        id: scope
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
@@ -28,6 +32,7 @@ jobs:
             git diff --quiet HEAD^1 HEAD -- . ':!submissions' || { echo 'Only change submissions/'; exit 1; }
             git diff --quiet --no-renames --diff-filter=a HEAD^1 HEAD -- submissions || { echo 'Only add new files'; exit 1; }
             test "$(git diff --name-only HEAD^1 HEAD -- submissions | cut -d/ -f2 | sort -u | wc -l)" -eq 1 || { echo 'Submit one run per PR'; exit 1; }
+            echo 'submission=true' >> "$GITHUB_OUTPUT"
           fi
       - run: npm ci --ignore-scripts
       - run: node --test
@@ -36,6 +41,43 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: _site
+
+  auto-merge:
+    needs: build
+    if: >-
+      needs.build.outputs.submission == 'true' &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.actor == github.repository_owner &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: write
+    # Never check out or execute submission code with a write token.
+    steps:
+      - name: Merge only the tested revision and publish the updated gallery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"
+          current=$(gh api "$endpoint")
+          if ! jq -e --arg sha "$HEAD_SHA" '
+            .state == "open" and .draft == false and .base.ref == "main" and
+            .head.sha == $sha and .changed_files == 4
+          ' <<< "$current" > /dev/null; then
+            echo 'PR changed or no longer eligible; leaving it alone.'
+            exit 0
+          fi
+          gh api --method PUT "$endpoint/merge" -f sha="$HEAD_SHA" -f merge_method=squash | jq -e '.merged'
+          # Merges by GITHUB_TOKEN do not trigger the push workflow.
+          gh workflow run gallery.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

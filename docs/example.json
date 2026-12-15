@@ -2,6 +2,9 @@
   "title": "Human study",
   "description": "Describe the editable anatomy, how to explore it, and any approximations or missing structures.",
   "metadata": {
-    "costUsd": null
+    "model": "example-model",
+    "endedAt": "2026-01-01T00:00:00Z",
+    "costUsd": 1.23,
+    "costSource": "estimated"
   }
 }

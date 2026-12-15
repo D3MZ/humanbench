@@ -42,7 +42,7 @@ test('fallback metadata never hides incomplete usage or converts missing cost to
   const trace = publicTrace(JSON.stringify([{ role: 'user', content: 'Create' }, { role: 'assistant', content: 'Done' }]));
   const meta = { model: 'reported', endedAt: '2026-01-01T00:00:00Z', durationMs: 20 };
   assert.throws(() => summarize(trace, meta), /cost/);
-  assert.equal(summarize(trace, { ...meta, costUsd: null }).costSource, 'unknown');
+  assert.throws(() => summarize(trace, { ...meta, costUsd: null }), /costUsd/);
   assert.equal(summarize(trace, { ...meta, costUsd: 0 }).costUsd, 0);
   const partial = publicTrace(log);
   delete partial.at(-1).usage.cost;
@@ -81,6 +81,20 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   assert.deepEqual(readdirSync(out).sort(), ['entry.txt', 'preview.webp', 'run.json', 'trace.json']);
   assert.equal(readFileSync(join(out, 'entry.txt'), 'utf8'), '<html>hello</html>');
   const retry = () => build(src, join(root, 'retry'));
+  const trace = join(dir, 'trace.json');
+  const clean = readFileSync(trace, 'utf8');
+  const manifest = join(dir, 'run.json');
+  const entry = JSON.parse(readFileSync(manifest));
+  writeFileSync(trace, JSON.stringify([{ role: 'user', content: 'Build' }, { role: 'assistant', content: 'Done' }]));
+  const { summary } = bundle(manifest);
+  assert.equal(summary.costSource, 'estimated');
+  assert.equal(summary.costUsd, entry.metadata.costUsd);
+  writeFileSync(manifest, JSON.stringify({ ...entry, metadata: { ...entry.metadata, costUsd: null } }));
+  assert.throws(retry, /costUsd/);
+  writeFileSync(manifest, JSON.stringify(entry));
+  writeFileSync(trace, clean.replace('Build the entry', 'ghp_' + 'a'.repeat(35)));
+  assert.throws(retry, /credentials in trace.json/);
+  writeFileSync(trace, clean);
   writeFileSync(join(dir, 'index.html'), '<html>ghp_' + 'a'.repeat(35));
   assert.throws(retry, /credentials/);
   writeFileSync(join(dir, 'extra'), 'oops');
@@ -101,5 +115,26 @@ test('published catalog matches each prepared run byte for byte', t => {
     assert.deepEqual(row, JSON.parse(JSON.stringify(summary)));
     assert.deepEqual(readdirSync(dir).sort(), [...files.keys()].sort());
     for (const [name, bytes] of files) assert.deepEqual(readFileSync(join(dir, name)), bytes);
+  }
+});
+
+test('public harness exports preserve calls and results across formats', () => {
+  const prompt = { role: 'user', content: 'Build' };
+  const call = { name: 'edit', arguments: { file: 'index.html' } };
+  const results = [{ title: 'Reference', url: 'https://example.org/' }];
+  const search = publicTrace(JSON.stringify([prompt, { role: 'tool_call', name: 'search' },
+    { role: 'tool_result', content: results }]));
+  assert.deepEqual(JSON.parse(search.at(-1).content[0].text), results);
+  for (const rows of [
+    [{ role: 'tool_call', ...call }, { role: 'tool_result', name: 'edit', content: 'done' }],
+    [{ role: 'assistant', content: null, tool_calls: [{ id: '1', function: call }] }, { role: 'tool', tool_call_id: '1', content: 'done' }],
+    [{ type: 'response_item', payload: { type: 'function_call', ...call } }, { type: 'function_call_output', output: 'done' }],
+    [{ role: 'assistant', content: [{ type: 'tool_use', name: 'edit', input: call.arguments }] }, { role: 'user', content: [{ type: 'tool_result', content: 'done' }] }],
+    [{ type: 'item.completed', item: { type: 'command_execution', command: 'edit', aggregated_output: 'done' } }],
+  ]) {
+    const trace = publicTrace(JSON.stringify({ messages: [prompt, ...rows] }));
+    assert.deepEqual(trace.map(e => e.role), ['user', 'assistant', 'toolResult']);
+    assert.equal(trace[1].content[0].type, 'toolCall');
+    assert.equal(trace[2].content[0].text, 'done');
   }
 });
