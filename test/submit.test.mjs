@@ -108,3 +108,24 @@ test('published catalog matches each prepared run byte for byte', t => {
     for (const [name, bytes] of files) assert.deepEqual(readFileSync(join(dir, name)), bytes);
   }
 });
+
+test('public harness exports preserve calls and results across formats', () => {
+  const prompt = { role: 'user', content: 'Build' };
+  const call = { name: 'edit', arguments: { file: 'index.html' } };
+  const results = [{ title: 'Reference', url: 'https://example.org/' }];
+  const search = publicTrace(JSON.stringify([prompt, { role: 'tool_call', name: 'search' },
+    { role: 'tool_result', content: results }]));
+  assert.deepEqual(JSON.parse(search.at(-1).content[0].text), results);
+  for (const rows of [
+    [{ role: 'tool_call', ...call }, { role: 'tool_result', name: 'edit', content: 'done' }],
+    [{ role: 'assistant', content: null, tool_calls: [{ id: '1', function: call }] }, { role: 'tool', tool_call_id: '1', content: 'done' }],
+    [{ type: 'response_item', payload: { type: 'function_call', ...call } }, { type: 'function_call_output', output: 'done' }],
+    [{ role: 'assistant', content: [{ type: 'tool_use', name: 'edit', input: call.arguments }] }, { role: 'user', content: [{ type: 'tool_result', content: 'done' }] }],
+    [{ type: 'item.completed', item: { type: 'command_execution', command: 'edit', aggregated_output: 'done' } }],
+  ]) {
+    const trace = publicTrace(JSON.stringify({ messages: [prompt, ...rows] }));
+    assert.deepEqual(trace.map(e => e.role), ['user', 'assistant', 'toolResult']);
+    assert.equal(trace[1].content[0].type, 'toolCall');
+    assert.equal(trace[2].content[0].text, 'done');
+  }
+});

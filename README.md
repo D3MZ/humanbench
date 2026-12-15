@@ -10,6 +10,12 @@ GitHub Actions checks the submission, computes statistics and builds the gallery
 
 The homepage renders [agents.md](docs/agents.md) as read-only Markdown. Copy preserves the original source.
 
+## Public traces
+
+Use `trace.json` for any harness. Include the user request, assistant output, tool calls and results. Submit a public message array, a `messages`, `events` or `trace` wrapper, or JSONL. Remove sensitive content before pushing. The original file is public.
+
+The build recognizes Pi messages, OpenAI tool calls, Anthropic tool blocks and Codex public events. For other formats, use `user` and `assistant` messages with `content`, `tool_call` with `name` and `arguments`, and `tool_result` with `content`. Include the prompt separately in the array if the harness omits it. Supply missing model, end time and cost in `run.json`.
+
 ## Develop
 
 Use Node 22+ and a fresh output directory.

@@ -30,12 +30,69 @@ function timestamp(value) {
 
 function parseLog(text) {
   const input = text.trim();
-  if (input.startsWith('[')) return JSON.parse(input);
+  let doc;
+  try { doc = JSON.parse(input); } catch { /* Try one event per line below. */ }
+  if (Array.isArray(doc)) return doc;
+  if (doc) {
+    const rows = doc.messages ?? doc.events ?? doc.trace ?? doc.output;
+    return Array.isArray(rows) ? rows : [doc];
+  }
   return input.split(/\r?\n/).flatMap((line, i) => {
     if (!line.trim()) return [];
     try { return [JSON.parse(line)]; }
     catch { throw new Error(`Invalid JSONL on line ${i + 1}`); }
   });
+}
+
+// Convert public harness events to the viewer's message format. Only select
+// observable fields. Never spread session records into the published trace.
+function callBlock(call) {
+  const fn = call.function ?? call;
+  return { type: 'toolCall', id: call.call_id ?? call.id, name: fn.name ?? fn.tool ?? call.type,
+    arguments: fn.arguments ?? fn.input ?? fn.args ?? fn.content };
+}
+
+function* messages(row) {
+  const msg = row.type === 'response_item' ? row.payload : row.message?.role ? row.message : row;
+  if (!msg || ['analysis', 'reasoning'].includes(msg.channel)) return;
+  const kind = msg.role ?? msg.type;
+  if (['system', 'developer', 'reasoning', 'thinking'].includes(kind)) return;
+  if (kind === 'item.completed') {
+    const item = msg.item;
+    if (item.type === 'agent_message') yield { role: 'assistant', content: item.text };
+    if (['command_execution', 'mcp_tool_call', 'web_search', 'file_change'].includes(item.type)) {
+      const name = item.tool ?? item.type;
+      const args = item.arguments ?? item.action ?? item.changes ?? { command: item.command };
+      yield { role: 'assistant', content: [callBlock({ id: item.id, name, arguments: args })] };
+      yield { role: 'toolResult', toolName: name, toolCallId: item.id, isError: item.status === 'failed',
+        content: item.aggregated_output ?? item.result?.content ?? JSON.stringify(item.results ?? item.error ?? item.status ?? '') };
+    }
+    return;
+  }
+  if (['tool_call', 'function_call', 'custom_tool_call', 'tool_use', 'toolCall'].includes(kind)) {
+    yield { role: 'assistant', content: [callBlock(msg)] };
+    return;
+  }
+  if (['tool', 'toolResult', 'tool_result', 'function', 'function_call_output', 'custom_tool_call_output'].includes(kind)) {
+    const value = msg.content ?? msg.output ?? msg.result;
+    const structured = Array.isArray(value) && value.every(part => typeof part === 'string' || part?.type);
+    yield { role: 'toolResult', toolName: msg.toolName ?? msg.name,
+      toolCallId: msg.toolCallId ?? msg.tool_call_id ?? msg.call_id ?? msg.tool_use_id,
+      isError: msg.isError ?? msg.is_error, content: structured || typeof value === 'string' ? value : JSON.stringify(value ?? null) };
+    return;
+  }
+  const role = ({ human: 'user', model: 'assistant', user_message: 'user', agent_message: 'assistant' })[kind] ?? kind;
+  if (!['assistant', 'user'].includes(role)) {
+    check(!msg.role, 'Unrecognized role. Use user, assistant, tool_call or tool_result for custom harness events.');
+    return;
+  }
+  const body = msg.content ?? msg.text ?? msg.parts ?? [];
+  const parts = Array.isArray(body) ? body : [body];
+  const content = parts.filter(p => p?.type !== 'tool_result');
+  for (const call of msg.tool_calls ?? []) content.push(callBlock(call));
+  if (msg.function_call) content.push(callBlock(msg.function_call));
+  for (const part of parts) if (part?.type === 'tool_result') yield* messages(part);
+  if (content.length) yield { ...msg, role, content };
 }
 
 // Only observable events cross the boundary. Never copy a raw session, private
@@ -44,7 +101,10 @@ function blocks(content) {
   if (typeof content === 'string') return [{ type: 'text', text: content }];
   check(Array.isArray(content), 'Expected message content as text or an array');
   return content.flatMap(part => {
+    if (typeof part === 'string') return [{ type: 'text', text: part }];
     switch (part.type) {
+      case 'tool_use': case 'tool_call': case 'function_call': return [callBlock(part)];
+      case 'input_text': case 'output_text':
       case 'text':
         check(typeof part.text === 'string', 'Invalid text block');
         return [{ type: 'text', text: part.text }];
@@ -74,7 +134,7 @@ function publicUsage(usage) {
 export function publicTrace(text) {
   const trace = [];
   for (const row of parseLog(text)) {
-    const msg = row.type === 'message' ? row.message : row;
+    const msg = row.message?.role ? row.message : row;
     const time = row.timestamp ?? msg.timestamp;
     const at = time == null ? {} : { timestamp: timestamp(time) };
     if (row.type === 'model_change') {
@@ -85,19 +145,13 @@ export function publicTrace(text) {
       trace.push({ ...at, type: row.type, thinkingLevel: row.thinkingLevel });
       continue;
     }
-    if (!msg.role || ['system', 'developer'].includes(msg.role)) continue;
-    const role = msg.role === 'tool' ? 'toolResult' : msg.role;
-    check(['user', 'assistant', 'toolResult'].includes(role), `Unsupported message role: ${role}. Export it as a public event first.`);
-    const event = { ...at, role, content: blocks(msg.content) };
-    if (role === 'assistant') {
-      const { model, provider, stopReason } = msg;
-      Object.assign(event, { model, provider, stopReason, usage: publicUsage(msg.usage) });
+    for (const message of messages(row)) {
+      const { role, content, model, provider, stopReason, usage, toolName, toolCallId, isError } = message;
+      const event = { ...at, role, content: blocks(content) };
+      if (role === 'assistant') Object.assign(event, { model, provider, stopReason, usage: publicUsage(usage) });
+      if (role === 'toolResult') Object.assign(event, { toolName, toolCallId, isError });
+      trace.push(event);
     }
-    if (role === 'toolResult') {
-      const { toolName, toolCallId, isError } = msg;
-      Object.assign(event, { toolName, toolCallId, isError });
-    }
-    trace.push(event);
   }
   check(trace.some(e => e.role === 'user' && e.content.length) && trace.some(e => e.role === 'assistant' && e.content.length),
     'Provide the full public trace, including a user request and assistant output, not a prompt alone');
