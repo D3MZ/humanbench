@@ -1,5 +1,5 @@
 # HumanBench64
-You are to build the most comprehensive, detailed, model of the human body every created to showcase your thinking prowess and full ability of your capabilities. You will be evaluated against other models and should do your maximum effort. You have no restrictions, except must complete this within an hour and should monitor and strategize as such.
+You are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. You will be evaluated against other models and should do your maximum effort. You have no restrictions, except must complete this within an hour and should monitor and strategize as such.
 
 Build a fully contained html file under 64KB gzip compressed of a fully adjustable, fully parametric anatomical human that includes, maps, labels of all:
 | Structure | Count |
