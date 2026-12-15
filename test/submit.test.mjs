@@ -81,6 +81,11 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   assert.deepEqual(readdirSync(out).sort(), ['entry.txt', 'preview.webp', 'run.json', 'trace.json']);
   assert.equal(readFileSync(join(out, 'entry.txt'), 'utf8'), '<html>hello</html>');
   const retry = () => build(src, join(root, 'retry'));
+  const trace = join(dir, 'trace.json');
+  const clean = readFileSync(trace, 'utf8');
+  writeFileSync(trace, clean.replace('Build the entry', 'ghp_' + 'a'.repeat(35)));
+  assert.throws(retry, /credentials in trace.json/);
+  writeFileSync(trace, clean);
   writeFileSync(join(dir, 'index.html'), '<html>ghp_' + 'a'.repeat(35));
   assert.throws(retry, /credentials/);
   writeFileSync(join(dir, 'extra'), 'oops');

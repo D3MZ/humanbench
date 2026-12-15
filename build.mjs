@@ -205,7 +205,7 @@ export function bundle(path, prepared = false) {
   const image = get(data.preview, 4 * MB);
   const preview = previewName(image);
   check(preview === data.preview, 'Preview extension does not match its contents');
-  const trace = publicTrace(get(data.trace, 128 * MB).toString('utf8'));
+  const trace = publicTrace(safe(data.trace, get(data.trace, 128 * MB)).toString('utf8'));
   const metadata = {};
   for (const key of ['model', 'provider', 'thinking', 'costUsd', 'endedAt', 'durationMs', 'inputTokens', 'outputTokens', 'cacheRead', 'cacheWrite']) {
     if (!Object.hasOwn(data.metadata ?? {}, key)) continue;
