@@ -77,9 +77,13 @@ Show how each edit changes surface shape, forces and motion under gravity, accel
 
 Default to a natural A-pose with relaxed shoulders and arms angled down and out.
 
-Keep every layer and cross-section true to life. No cartoons or stylized drawings. Never exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.
+Keep every layer and cross-section true to life. Do not stylize any feature, even when simplifying the face, skin, muscles or internal anatomy to fit the budget. No cartoons or stylized drawings.
 
-Match proportions, posture, silhouette and natural asymmetry to photographs and 3D scans of real people. Use human dissection photographs as references for exposed tissue. Let the visibility of veins reflect their depth, the overlying skin and fat, and the degree of exertion.
+Never exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.
+
+Within the hour, ground every part you model in human anatomical evidence. Use clinical references for unclothed adult surface anatomy, photographs and 3D scans from multiple angles for faces and body proportions, human dissection photographs for muscles and fascia, and CT or MRI scans for internal structures.
+
+Match posture, silhouette and natural asymmetry to your references. Let the visibility of veins reflect their depth, the overlying skin and fat, and the degree of exertion.
 
 Shape each muscle in 3D from origin to insertion. Show how muscles wrap around bone, overlap, flatten against neighbouring tissues and blend into tendons. Preserve soft contours at rest and let definition change with load. Avoid repeated rounded shapes, uniform bright red and deep grooves between muscles.
 
@@ -87,11 +91,13 @@ Keep striations subtle at full-body scale. Up close, reveal the grain of fibre b
 
 Use physically based materials and lighting, global illumination, subsurface scattering, specular reflection, refraction, surface roughness, albedo variation, microgeometry, soft shadows, ambient occlusion, hair and eye rendering, tissue deformation, camera perspective, depth of field, exposure, tone mapping and anti-aliasing.
 
-Aim for photorealism. Research and model all sex characteristics explicitly. Make each independently adjustable.
-
 ## Anatomy and coverage
 
-Choose and cite your anatomical references. Audit every region from head to toes, including deep structures, digits and pelvic floor. Distinguish names, left and right instances, heads, bundles, variants, fusions and simulation elements.
+In the trace, cite the sources you used for each region and layer. State what each source informed and which details you estimated.
+
+Audit every region from head to toes, including deep structures, digits and pelvic floor. Distinguish names, left and right instances, heads, bundles, variants, fusions and simulation elements.
+
+Model all primary and secondary sex characteristics in the same detail as the rest of the body. Include external genitalia, internal reproductive organs, breast tissue and regional patterns of hair and fat distribution. Make each independently adjustable.
 
 Give each instance a stable ID, selectable label, name, aliases, side, parent, geometry and attachment IDs. Report presence, geometry, properties and test results for both male and female presets. Mark presence as present, absent with evidence, variant or unknown.
 
@@ -118,6 +124,8 @@ Label both globes, orbits, extraocular muscles, attachments, orbital fat compart
 ## Build for mobile first
 
 Target 60 fps (16.67 ms per frame) on the iPhone 16’s five-core A18 GPU. Budget 500 MB per frame (30 GB/s) for memory traffic.
+
+Keep the app unbranded. Omit visible app names, logos and watermarks.
 
 Design for mobile first. Keep controls intuitive and unobtrusive. Follow Apple’s Human Interface Guidelines and use native phone interactions before adding sliders, button bars or other on-screen controls.
 
