@@ -89,7 +89,15 @@ Shape each muscle in 3D from origin to insertion. Show how muscles wrap around b
 
 Keep striations subtle at full-body scale. Up close, reveal the grain of fibre bundles, fine vessels, translucent fascia and the moist sheen of connective tissue.
 
-Use physically based materials and lighting, global illumination, subsurface scattering, specular reflection, refraction, surface roughness, albedo variation, microgeometry, soft shadows, ambient occlusion, hair and eye rendering, tissue deformation, camera perspective, depth of field, exposure, tone mapping and anti-aliasing.
+## Rendering
+
+Use physically based direct lighting and multibounce global illumination in linear HDR. Combine rasterization with selective ray tracing for indirect light, reflections and soft shadows. For implicit surfaces, use adaptive sphere tracing to skip empty space. Keep colour bleeding, ambient occlusion and contact shadows consistent as the body moves, layers change and cross-sections expose new surfaces.
+
+Derive albedo, normals, roughness, thickness and microgeometry from shared procedural functions that follow tissue deformation. Use energy-conserving microfacet shading, Fresnel reflection, refraction and anisotropic hair highlights. Match subsurface scattering and transmission to tissue type and thickness.
+
+Use natural camera perspective, depth of field, exposure, white balance, tone mapping and anti-aliasing. Refine geometry and materials based on screen-space error. Use motion vectors and temporal reprojection to reuse lighting samples across frames. Discard stale samples when surfaces change or come into view.
+
+Share topology, compact parameters and procedural code across geometry, materials and simulation. Generate detail on the GPU when cheaper than fetching it from memory. Pack and reuse buffers, minimize overdraw and keep intermediate data in tile memory where available.
 
 ## Anatomy and coverage
 
