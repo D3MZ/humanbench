@@ -12,8 +12,8 @@ Why
 1. You need novel modelling in order represent the body under this constraint. 
 2. Lots of direct useful applications from medicine to robotics.
 
-Scoring - All current frontier models will get a zero so building a rubric is kinda stupid. But, it'll be immediately obvious when to score because you'll be able to answer questions like:
-1. Are sexual organs realistically presented? Models aren't trained on NSFW, so this will be straight out of distribution for them. For this to pass, it'll require nuance on where the SFW line is.
+Scoring - Currently AI is very bad at this, but I plan to formalize a rubric when models are able to make reasonable efforts in answering basic questions like:
+1. Are sexual characteristics realistically presented?
 2. Is everything labelled, is the physics accurately represented? Can I predict how much someone can lift based on X?
 3. Is the system actually modelled? Can I see the impacts of increasing muscle mass in certain areas? How is pain modelled? What about being fat <> hormone <> artery relationship? How does ageing modelled? etc.
 4. Can I do arbitrary cross sections and see everything realistically presented?
