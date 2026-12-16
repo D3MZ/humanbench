@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { bundle, LIMIT, measure, build, publicTrace, summarize } from '../build.mjs';
+import { submissionId, bundle, LIMIT, measure, build, publicTrace, summarize } from '../build.mjs';
 
 const log = [
   { type: 'session', cwd: 'private' },
@@ -23,6 +23,10 @@ const log = [
   { type: 'message', timestamp: '2026-01-01T00:05:02Z', message: { role: 'assistant', model: 'example', content: 'Done',
     usage: { input: 7, output: 10, cacheRead: 40, cost: { total: 0.25 } } } },
 ].map(row => JSON.stringify(row)).join('\n');
+
+test('published run URLs retain their original IDs', () => {
+  assert.equal(submissionId('opus55-layered'), 'bbfa514d5d709dba0f5d5cc7');
+});
 
 test('Pi messages retain observable events, identifiers and usage, not private state', () => {
   const trace = publicTrace(log);

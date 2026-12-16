@@ -249,7 +249,7 @@ function read(path) {
 }
 
 export function submissionId(folder) {
-  return createHash('sha256').update(folder).digest('hex').slice(0);
+  return createHash('sha256').update(folder).digest('hex').slice(0, 24);
 }
 
 // A bundle is the exact set of files that will be public. All paths are relative
@@ -356,12 +356,16 @@ export function build(source, site, previous = {}, current = {}) {
   }
   catalog.sort((a, b) => b.endedAt.localeCompare(a.endedAt));
   writeFileSync(join(site, 'catalog.json'), json(catalog));
+  console.log('Prepared %d runs, reused %d', runs.length, catalog.length - runs.length);
   return catalog;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const site = process.argv[2] ?? '_site';
-  const previous = existsSync(join(site, 'trees.json')) ? JSON.parse(readFileSync(join(site, 'trees.json'))) : {};
+  if (!existsSync(join(site, 'trees.json'))) {
+    execFileSync('git', ['worktree', 'add', '--detach', site, 'origin/gallery-data']);
+  }
+  const previous = JSON.parse(readFileSync(join(site, 'trees.json')));
   const current = revisions('HEAD');
   build('submissions', site, previous, current);
   writeFileSync(join(site, 'trees.json'), json(current));
