@@ -73,7 +73,7 @@
       },
       {
         "type": "text",
-        "text": "{\"i\":0,\"result\":{\"status\":\"fulfilled\",\"value\":{\"chunk_id\":\"01dd86\",\"wall_time_seconds\":0.000002416,\"exit_code\":0,\"original_token_count\":24,\"output\":\"total 0\\ndrwx------@ 2 z  wheel   64 Dec 14 23:57 .\\ndrwx------@ 6 z  wheel  192 Dec 14 23:57 ..\\n\"}}}"
+        "text": "{\"i\":0,\"result\":{\"status\":\"fulfilled\",\"value\":{\"chunk_id\":\"01dd86\",\"wall_time_seconds\":0.000002416,\"exit_code\":0,\"original_token_count\":24,\"output\":\"total 0\\ndrwx------@ 2 user group   64 Dec 14 23:57 .\\ndrwx------@ 6 user group  192 Dec 14 23:57 ..\\n\"}}}"
       },
       {
         "type": "text",
@@ -637,7 +637,7 @@
       },
       {
         "type": "text",
-        "text": "{\"chunk_id\":\"e75804\",\"wall_time_seconds\":0.000002708,\"exit_code\":0,\"original_token_count\":24,\"output\":\"total 0\\ndrwx------@ 2 z  wheel   64 Dec 15 00:20 .\\ndrwx------@ 8 z  wheel  256 Dec 15 00:20 ..\\n\"}"
+        "text": "{\"chunk_id\":\"e75804\",\"wall_time_seconds\":0.000002708,\"exit_code\":0,\"original_token_count\":24,\"output\":\"total 0\\ndrwx------@ 2 user group   64 Dec 15 00:20 .\\ndrwx------@ 8 user group  256 Dec 15 00:20 ..\\n\"}"
       },
       {
         "type": "text",

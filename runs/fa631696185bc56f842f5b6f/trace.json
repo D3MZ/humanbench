@@ -43,7 +43,7 @@
       },
       {
         "type": "text",
-        "text": "[trial]/gpt-5.6-luna/work\n\n--- directory ---\ntotal 0\ndrwx------@ 2 z  wheel   64 Dec 14 23:57 .\ndrwx------@ 6 z  wheel  192 Dec 14 23:57 ..\n"
+        "text": "[trial]/gpt-5.6-luna/work\n\n--- directory ---\ntotal 0\ndrwx------@ 2 user group   64 Dec 14 23:57 .\ndrwx------@ 6 user group  192 Dec 14 23:57 ..\n"
       }
     ],
     "toolName": "exec",
@@ -283,7 +283,7 @@
       },
       {
         "type": "text",
-        "text": "/opt/homebrew/bin/npx\ndrwxrwxr-x@  3 z     admin     96 Jul 22 17:36 Google Chrome.app\n"
+        "text": "/opt/homebrew/bin/npx\ndrwxrwxr-x@  3 user group     96 Jul 22 17:36 Google Chrome.app\n"
       }
     ],
     "toolName": "exec",
@@ -913,7 +913,7 @@
       },
       {
         "type": "text",
-        "text": "total 88\ndrwx------@ 4 z  wheel    128 Dec 15 00:04 .\ndrwx------@ 6 z  wheel    192 Dec 14 23:57 ..\n-rw-------@ 1 z  wheel  40948 Dec 15 00:08 index.html\n-rw-------@ 1 z  wheel   1493 Dec 15 00:04 run.json\nfatal: not a git repository (or any of the parent directories): .git\n"
+        "text": "total 88\ndrwx------@ 4 user group    128 Dec 15 00:04 .\ndrwx------@ 6 user group    192 Dec 14 23:57 ..\n-rw-------@ 1 user group  40948 Dec 15 00:08 index.html\n-rw-------@ 1 user group   1493 Dec 15 00:04 run.json\nfatal: not a git repository (or any of the parent directories): .git\n"
       }
     ],
     "toolName": "exec",
@@ -1073,7 +1073,7 @@
       },
       {
         "type": "text",
-        "text": "run_json=ok\nindex_bytes=   40948\ngzip_bytes=   14040\n\nfiles:\n-rw-------@ 1 z  wheel  40948 Dec 15 00:08 index.html\n-rw-------@ 1 z  wheel   1493 Dec 15 00:04 run.json\n"
+        "text": "run_json=ok\nindex_bytes=   40948\ngzip_bytes=   14040\n\nfiles:\n-rw-------@ 1 user group  40948 Dec 15 00:08 index.html\n-rw-------@ 1 user group   1493 Dec 15 00:04 run.json\n"
       }
     ],
     "toolName": "exec",

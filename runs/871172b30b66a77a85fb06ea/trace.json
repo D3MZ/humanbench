@@ -149,7 +149,7 @@
       },
       {
         "type": "text",
-        "text": "[2,\"total 0\\ndrwx------@ 2 z  wheel   64 Dec 14 23:57 .\\ndrwx------@ 6 z  wheel  192 Dec 14 23:57 ..\\n\"]"
+        "text": "[2,\"total 0\\ndrwx------@ 2 user group   64 Dec 14 23:57 .\\ndrwx------@ 6 user group  192 Dec 14 23:57 ..\\n\"]"
       }
     ],
     "toolName": "exec",
@@ -1625,7 +1625,7 @@
       },
       {
         "type": "text",
-        "text": "-rw-------@ 1 z  wheel    51K Dec 15 00:13 index.html\n-rw-------@ 1 z  wheel   935B Dec 15 00:09 run.json\n"
+        "text": "-rw-------@ 1 user group    51K Dec 15 00:13 index.html\n-rw-------@ 1 user group   935B Dec 15 00:09 run.json\n"
       }
     ],
     "toolName": "exec",
