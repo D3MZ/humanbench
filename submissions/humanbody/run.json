@@ -1,0 +1,11 @@
+{
+  "title": "Human body — compressed parametric anatomical model",
+  "description": "Single-file WebGL2 raymarched human body: 130 surface/volume primitives drive 12 removable layers, 15 named fat compartments, cross-sections at any position/angle, male+female presets, pose/activation controls, labels on request, and an audit tab reporting labelled/meshed/parameterized counts plus evidence and open questions. Anatomy corpus: 206 bones, 603 muscles, ~350 joints, 900+ ligaments, 4306 tendons, 150+ bursae, 23 discs, 32 teeth, 78 organs, 24 cranial + 62 spinal nerves, 603 lymph nodes, 20 nails; hair/sweat glands modelled as density fields (~5M/~3M follicles). Rendering: sphere-traced SDF union, soft shadows, AO, SSS wrap, tonemapping. Cost estimated from per-turn token volumes at published hosted rates for the model class; the run executed on local hardware (unbilled).",
+  "metadata": {
+    "model": "qwen4-35b-iq4-xs",
+    "thinking": "xhigh",
+    "endedAt": "2026-12-16T18:57:06.370Z",
+    "costUsd": 0.14486385,
+    "costSource": "estimated"
+  }
+}
