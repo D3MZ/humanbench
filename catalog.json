@@ -1,5 +1,25 @@
 [
   {
+    "id": "50caf2735d8f6da31c225072",
+    "title": "Parametric raymarched human anatomy, 12 removable layers, 206 bones to 5M follicles in 49 KB gzip",
+    "preview": "preview.png",
+    "htmlBytes": 167600,
+    "gzipBytes": 49874,
+    "model": "qwen4-35b-iq3-s",
+    "provider": "zryzen",
+    "thinking": "xhigh",
+    "costUsd": 0.1804533276,
+    "costSource": "estimated",
+    "endedAt": "2026-12-16T10:54:55.349Z",
+    "durationMs": 18580195,
+    "inputTokens": 797522,
+    "outputTokens": 844155,
+    "cacheRead": 33128733,
+    "cacheWrite": 0,
+    "events": 590,
+    "turns": 279
+  },
+  {
     "id": "bbfa514d5d709dba0f5d5cc7",
     "title": "Layered human anatomy",
     "preview": "preview.png",
