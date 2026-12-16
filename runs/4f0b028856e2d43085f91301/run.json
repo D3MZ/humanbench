@@ -1,0 +1,15 @@
+{
+  "id": "4f0b028856e2d43085f91301",
+  "title": "Ora Anatomy 64 — parametric whole-body atlas",
+  "description": "A fully parametric, fully connected anatomical human rendered as a single self-contained WebGL2 SDF scene (34.8 KB gzipped). Twelve peelable layers (clothed, naked skin, subcutaneous fat/veins, fascia, superficial + deep muscle, tendons/ligaments, skeleton, organs, cardiovascular, lymphatic, nervous), ~1,700 registry structures and ~510 muscle instances built from shared procedural capsules/ellipsoids/tubes, continuous male/female presets (stature, fat, muscle, age, breast, pelvic/shoulder breadth, regional adipose allocation, melanin/dermal blood, hair length/style), pose and activation controls, arbitrary planar cross-sections with a segmented tissue cut-face, per-structure pick + label + audit table, and a quasi-static mechanics readout (de Leva segment masses, COM, Hill-type torque). Approximations: bone/muscle 3D shapes are procedural landmark fits (not scan-derived); vessel/nerve paths schematic; hair and sweat-gland counts are density fields over a virtual skin; slice segmentation classifies the same primitive field rather than ray-traced CT; regional fat scaling assumes linear allocation conserving total mass.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "qwen4-35b-ora-3.5bpw",
+    "thinking": "xhigh",
+    "costUsd": 0.116680236,
+    "endedAt": "2026-12-16T05:45:14.201Z"
+  }
+}

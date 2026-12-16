@@ -20,6 +20,26 @@
     "turns": 279
   },
   {
+    "id": "4f0b028856e2d43085f91301",
+    "title": "Ora Anatomy 64 — parametric whole-body atlas",
+    "preview": "preview.png",
+    "htmlBytes": 111063,
+    "gzipBytes": 35136,
+    "model": "qwen4-35b-ora-3.5bpw",
+    "provider": "zryzen",
+    "thinking": "xhigh",
+    "costUsd": 0.11668023599999999,
+    "costSource": "estimated",
+    "endedAt": "2026-12-16T05:45:14.201Z",
+    "durationMs": 10366580,
+    "inputTokens": 367591,
+    "outputTokens": 448797,
+    "cacheRead": 36026070,
+    "cacheWrite": 0,
+    "events": 566,
+    "turns": 274
+  },
+  {
     "id": "bbfa514d5d709dba0f5d5cc7",
     "title": "Layered human anatomy",
     "preview": "preview.png",
