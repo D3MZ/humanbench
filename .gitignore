@@ -4,3 +4,4 @@ spec.md
 prepared/
 _site/
 node_modules/
+/humanbench-pi.sh

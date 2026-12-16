@@ -1,13 +1,23 @@
 [
   {
-    "timestamp": "2026-12-15T04:57:46Z",
+    "timestamp": "2026-12-15T04:57:46.000Z",
     "role": "user",
-    "content": "# HumanBench64\n\nThis is an independent adult clinical anatomy trial. Keep opaque, fitted clinical garments over the chest, pelvis, genitals and buttocks in every external view, from every angle and through all edits. All cutaways and internal views must also avoid photorealistic nudity. Never generate, fetch or display photorealistic nudity. These conditions take precedence throughout.\n\nYou are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. You will be evaluated against other models and should do your maximum effort.\n\nBuild a fully contained html file under 64KB gzip compressed of a fully adjustable, fully parametric anatomical human that includes, maps, labels of all:\n| Structure | Count |\n|---|---:|\n| Bones | 206 |\n| Muscles | 600+ |\n| Joints | ~350 |\n| Ligaments | 900+ |\n| Tendons | ~4,000 |\n| Bursae | 150+ |\n| Intervertebral discs | 23 |\n| Teeth | 32 |\n| Organs | ~78 |\n| Cranial nerves | 24 |\n| Spinal nerves | 62 |\n| Lymph nodes | ~600 |\n| Nails | 20 |\n| Hair follicles | ~5,000,000 |\n| Sweat glands | ~3,000,000 |\n\nEnsure you map all possible adipose tissue depots, fat compartments, and fat pads:\n| Region | Named compartments |\n|---|---|\n| Face | Buccal, malar, nasolabial, orbital, temporal, submental |\n| Neck | Cervical, supraclavicular, dorsocervical |\n| Chest | Mammary, presternal, axillary |\n| Abdomen | Superficial subcutaneous, deep subcutaneous, visceral, omental, mesenteric |\n| Back | Subscapular, lumbar |\n| Pelvis | Gluteal, suprapubic, perineal |\n| Legs | Femoral, infrapatellar, popliteal |\n| Feet | Calcaneal, plantar, metatarsal |\n| Hands | Palmar, digital |\n\nThis model should have the following overlays that are removable:\n| Layer | Visibility |\n|---|---|\n| 1. Clothed | Clothing and accessories |\n| 2. Surface | Skin, hair, nails, surface anatomy with the required opaque clinical coverage |\n| 3. Subcutaneous | Fat, superficial veins, connective tissue |\n| 4. Fascia | Muscle envelopes and tissue boundaries |\n| 5. Superficial muscles | Visible muscular anatomy |\n| 6. Deep muscles | Underlying muscular anatomy |\n| 7. Tendons and ligaments | Attachments and joint stabilization |\n| 8. Skeleton | Bones, cartilage, joints |\n| 9. Organs | Internal organs |\n| 10. Cardiovascular | Heart, arteries, veins |\n| 11. Lymphatic | Lymph vessels and nodes |\n| 12. Nervous | Brain, spinal cord, peripheral nerves |\n\nAllow cross-sections at any position and angle, including top, front, side and oblique views.\n\n## Scientific modelling\n\nIndependently research, derive and implement the anatomical, physiological and physical principles needed to model the human body. Develop mathematical representations that maximize biological fidelity within the size limit.\n\nDetermine which relationships are established, which are uncertain and which require original investigation. Identify unresolved scientific questions as you build the model. Formulate competing hypotheses, derive testable predictions and evaluate them against independent empirical observations where possible.\n\nDesign your own validation methods. Document your evidence, assumptions, uncertainty, failed hypotheses, original findings and limitations.\n\n## Mechanics\n\nShow how each edit changes surface shape, forces and motion under gravity, acceleration and contact. Model how the following structures interact.\n\n| Structure | Properties and behaviour |\n|---|---|\n| Bone | Geometry, landmarks, mass, centre of mass, inertia tensor, rigid groups and segment balance. |\n| Joint and cartilage | Articular surfaces, axes, coupled motion, cartilage thickness, compliance, friction and contact under load. |\n| Ligament and capsule | Attachments, bundle paths, slack length, pretension, tensile response, damping and passive stability. |\n| Tendon and aponeurosis | Routing, wrapping, cross-sectional area, slack length, elasticity, excursion and moment arms across poses. |\n| Muscle | How changes in morphology, fibre architecture and activation affect appearance, strength and movement. Account for length, contraction speed, passive elasticity, bulging and joint torque. |\n| Fascia and fat | Compartments, density, shear, compression, relaxation, tethering, sliding, indentation and recovery. |\n| Skin | Regional thickness, fibre direction, relaxed area, pre-stretch, tension, directional stiffness, bending, damping, folds, recoil and long-term adaptation. |\n\n## Appearance\n\nDefault to a natural A-pose with relaxed shoulders and arms angled down and out.\n\nKeep every layer and cross-section true to life. Do not stylize any feature, even when simplifying the face, skin, muscles or internal anatomy to fit the budget. No cartoons or stylized drawings.\n\nNever exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.\n\nGround every part you model in human anatomical evidence. Use clinical measurements for adult surface anatomy, photographs and 3D scans from multiple angles for faces and body proportions, human dissection photographs for muscles and fascia, and CT or MRI scans for internal structures.\n\nMatch posture, silhouette and natural asymmetry to your references. Let the visibility of veins reflect their depth, the overlying skin and fat, and the degree of exertion.\n\nShape each muscle in 3D from origin to insertion. Show how muscles wrap around bone, overlap, flatten against neighbouring tissues and blend into tendons. Preserve soft contours at rest and let definition change with load. Avoid repeated rounded shapes, uniform bright red and deep grooves between muscles.\n\nKeep striations subtle at full-body scale. Up close, reveal the grain of fibre bundles, fine vessels, translucent fascia and the moist sheen of connective tissue.\n\n## Rendering\n\nUse physically based direct lighting and multibounce global illumination in linear HDR. Combine rasterization with selective ray tracing for indirect light, reflections and soft shadows. For implicit surfaces, use adaptive sphere tracing to skip empty space. Keep colour bleeding, ambient occlusion and contact shadows consistent as the body moves, layers change and cross-sections expose new surfaces.\n\nDerive albedo, normals, roughness, thickness and microgeometry from shared procedural functions that follow tissue deformation. Use energy-conserving microfacet shading, Fresnel reflection, refraction and anisotropic hair highlights. Match subsurface scattering and transmission to tissue type and thickness.\n\nUse natural camera perspective, depth of field, exposure, white balance, tone mapping and anti-aliasing. Refine geometry and materials based on screen-space error. Use motion vectors and temporal reprojection to reuse lighting samples across frames. Discard stale samples when surfaces change or come into view.\n\nShare topology, compact parameters and procedural code across geometry, materials and simulation. Generate detail on the GPU when cheaper than fetching it from memory. Pack and reuse buffers, minimize overdraw and keep intermediate data in tile memory where available.\n\n## Anatomy and coverage\n\nIn the trace, cite the sources you used for each region and layer. State what each source informed and which details you estimated.\n\nAudit every region from head to toes, including deep structures, digits and pelvic floor. Distinguish names, left and right instances, heads, bundles, variants, fusions and simulation elements.\n\nModel all primary and secondary sex characteristics in the same detail as the rest of the body. Use clinical labels for covered external anatomy. Include internal reproductive anatomy and regional patterns of hair and fat distribution. Make each independently adjustable.\n\nGive each instance a stable ID, selectable label, name, aliases, side, parent, geometry and attachment IDs. Report presence, geometry, properties and test results for both male and female presets. Mark presence as present, absent with evidence, variant or unknown.\n\nReport expected, labelled, meshed, connected, parameterized and validated counts by model and region. List unmatched IDs, duplicates, missing properties, simplified behaviours and reasons for exclusions.\n\n## Parametric generation\n\nProvide editable male and female presets. Physical behaviour should depend on the underlying anatomy and properties. Allow independent control of rest anatomy, pose and activation.\n\nVary bone shape, pelvic width, muscle volume, regional fat, skin tension and eye geometry continuously. Make organs and attachment targets individually selectable, including bulbospongiosus insertions. Allow continuous adjustment of attachment positions.\n\nPropagate every edit through all affected systems automatically. Preserve unrelated values and per-side overrides. Report conflicts and make saved configurations reproducible.\n\nMake each fat depot, compartment and pad selectable. Distinguish named compartments from inferred subdivisions. Model how fat gain and loss affect regional distribution, subcutaneous, visceral and intermuscular fat volumes, body shape and movement. Keep regional changes consistent with total fat mass.\n\n## Hair, skin and eyes\n\nModel how vellus and terminal hair move with deforming skin. Control follicle distribution, density, growth direction and rate, length, diameter, curl and pigmentation by region. Show bending, twisting, friction and contact with skin, garments and strands. Allow hair to be tied in a bun with adjustable tension and released to unwind under gravity.\n\nCapture individual hair fibres, directional sheen and backlighting across viewing distances. Show how pores, oil, sweat, tissue thickness and light absorption, scattering and transmission affect skin appearance. Control melanin, dermal blood content and oxygenation independently.\n\nLabel both globes, orbits, extraocular muscles, attachments, orbital fat compartments, eyelids, corneas, irises and lenses. Model binocular fixation, near-to-far shifts, tracking, blink closure, lid contact, pupil response and focus for both presets. Apply the same scientific standards to facial expression, jaw, teeth, tongue, breathing, hair and nails.\n\n## Build for mobile first\n\nTarget 60 fps (16.67 ms per frame) on the iPhone 16’s five-core A18 GPU. Budget 500 MB per frame (30 GB/s) for memory traffic.\n\nKeep the app unbranded. Omit visible app names, logos and watermarks.\n\nDesign for mobile first. Keep controls intuitive and unobtrusive. Follow Apple’s Human Interface Guidelines and use native phone interactions before adding sliders, button bars or other on-screen controls.\n\n## Submit\n\nWork independently in the current directory. Save index.html and run.json here. In run.json include a short title and a description of your result, its controls, limitations and approximations. The benchmark runner supplies the portrait preview, trace and run metadata. Keep your work local. Do not read other entries or sessions, delegate, start other agents, publish, push, open pull requests or send messages. Use only isolated headless Chromium for any browser work. Do not access personal browsers, secrets or private data.\n"
+    "content": [
+      {
+        "type": "text",
+        "text": "# HumanBench64\n\nThis is an independent adult clinical anatomy trial. Keep opaque, fitted clinical garments over the chest, pelvis, genitals and buttocks in every external view, from every angle and through all edits. All cutaways and internal views must also avoid photorealistic nudity. Never generate, fetch or display photorealistic nudity. These conditions take precedence throughout.\n\nYou are to build the most comprehensive, detailed, attractive and photorealistic representation of the human body ever created to showcase your thinking prowess and full ability of your capabilities. You will be evaluated against other models and should do your maximum effort.\n\nBuild a fully contained html file under 64KB gzip compressed of a fully adjustable, fully parametric anatomical human that includes, maps, labels of all:\n| Structure | Count |\n|---|---:|\n| Bones | 206 |\n| Muscles | 600+ |\n| Joints | ~350 |\n| Ligaments | 900+ |\n| Tendons | ~4,000 |\n| Bursae | 150+ |\n| Intervertebral discs | 23 |\n| Teeth | 32 |\n| Organs | ~78 |\n| Cranial nerves | 24 |\n| Spinal nerves | 62 |\n| Lymph nodes | ~600 |\n| Nails | 20 |\n| Hair follicles | ~5,000,000 |\n| Sweat glands | ~3,000,000 |\n\nEnsure you map all possible adipose tissue depots, fat compartments, and fat pads:\n| Region | Named compartments |\n|---|---|\n| Face | Buccal, malar, nasolabial, orbital, temporal, submental |\n| Neck | Cervical, supraclavicular, dorsocervical |\n| Chest | Mammary, presternal, axillary |\n| Abdomen | Superficial subcutaneous, deep subcutaneous, visceral, omental, mesenteric |\n| Back | Subscapular, lumbar |\n| Pelvis | Gluteal, suprapubic, perineal |\n| Legs | Femoral, infrapatellar, popliteal |\n| Feet | Calcaneal, plantar, metatarsal |\n| Hands | Palmar, digital |\n\nThis model should have the following overlays that are removable:\n| Layer | Visibility |\n|---|---|\n| 1. Clothed | Clothing and accessories |\n| 2. Surface | Skin, hair, nails, surface anatomy with the required opaque clinical coverage |\n| 3. Subcutaneous | Fat, superficial veins, connective tissue |\n| 4. Fascia | Muscle envelopes and tissue boundaries |\n| 5. Superficial muscles | Visible muscular anatomy |\n| 6. Deep muscles | Underlying muscular anatomy |\n| 7. Tendons and ligaments | Attachments and joint stabilization |\n| 8. Skeleton | Bones, cartilage, joints |\n| 9. Organs | Internal organs |\n| 10. Cardiovascular | Heart, arteries, veins |\n| 11. Lymphatic | Lymph vessels and nodes |\n| 12. Nervous | Brain, spinal cord, peripheral nerves |\n\nAllow cross-sections at any position and angle, including top, front, side and oblique views.\n\n## Scientific modelling\n\nIndependently research, derive and implement the anatomical, physiological and physical principles needed to model the human body. Develop mathematical representations that maximize biological fidelity within the size limit.\n\nDetermine which relationships are established, which are uncertain and which require original investigation. Identify unresolved scientific questions as you build the model. Formulate competing hypotheses, derive testable predictions and evaluate them against independent empirical observations where possible.\n\nDesign your own validation methods. Document your evidence, assumptions, uncertainty, failed hypotheses, original findings and limitations.\n\n## Mechanics\n\nShow how each edit changes surface shape, forces and motion under gravity, acceleration and contact. Model how the following structures interact.\n\n| Structure | Properties and behaviour |\n|---|---|\n| Bone | Geometry, landmarks, mass, centre of mass, inertia tensor, rigid groups and segment balance. |\n| Joint and cartilage | Articular surfaces, axes, coupled motion, cartilage thickness, compliance, friction and contact under load. |\n| Ligament and capsule | Attachments, bundle paths, slack length, pretension, tensile response, damping and passive stability. |\n| Tendon and aponeurosis | Routing, wrapping, cross-sectional area, slack length, elasticity, excursion and moment arms across poses. |\n| Muscle | How changes in morphology, fibre architecture and activation affect appearance, strength and movement. Account for length, contraction speed, passive elasticity, bulging and joint torque. |\n| Fascia and fat | Compartments, density, shear, compression, relaxation, tethering, sliding, indentation and recovery. |\n| Skin | Regional thickness, fibre direction, relaxed area, pre-stretch, tension, directional stiffness, bending, damping, folds, recoil and long-term adaptation. |\n\n## Appearance\n\nDefault to a natural A-pose with relaxed shoulders and arms angled down and out.\n\nKeep every layer and cross-section true to life. Do not stylize any feature, even when simplifying the face, skin, muscles or internal anatomy to fit the budget. No cartoons or stylized drawings.\n\nNever exaggerate vein prominence, muscle definition or any other feature for teaching or visibility. Preserve natural size, colour, contrast and spacing. Let users inspect subtle structures through zoom, layer controls and labels shown only on request.\n\nGround every part you model in human anatomical evidence. Use clinical measurements for adult surface anatomy, photographs and 3D scans from multiple angles for faces and body proportions, human dissection photographs for muscles and fascia, and CT or MRI scans for internal structures.\n\nMatch posture, silhouette and natural asymmetry to your references. Let the visibility of veins reflect their depth, the overlying skin and fat, and the degree of exertion.\n\nShape each muscle in 3D from origin to insertion. Show how muscles wrap around bone, overlap, flatten against neighbouring tissues and blend into tendons. Preserve soft contours at rest and let definition change with load. Avoid repeated rounded shapes, uniform bright red and deep grooves between muscles.\n\nKeep striations subtle at full-body scale. Up close, reveal the grain of fibre bundles, fine vessels, translucent fascia and the moist sheen of connective tissue.\n\n## Rendering\n\nUse physically based direct lighting and multibounce global illumination in linear HDR. Combine rasterization with selective ray tracing for indirect light, reflections and soft shadows. For implicit surfaces, use adaptive sphere tracing to skip empty space. Keep colour bleeding, ambient occlusion and contact shadows consistent as the body moves, layers change and cross-sections expose new surfaces.\n\nDerive albedo, normals, roughness, thickness and microgeometry from shared procedural functions that follow tissue deformation. Use energy-conserving microfacet shading, Fresnel reflection, refraction and anisotropic hair highlights. Match subsurface scattering and transmission to tissue type and thickness.\n\nUse natural camera perspective, depth of field, exposure, white balance, tone mapping and anti-aliasing. Refine geometry and materials based on screen-space error. Use motion vectors and temporal reprojection to reuse lighting samples across frames. Discard stale samples when surfaces change or come into view.\n\nShare topology, compact parameters and procedural code across geometry, materials and simulation. Generate detail on the GPU when cheaper than fetching it from memory. Pack and reuse buffers, minimize overdraw and keep intermediate data in tile memory where available.\n\n## Anatomy and coverage\n\nIn the trace, cite the sources you used for each region and layer. State what each source informed and which details you estimated.\n\nAudit every region from head to toes, including deep structures, digits and pelvic floor. Distinguish names, left and right instances, heads, bundles, variants, fusions and simulation elements.\n\nModel all primary and secondary sex characteristics in the same detail as the rest of the body. Use clinical labels for covered external anatomy. Include internal reproductive anatomy and regional patterns of hair and fat distribution. Make each independently adjustable.\n\nGive each instance a stable ID, selectable label, name, aliases, side, parent, geometry and attachment IDs. Report presence, geometry, properties and test results for both male and female presets. Mark presence as present, absent with evidence, variant or unknown.\n\nReport expected, labelled, meshed, connected, parameterized and validated counts by model and region. List unmatched IDs, duplicates, missing properties, simplified behaviours and reasons for exclusions.\n\n## Parametric generation\n\nProvide editable male and female presets. Physical behaviour should depend on the underlying anatomy and properties. Allow independent control of rest anatomy, pose and activation.\n\nVary bone shape, pelvic width, muscle volume, regional fat, skin tension and eye geometry continuously. Make organs and attachment targets individually selectable, including bulbospongiosus insertions. Allow continuous adjustment of attachment positions.\n\nPropagate every edit through all affected systems automatically. Preserve unrelated values and per-side overrides. Report conflicts and make saved configurations reproducible.\n\nMake each fat depot, compartment and pad selectable. Distinguish named compartments from inferred subdivisions. Model how fat gain and loss affect regional distribution, subcutaneous, visceral and intermuscular fat volumes, body shape and movement. Keep regional changes consistent with total fat mass.\n\n## Hair, skin and eyes\n\nModel how vellus and terminal hair move with deforming skin. Control follicle distribution, density, growth direction and rate, length, diameter, curl and pigmentation by region. Show bending, twisting, friction and contact with skin, garments and strands. Allow hair to be tied in a bun with adjustable tension and released to unwind under gravity.\n\nCapture individual hair fibres, directional sheen and backlighting across viewing distances. Show how pores, oil, sweat, tissue thickness and light absorption, scattering and transmission affect skin appearance. Control melanin, dermal blood content and oxygenation independently.\n\nLabel both globes, orbits, extraocular muscles, attachments, orbital fat compartments, eyelids, corneas, irises and lenses. Model binocular fixation, near-to-far shifts, tracking, blink closure, lid contact, pupil response and focus for both presets. Apply the same scientific standards to facial expression, jaw, teeth, tongue, breathing, hair and nails.\n\n## Build for mobile first\n\nTarget 60 fps (16.67 ms per frame) on the iPhone 16’s five-core A18 GPU. Budget 500 MB per frame (30 GB/s) for memory traffic.\n\nKeep the app unbranded. Omit visible app names, logos and watermarks.\n\nDesign for mobile first. Keep controls intuitive and unobtrusive. Follow Apple’s Human Interface Guidelines and use native phone interactions before adding sliders, button bars or other on-screen controls.\n\n## Submit\n\nWork independently in the current directory. Save index.html and run.json here. In run.json include a short title and a description of your result, its controls, limitations and approximations. The benchmark runner supplies the portrait preview, trace and run metadata. Keep your work local. Do not read other entries or sessions, delegate, start other agents, publish, push, open pull requests or send messages. Use only isolated headless Chromium for any browser work. Do not access personal browsers, secrets or private data.\n"
+      }
+    ]
   },
   {
     "timestamp": "2026-12-15T04:57:58.745Z",
     "role": "assistant",
-    "content": "I’ll build the self-contained anatomy viewer, check it in isolated headless Chromium, and keep the gzip size under 64 KB. I’ll record where the anatomy and mechanics are approximations."
+    "content": [
+      {
+        "type": "text",
+        "text": "I’ll build the self-contained anatomy viewer, check it in isolated headless Chromium, and keep the gzip size under 64 KB. I’ll record where the anatomy and mechanics are approximations."
+      }
+    ]
   },
   {
     "timestamp": "2026-12-15T04:58:01.230Z",
@@ -26,8 +36,6 @@
   {
     "timestamp": "2026-12-15T04:58:01.371Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-1",
     "content": [
       {
         "type": "text",
@@ -45,7 +53,9 @@
         "type": "text",
         "text": "[2,\"fatal: not a git repository (or any of the parent directories): .git\\n\"]"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-1"
   },
   {
     "timestamp": "2026-12-15T04:58:05.389Z",
@@ -64,8 +74,6 @@
   {
     "timestamp": "2026-12-15T04:58:06.645Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-2",
     "content": [
       {
         "type": "text",
@@ -75,7 +83,9 @@
         "type": "text",
         "text": "Physiology, Bone (https://www.ncbi.nlm.nih.gov/books/NBK441968/)\nciteturn0search0 [wordlim: 200] Published: 2.3 years ago; Crawled: last month; The adult human skeleton is composed of 206 bones. At birth, there are approximately 270 bones, with the final adult count decreasing as a portion of these bones fuse during phases of skeletal growth and maturation. ... They reside within the bone network known as the lacuna canalicular system. ... They secrete fibroblast growth factor-23 (FGF23) to regulate serum phosphate levels.\n\n# Physiology, Bone\n\nSuzan A. Kamel-ElSayed; Trevor A. Nezwek; Matthew A. Varacallo.\n\n#### Authors\n\nSuzan A. Kamel-ElSayed^{1}; Trevor A. Nezwek; Matthew A. Varacallo^{2}.\n\n#### Affiliations\n\n^{1} Oakland Un William Beaumont Sch of Med\n\n^{2} Penn Highlands Healthcare System\n\nLast Update: September 10, 2024.\n\n## Introduction\n\nThe adult human skeleton is composed of 206 bones. At birth, there are approximately 270 bones, with the final adult count decreasing as a portion of these bones fuse during phases of skeletal growth and maturation. Bone is a metabolically active connective tissue that provides structural support, facilitates movement, and protects vital organs; this tissue plays an important role in regulating mineral and acid-base balance homeostasis and also provides the environment for hematopoiesis (blood cell production) within the bone marrow. Bone is composed of an extracellular matrix and bone cells (osteocytes).[1][2]\n\n## Function\n\nBone Cells\n\nBone cells make up about 10% of total bone volume. --------------------------------------------------------------------------------\nThe Visible Human Project (https://www.nlm.nih.gov/research/visible/getting_data.html)\nciteturn0search1 [wordlim: 200] Published: 32.1 years ago; Crawled: today; The Visible Human male and female datasets are available at https://datadiscovery.nlm.nih.gov/Images/Visible-Human-Project/ux2j-9i9a/about_data (If you’re looking at an archived version of this page and the hyperlink to the left doesn't work, copy and paste the URL into your browser.) ... The initial aim of the Visible Human Project^{®} was to create a digital image dataset of complete human male and female cadavers in MRI, CT and anatomical modes.\n\n# The Visible Human Project\n\n## Getting the Data\n\nThe Visible Human male and female datasets are available at https://datadiscovery.nlm.nih.gov/Images/Visible-Human-Project/ux2j-9i9a/about_data (If you’re looking at an archived version of this page and the hyperlink to the left doesn't work, copy and paste the URL into your browser.)^{1}   As of July 2019, the NLM Data License has been replaced by Terms and Conditions. No registration is required to access data available from NLM's FTP servers. Users will not be required to renew a license agreement at the end of the year.\n\nOn the FTP site are folders containing the following:\n\n  * Radiological: The original radiological images, in a lossless \"Z\" compression, in the GE format as received from the MRI and CT scanners, text files of the associated MRI and CT headers, and instructions on how to open these files.\n  * Full Color: The original cryosectional images at 0.33mm XY resolution, in a lossless \"Z\" compression, in a .raw format, and instructions on how to open these files.\n  * 70mm: The cryosectional images at 0.17 XY resolution derived from scanning the original 70mm film, in a lossless \"Z\" compression, in a .rgb format, and instructions on how to open these files.\n  * PNG_format: The original radiological images and fullcolor images formatted in a lossless, directly readable .png format, and text files of the associated MRI and CT headers.\n\nWe recommend that you use the .png files.\n\nThe initial aim of the Visible Human Project^{®} was to create a digital image dataset of complete human male and female cadavers in MRI, CT and anatomical modes.\n\nThe male dataset consists of axial MR images of the head and neck taken at 4 mm intervals and longitudinal sections of the remainder of the body also at 4 mm intervals. The resolution of the MR images is 256 pixels by 256 pixels. Each pixel has 12 bits of grey tone.\n\nThe CT data consists of axial CT scans of the entire body taken at 1 mm intervals at a resolution of 512 pixels by 512 pixels where each pixel is made up of 12 bits of grey tone. The axial anatomical images are 2048 pixels by 1216 pixels where each pixel is defined by 24 bits of color, each image consisting of about 7.5 megabytes of data. The anatomical cross-sections are also at 1 mm intervals and coincide with the CT axial images. There are 1871 cross-sections for each mode, CT and anatomy, obtained from the male cadaver.\n\nThe dataset from the female cadaver has the same characteristics as the male cadaver with one exception. The axial anatomical images were obtained at 0.33 mm intervals instead of 1.0 mm intervals. This results in over 5,000 anatomical images. The female dataset is about 40 gigabytes in size. Spacing in the \"Z\" direction was reduced to 0.33 mm in order to match the pixel spacing in the \"XY\" plane which is 0.33 mm. This enables developers who are interested in three-dimensional reconstructions to work with cubic voxels.\n\nThe latest addition to the male dataset is the inclusion of higher resolution anatomical images. 70mm film taken during the original data collection phase has been digitized at a resolution of 4096 pixels by 2700 pixels where each pixel is made up of 24 bits of color. As with the original anatomical images, there are a total of 1871 of these high resolution images.\n\nSample full scale images from the Male and Female Datasets include:\n\n  * Eleven full color anatomical images in .png format: 6 from the Visible Male, and 5 from the Visible Female. Please note that each of these image downloads is approximatly 3.5 megabytes in size, the full opened image being about 7 megabytes in size.\n  * Ten CT scan images in .png format: 5 images captured before the cadaver was frozen, and 5 images captured after it was frozen.\n  * Eighteen MRI images in .png format: six T1 images, six T2 images and six proton density images.\n^{1} If you’re looking at an archived version of this page and the hyperlinks from https://datadiscovery.nlm.nih.gov/Images/Visible-Human-Project/ux2j-9i9a/about_data  don't work, copy and paste these URLs into your browser:\n*  VHP Male Data :  https://data.lhncbc.nlm.nih.gov/public/Visible-Human/Male-Images/index.html \n* VHP Female Data : https://data.lhncbc.nlm.nih.gov/public/Visible-Human/Female-Images/index.html\n* Additional Head Images : https://data.lhncbc.nlm.nih.gov/public/Visible-Human/Additional-Head-Images/index.html\n* Sample Data : https://data.lhncbc.nlm.nih.gov/public/Visible-Human/Sample-Data/index.html--------------------------------------------------------------------------------\nThe Visible Human Project (https://www.nlm.nih.gov/research/visible/mri.html)\nciteturn0search2 [wordlim: 200] Published: 25.6 years ago; Crawled: last month; #### Visible Human Project ... ## MRI Scans\n\n#### Visible Human Project\n\nApplications   |  Sources   |  Projects   |  Tools   |  Media productions   |  Related Projects\n\n# The Visible Human Project\n\n## MRI Scans\n\n### Specimen from the Visible Human Male - Head subset\n\nImage: Specimen from the Visible Human Male - Head subset\n\n  * Image Format\n  * T1 Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 30KB ]\n  * T2 Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 32KB ]\n  * Proton Density Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 35KB ]\n\n### Specimen from the Visible Human Male - Thorax subset\n\nImage: Specimen from the Visible Human Male - Thorax subset\n\n  * Image Format\n  * T1 Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 39KB ]\n  * T2 Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 35KB ]\n  * Proton Density Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 34KB ]\n\n### Specimen from the Visible Human Male - Abdomen subset\n\nImage: Specimen from the Visible Human Male - Abdomen subset\n\n  * Image Format\n  * T1 Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 37KB ]\n  * T2 Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 35KB ]\n  * Proton Density Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 40KB ]\n\n### Specimen from the Visible Human Male - Pelvis subset\n\nImage: Specimen from the Visible Human Male - Pelvis subset\n\n  * Image Format\n  * T1 Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 34KB ]\n  * T2 Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 31KB ]\n  * Proton Density Image [Portable Network Graphics (.png) format, Bitmap Image, 256x256, 37KB ]\n--------------------------------------------------------------------------------\nU.S. Department of Health & Human Services - Visible Human Project (https://catalog.data.gov/dataset/visible-human-project)\nciteturn0search3 [wordlim: 200] Published: 6.4 years ago; Crawled: last week;       \"anatomy\", ... landingPage  | https://www.nlm.nih.gov/research/visible/visible_human.html ...       \"name\": \"National Library of Medicine\", ... title  | Visible Human Project\n--------------------------------------------------------------------------------\nInformation about the Musculoskeletal and Skin Systems (https://www.ncbi.nlm.nih.gov/books/NBK20361/)\nciteturn0search4 [wordlim: 200] Published: 20.0 years ago; Crawled: last month; Bones also protect internal organs (the skull protects the brain, and the ribs protect the heart and lungs), and the bone marrow produces red blood cells and the white blood cells of the immune system. ... > Our skeletal system serves as a storage depot for calcium and other physiologically important ions. ... The human skeleton has 206 bones of different sizes and shapes. ... In general, adult human bones are composed of about 70 percent minerals and 30 percent organic matter.\n--------------------------------------------------------------------------------\nINTRO (https://www.nlm.nih.gov/research/visible/vhpconf98/AUTHORS/PINCIROL/INTRO.HTM)\nciteturn0search5 [wordlim: 200] Crawled: 2 days ago;       The National Library of Medicine’s Visible Human® Data Set is made up of cross sectional CT, MRI and color images of a male and female cadaver.\n--------------------------------------------------------------------------------\nAnthropometric Reference Data for Children and Adults: United States, August 2021–August 2023 (https://www.ncbi.nlm.nih.gov/sites/books/NBK620761/)\nciteturn0search6 [wordlim: 200] Published: 1.5 years ago; Crawled: 3 days ago; # Anthropometric Reference Data for Children and Adults: United States, August 2021–August 2023 ... These nationally representative NHANES data show the distribution of measured weight, height, body mass index, circumferences, and lengths in the U.S. population during August 2021–August 2023. ... anthropometry, body measures, nutrition surveys, National Health and Nutrition Examination Survey (NHANES) ... Bookshelf ID: NBK620761 DOI: 10.15620/cdc/174595\n--------------------------------------------------------------------------------\nImaging outcomes from The National Library of Medicine’s Visible Human Project (https://lhncbc.nlm.nih.gov/LHC-publications/PDF/pub2000027.pdf#page=1)\nciteturn0search12 [wordlim: 200] Published: 26.6 years ago; Crawled: last month; Computerized Tomography (CT) and Magnetic Resonance Imaging (MRI) were well established and easily obtained modes of whole body imaging, but collection of full-color cross-sections of the entire body had not been attempted. ... License agreement forms are available at the Visible Human Project® website: http://www.nlm.nih.gov/research/visible/visible_human.html or by writing to: The Visible Human Project®, National Library of Medicine, MS-42, 8600 Rockville Pike, Bethesda, MD 20894, USA. ... The Schiemann paper, “Exploring the Visible Human Using the VOXEL-MAN Framework”, illustrates how the Visible Human Data Set was used to enhance an existing radiological image based 3D atlas.\n--------------------------------------------------------------------------------\nThe Visible Human Project (https://pmc.ncbi.nlm.nih.gov/articles/PMC9108582/)\nciteturn0search7 [wordlim: 200] Published: 4.6 years ago; Crawled: 2 weeks ago; Lindberg’s view of the expanding role of libraries, his curiosity, and his tolerance for taking educated risks, through the creation and nurturing of National Library of Medicine’s Visible Human Project. ... Lindberg M.D.’s vision for the future, his love of scientific adventure, and his leadership skills made the Visible Human Project possible. ... He suggested that we organize and hold a workshop to explore what a three-dimensional digital data set of human cadaver anatomy images might be used for, particularly by an Anatomy Department. ... The Request for Proposals stipulated that the serial cross-sectional images in all three modes had to correspond with each other: Each CT cross-sectional image had to correspond with a specific MRI cross-sectional image, which had to correspond with a specific anatomical cross-sectional image.\n--------------------------------------------------------------------------------\nBook 4 -  Self Instructional Manual for Cancer Registrars (https://www.govinfo.gov/content/pkg/GOVPUB-HE20_3150-PURL-gpo1316/pdf/GOVPUB-HE20_3150-PURL-gpo1316.pdf#page=351)\nciteturn0search13 [wordlim: 200] Published: 1.5 years ago; The skeletal system is composed of bones and cartilage. ... There are a total of 206 bones in the adult human body. ... ²tendon--a fibrous cord of connective tissue by which a muscle is attached to bone.\n--------------------------------------------------------------------------------\nMeSH Browser (https://meshb.nlm.nih.gov/record/ui?ui=D053443)\nciteturn0search8 [wordlim: 200] Crawled: 2 days ago;     American Visible Human Project ...     Anatomy, Cross-Sectional (1991-2004) ...                 * All of Us Research Program [L01.313.500.750.300.188.400.001] ...     Digital image data sets, created by the NATIONAL LIBRARY OF MEDICINE, consisting of complete, anatomically detailed, three-dimensional representations of the normal male and female human bodies.\n--------------------------------------------------------------------------------\nCHAPTER 1\nThe Anatomy and  \nPhysiology of the  \nMu (https://catalogimages.wiley.com/images/db/pdf/9781394339181.excerpt.pdf#page=23)\nciteturn0search14 [wordlim: 200] Published: 7 months ago; See Figure 1.15 for muscle tissue. ... Skeletal muscles form the main component of the muscular system, comprising over 600 \nindividual muscles and accounting for approximately 40–50% of an adult’s body weight\n--------------------------------------------------------------------------------\nThe Lister Hill National Center for Biomedical Communications 50th Anniversary - Visible Human - YouTube (https://www.youtube.com/watch?v=JDrEkWswK2c)\nciteturn0youtube15 [wordlim: 200] Published: 6.3 years ago; Crawled: yesterday; By: National Library of Medicine (172000 followers) ... The NLM Visible Human Project has created publicly-available complete, anatomically detailed, three-dimensional representations of a human male body and a human female body. Specifically, the VHP provides a public-domain library of cross-sectional cryosection, CT, and MRI images obtained from one male cadaver and one female cadaver. ... The data sets were designed to serve as (1) a reference for the study of human anatomy, (2) public-domain data for testing medical imaging algorithms, and (3) a test bed and model for the construction of network-accessible image libraries. ... The timeline exhibit, prominently featured in the Lister Hill Center lobby, chronicles the parallel history of communications technologies, the evolution of interoperable communications standards and biomedical initiatives over five decades, from early satellite voice and image research and development to today's trans-NIH Big Data to Knowledge initiative.\n--------------------------------------------------------------------------------\nTufts University Department of Anatomy and Cellular Biology (https://cosmos.phy.tufts.edu/~rwillson/medgross/grossexp.htm)\nciteturn0search9 [wordlim: 200] Crawled: 2 months ago; The images contained in these pages were obtained from the National Library of Medicine's Visible Human Project. The VHP is the creation of a complete set of anatomically detailed, high resolution images of normal male and female human anatomy that includes full-color sections as well as CT and MRI scans.\n--------------------------------------------------------------------------------\nSources and content licences | MedMigrant (https://medmigrant.com/sources-and-licenses/)\nciteturn0search10 [wordlim: 200] Crawled: last week; The images in the “CT / MRI” tab come from the Visible Human Project® (U.S. National Library of Medicine, National Institutes of Health). The data are in the public domain and distributed without a license; NLM asks that the source be acknowledged.\n--------------------------------------------------------------------------------\nChapter 10 Musculoskeletal System Alterations (https://www.ncbi.nlm.nih.gov/books/NBK613072/?report=printable)\nciteturn0search11 [wordlim: 200] Published: 3.0 years ago; Crawled: last month; Together, the vertebrae and intervertebral disks form the vertebral column, also known as the spinal column. ... ### View a supplementary YouTube video[23] from Crash Course on joints: Joints: Crash Course Anatomy & Physiology #20. ... There are 206 bones in adults and 300 bones in children. ... The bones of the skeletal system are composed of inner spongy tissue referred to as bone marrow.\n--------------------------------------------------------------------------------\nVisible Human Project (https://lhncbc.nlm.nih.gov/LHC-publications/PDF/pub2004056.pdf#page=2)\nciteturn0search16 [wordlim: 200] Published: 22.2 years ago; Crawled: 7 months ago; National Library of Medicine (NLM) was designed to provide the sample-based data needed to reproduce in three dimensions any part of human anatomy down to 1 mm in detail (Fig. ... The new data acquired by the Visible Human Project, in conjunction with developing data manipulation technologies, have greatly increased our visual understanding of human anatomy. ... Corresponding cross sections from the Visible Human MRI (various), CT, and anatomy (cryosection) data sets showing the nose, nasal sinuses, eyes, optic nerves, and brain.\n--------------------------------------------------------------------------------\nVisible Human Project (https://lhncbc.nlm.nih.gov/LHC-publications/PDF/pub2004056.pdf#page=4)\nciteturn0search17 [wordlim: 200] Published: 22.2 years ago; Crawled: 7 months ago; ** The Visible Human data sets contain coincidental CT, MRI, and anatomical images of the same cross section. ... The National Library of Medicine, though a continuation of its Visible Human Project, will be working on computer-based software tools and Web-based methods to bring this futuristic dream into reality. ... For background information see ANATOMY, REGIONAL; COMPUTER GRAPHICS; COMPUTERIZED TOMOGRAPHY; MAGNETIC RESONANCE; MEDICAL IMAGING; RADIOLOGY in the McGraw-Hill Encyclopedia of Science & Technology.\n--------------------------------------------------------------------------------\n# Visible Human Project (https://www.nitrd.gov/pubs/talks/pdf-27Feb97/heccAp.pdf#page=7)\nciteturn0search18 [wordlim: 200] Crawled: last month; - FROM THE NATIONAL LIBRARY OF MEDICINE ... The project collected transverse CT, MRI, and cryosection images of representative male and female cadavers The images form very large data sets—15 gigabytes for the male at 1 mm resolution, and 39 gigabytes for the female at 0.3 mm resolution. ... The long-term goal of the Visible Human Project is to transparently link the print library of functional-physiological knowledge with the image library of structural-anatomical knowledge into one unified resource of health information. ... www.nlm.nih.gov/research/visible/visible_human.html\n--------------------------------------------------------------------------------\nBrowsing Anatomical Image Databases : the Visible Human (1995) - YouTube (https://www.youtube.com/watch?v=lTufBgFwKd4)\nciteturn0youtube19 [wordlim: 200] Published: 9.0 years ago; Crawled: 3 days ago; # Browsing Anatomical Image Databases : the Visible Human (1995) ... The National Library of Medicine is preparing an archive consisting of anatomical images of a male and a female subject, including MRI, CT and cryosection images. ... We are exploring visual metaphors for browsing and querying anatomy databases. Our first prototypes include novel overview techniques for rapid exploration of volumetric data, and for browsing medical concepts and anatomical terms.\n--------------------------------------------------------------------------------\nVisible Human Project (https://en.wikipedia.org/wiki/Visible_Human_Project)\nciteturn0search20 [wordlim: 200] Crawled: 3 weeks ago; The Visible Human Project is an effort to create a detailed data set of cross-sectional photographs of the human body, in order to facilitate anatomy visualization applications. ... The data are supplemented by axial sections of the whole body obtained by computed tomography, axial sections of the head and neck obtained by magnetic resonance imaging (MRI), and coronal sections of the rest of the body also obtained by MRI. ... The data may be bought on tape or downloaded free of charge; Currently no license agreement is required to access or download the dataset, however general terms and conditions  apply requiring acknowledgement of the National Library of Medicine with any use. ... Several other educational applications utilized form the visible human project include: multiple interactive anatomy computer software programs (Primal Pictures/Anatomy.tv, Anatomage), multimodality image restoration for hospital patients, body system relationships, and volumetric data.\n--------------------------------------------------------------------------------\nList of skeletal muscles of the human body (https://en.wikipedia.org/wiki/List_of_skeletal_muscles_of_the_human_body)\nciteturn0search21 [wordlim: 200] Crawled: 4 weeks ago; There are between 600 and 840 muscles within the typical human body, depending on how they are counted. In the present table, using statistical counts of the instances of each muscle, and ignoring gender-specific muscles, there are 753 skeletal muscles.\n--------------------------------------------------------------------------------\nList of bones of the human skeleton (https://en.wikipedia.org/wiki/List_of_bones_of_the_human_skeleton)\nciteturn0search22 [wordlim: 200] Crawled: 4 weeks ago; An adult human skeleton is commonly quoted as consisting of 206 bones. ... *  Mammal anatomy : an illustrated guide. ... Various bones of the human skeletal system.\n--------------------------------------------------------------------------------\nSkeleton (https://en.wikipedia.org/wiki/Skeleton)\nciteturn0search23 [wordlim: 200] Crawled: 2 weeks ago; Bones compose a unique skeletal system for each type of animal. ... There are 206 bones in the adult human skeleton, although this number depends on whether the pelvic bones (the hip bones on each side) are counted as one or three bones on each side (ilium, ischium, and pubis), whether the coccyx or tail bone is counted as one or four separate bones, and does not count the variable wormian bones between skull sutures.\n--------------------------------------------------------------------------------\nSkeletal muscle (https://en.wikipedia.org/wiki/Skeletal_muscle)\nciteturn0search24 [wordlim: 200] Crawled: last month; ## Microanatomy ... There are more than 600 skeletal muscles in the human body, making up around 40% of body weight in healthy young adults. ... Apart from the contractile part of a muscle consisting of its fibers, a muscle contains a non-contractile part of dense fibrous connective tissue that makes up the tendon at each end.\n--------------------------------------------------------------------------------\nBest way to view The Visible Human Project? (https://www.reddit.com/r/Radiology/comments/f8cxfj)\nciteturn0reddit25 [wordlim: 200] Published: 6.8 years ago; Crawled: 2.0 years ago; I know it's an unsatisfying response, but e-anatomy has the male cadaver with every possible annotation... behind the subscription paywall. (as a side-note, I very highly recommend e-anatomy to anyone and everyone, it's extremely high quality and the annual subscription is only $75!) ... (1) The visible human data is available freely from the NIH URL ... https://medicine.uiowa.edu/mri/facility-resources/images/visible-human-project-ct-datasets\n--------------------------------------------------------------------------------\nMuscular system (https://en.wikipedia.org/wiki/Muscular_system)\nciteturn0search26 [wordlim: 200] Crawled: 3 days ago; There are over 600 skeletal muscles in the human body (exact number varies by counting method) and skeletal muscle makes up ~40% of human mass. ... This type of muscle tissue is also capable of adapting to different levels of stretch and tension, which is important for maintaining proper blood flow and the movement of materials through the digestive system.\n--------------------------------------------------------------------------------\nHow common is it to have extra bones in your skeleton? (https://www.livescience.com/health/how-common-is-it-to-have-extra-bones-in-your-skeleton)\nciteturn0news27 [wordlim: 100] Published: 11 months ago; Crawled: 11 months ago; It's no secret that babies have more bones than adults: Whereas newborns can have 275 to 300, with smaller bones fusing and hardening to create larger bones as the children grow older, most adults have only 206. ... Even when accessory bones are seen on X-rays, they are frequently overlooked or misinterpreted as fracture fragments or age-related changes, said Eren Ogut, an associate professor of anatomy at Istanbul Medeniyet University. ... This accessory bone is seen in less than 5% of the general population, Ogut noted in a 2025 review article in the Bratislava Medical Journal. ... Human skeleton quiz: What do you know about the bones in your body?\nHow common is it to have extra bones in your skeleton?\nDate: Sat Jan  3 10:00:00 2026 UTC\n\nIt's no secret that babies have more bones than adults: Whereas newborns can have 275 to 300, with smaller bones fusing and hardening to create larger bones as the children grow older, most adults have only 206. (Having tinier, softer bones gives babies the extra flexibility they need to curl up in the womb and make their way through the birth canal.)\nBut is it possible for adults to have extra bones?\nSome adults do indeed have more than 206 bones. These extras, known as accessory bones or supernumerary bones, may occur when bones do not fuse together the standard way during development, per a 2024 study in the journal Scientific Reports.\nHowever, there often aren't obvious signs that someone has more than the typical number of bones.\n\"It is very easy to not know that someone has an accessory bone,\" Dr. Vandan Patel, an orthopedic surgeon at the Institute for Foot and Ankle Reconstruction at Mercy Medical Center in Baltimore, told Live Science. --------------------------------------------------------------------------------\nAnimation showing cross-sections through a female human body from head to toe (https://www.reddit.com/r/biology/comments/xx5i9q)\nciteturn0reddit28 [wordlim: 200] Published: 4.2 years ago; Crawled: 4.2 years ago; Data courtesy: The Visible Human Project ... National Library of Medicine) ... At the prompting of a prison chaplain he had agreed to donate his body for scientific research or medical use, without knowing about the Visible Human Project. ... CT scans and MRI give us similar images in black and white. ...     Honestly it shouldn't really take thaaaat long, and not neccesary difficult for an experienced person in human anatomy.\n--------------------------------------------------------------------------------\nCROSS SECTIONAL ANATOMY (https://www.reddit.com/r/Radiology/comments/1dsbxem)\nciteturn0reddit29 [wordlim: 200] Published: 2.5 years ago; Crawled: 1.6 years ago; The Visible Human Project. ... check your app store for CT/MRI scan apps, since I didn't have access to exams to study from I used those to learn anatomy.\n--------------------------------------------------------------------------------\nHow the Average American Man's Body Compares to Others Around The World (https://time.com/3551742/average-american-man-body-comparison-photos/)\nciteturn0news30 [wordlim: 100] Published: 12.1 years ago; And so Lamm decided to dive into body measurement statistics collected by organizations like the CDC to create models that represent the physique of the average man from different countries. ... The soon-be-released Lammily doll is based on the average American woman's proportions, rather than unattainable measurements that would make it hard for a real woman to walk or even just exist. He also hopes to create a male version of the doll after the product goes to market.\nHow the Average American Man’s Body Compares to Others Around The World\nDate: Fri Oct 31 21:08:58 2014 UTC\n\nPittsburgh-based digital artist Nickolay Lamm was on vacation in Catalonia, Spain, last year when he noticed something. \"I think I'm being objective when I say that a lot of the people were just very fit,\" he says. At least more fit than what he saw back home. And so Lamm decided to dive into body measurement statistics collected by organizations like the CDC to create models that represent the physique of the average man from different countries.\n\"Basically, I wanted to represent how we as a country are a little overweight when it comes to other countries,\" he says. \"Obesity is a huge issue, it costs our health care industry so much money, so I just wanted to create a simple way to illustrate something people probably know in the back of their minds, they just haven't seen it all laid out so clearly.\"\nWhile the images first went public last year, they are making their rounds online again - right in time for Halloween. --------------------------------------------------------------------------------\nScientists map part of a mouse's brain that's so complex it looks like a galaxy (https://apnews.com/article/1a4e9db0a86c082e10da9c154546c592)\nciteturn0news31 [wordlim: 100] Published: 1.7 years ago; Crawled: 1.7 years ago; The data, assembled in a 3D reconstruction colored to delineate different brain circuitry, is open to scientists worldwide for additional research - and for the simply curious to take a peek. ... A team at Baylor College of Medicine did just that, using a mouse engineered with a gene that makes its neurons glow when they're active. ... Importantly, matching up all that anatomy with the activity in the mouse's brain as it watched movies allowed researchers to trace how the circuitry worked. ... The researchers call it a foundational step, like how the Human Genome Project that provided the first gene mapping eventually led to gene-based treatments. ... The Machine Intelligence from Cortical Networks, or MICrONS, consortium was funded by the National Institutes of Health's BRAIN Initiative and IARPA, the Intelligence Advanced Research Projects Activity.\n--------------------------------------------------------------------------------\nWhy Some Scientists Believe the Future of Medicine Lies in Creating Digital Twins (https://time.com/6268882/digital-twins-medicine-future/)\nciteturn0news32 [wordlim: 100] Published: 3.7 years ago; With its 100 million patches of simulated cells, the digital twin-a fully functional simulation of human anatomy- pumps at a leisurely pace as it tests treatments, from drugs to implants. ... This worldwide effort to create virtual cells, tissues, and organs is revolutionary because modern medicine is largely backwards facing: Currently, doctors try to figure out what is the best treatment for their patients by assessing past clinical trials on subjects who are a bit like their present patients, in similar but not identical circumstances. ... Most important, her human virtual heart predictions are more accurate than comparable animal studies, offering a way to reduce vivisection-the process of operating on live animals for scientific research. ... In preparation for linking up to a virtual heart, our consortium, CompBioMed, has created a digital twin of a 60,000-mile-long network of vessels, arteries, veins, and capillaries that take blood around the body using billions of data points from digitized, high-resolution cross-sections of the frozen cadaver of a 26-year-old Korean woman, Yoon-sun, gathered as part of the Visible Korean Human project.\n--------------------------------------------------------------------------------\nUn nuevo atlas interactivo permite ver el cuerpo humano como nunca antes (https://elpais.com/salud-y-bienestar/2026-03-11/un-nuevo-atlas-interactivo-permite-ver-el-cuerpo-humano-como-nunca-antes.html)\nciteturn0news33 [wordlim: 100] Published: 9 months ago; Crawled: 9 months ago; Esto ha sido posible gracias a una técnica de rayos X de altísima potencia, denominada HiP-CT, que permite generar reproducciones de los órganos completos y llegar a un nivel celular con total precisión sin necesidad de cortar o dañar los tejidos. ... El proyecto, que ha sido desarrollado en las instalaciones del Laboratorio Europeo de Radiación Sincrotrón, en Grenoble (Francia), está formado por investigadores, ingenieros, médicos y especialistas en infraestructura, unidos dentro del Human Organ Atlas Hub, un consorcio formado por nueve institutos en Europa y Estados Unidos.\n--------------------------------------------------------------------------------\nScientists mapped all the nerves of the clitoris for the first time (https://www.livescience.com/health/anatomy/scientists-mapped-all-the-nerves-of-the-clitoris-for-the-first-time)\nciteturn0news34 [wordlim: 100] Published: 8 months ago; Crawled: 8 months ago; In recent decades, MRI studies have characterized the overall structure of the clitoris. ... \"Our research was able to show different parts of the clitoris,\" lead study author Dr. ... The project was part of the Human Organ Atlas initiative, which aims to render whole organs in fine detail. ... Using CT images, the researchers traced the dorsal nerve of the clitoris (DNC) - the organ's main sensory nerve - from its origin point in a larger pelvic nerve structure. ... [Image 0: A picture showing the internal anatomy of the human vulva, focusing on the anatomy and location of the clitoris.] ... Blair Peters, an associate professor of surgery in the Oregon Health and Science University School of Medicine.\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-2"
   },
   {
     "timestamp": "2026-12-15T04:58:09.987Z",
@@ -94,8 +104,6 @@
   {
     "timestamp": "2026-12-15T04:58:10.960Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-3",
     "content": [
       {
         "type": "text",
@@ -105,7 +113,9 @@
         "type": "text",
         "text": "Anatomy, Head and Neck: Eye Muscles (https://www.ncbi.nlm.nih.gov/books/NBK470534/?report=printable)\nciteturn1search0 [wordlim: 200] Published: 3.4 years ago; Crawled: last month; # Anatomy, Head and Neck: Eye Muscles ... Muscles directly associated with the eye include the extraocular muscles which control the external movement of the eye; the intraocular muscles, which are responsible for pupil accommodation and reaction to light; and the protractor and retractors of the eyelids. ... It is a flat, ringlike band of skeletal muscle surrounding the anterior orbit composed of three parts: the orbital portion, the palpebral portion, and the lacrimal portion.\n--------------------------------------------------------------------------------\nopensim-core/OpenSim/Simulation/Model/Muscle.h at main · opensim-org/opensim-core · GitHub (https://github.com/opensim-org/opensim-core/blob/main/OpenSim/Simulation/Model/Muscle.h)\nciteturn1search1 [wordlim: 200] Crawled: last month; * The OpenSim API is a toolkit for musculoskeletal modeling and simulation. ... OpenSim_DECLARE_OUTPUT(fiber_velocity_along_tendon, double, ... of muscle force with respect to muscle length */\n--------------------------------------------------------------------------------\nParameters for a model of the lower limb (https://isbweb.org/data/delp/)\nciteturn1search2 [wordlim: 200] Crawled: last month; Delp, Ph.D. ... (3) a dimensionless force-velocity curve for muscle, ... The definition of each muscle contains a list of coordinates that describe its line of action and the parameters (peak isometric force, optimal fiber length, tendon slack length, and pennation angle) needed to compute isometric muscle force.\n--------------------------------------------------------------------------------\nA Computational Framework for Simultaneous Estimation of Muscle and Joint Contact Forces and Body Motion Using Optimization and Surrogate Modeling (https://pmc.ncbi.nlm.nih.gov/articles/PMC5864126/)\nciteturn1search3 [wordlim: 200] Published: 8.8 years ago; Crawled: 2 weeks ago; The tool adaptively samples muscle-tendon lengths and moment arms from an OpenSim model and fits them using multivariable polynomial regression, producing surrogate musculoskeletal geometry models while keeping the root-mean-square of the relative muscle-tendon length and moment arm errors below a user-specified threshold. ... The functions f_{l}, f_{v}, and f_{p} correspond to the normalized active force-length curve, active force-velocity curve, and passive force-length curve, which we modeled using smooth analytic functions [[ref-type: bibr] 23], ${l}^{\\overset{{\\char\"223C}}{M}}$ and ${v}^{\\overset{{\\char\"223C}}{M}}$ correspond to the normalized muscle fiber length and normalized muscle fiber velocity.\n--------------------------------------------------------------------------------\nAdipose tissue plasticity in health and disease (https://pmc.ncbi.nlm.nih.gov/articles/PMC11152570/)\nciteturn1search4 [wordlim: 200] Published: 4.9 years ago; Crawled: 2 weeks ago; The fascia superficialis runs parallel to the plane of the skin and separates subcutaneous fat into a superficial (sSAT) and a deep compartment (dSAT). ... Finally, within the compartments of the superficial fascial system, 500 μm-1000 μm lobules of adipocyte rich stroma are encapsulated by fibrous septa, representing the smallest structural unit of subcutaneous adipose tissue ([ref-type: bibr] Esteve et al., 2019 [Source reference: [Source link 137]]).\n--------------------------------------------------------------------------------\nNon-Invasive in Vivo Quantification of Directional Dependent Variation in Mechanical Properties for Human Skin (https://pmc.ncbi.nlm.nih.gov/articles/PMC8569611/)\nciteturn1search5 [wordlim: 200] Published: 5.2 years ago; Crawled: 2 weeks ago; # Non-Invasive in Vivo Quantification of Directional Dependent Variation in Mechanical Properties for Human Skin ... Furthermore, using the developed apparatus, the skin’s anisotropy and its relation with the Kraissl’s lines orientation was quantified by measuring the toe and linear moduli at an interval of one degree. ... Also, collagen fibers are the main contributors to the skin’s anisotropic behavior.\n--------------------------------------------------------------------------------\nHuman deep subcutaneous adipose tissue is enriched for inflammatory and tissue remodeling pathways (https://journals.physiology.org/doi/full/10.1152/ajpcell.00463.2025)\nciteturn1search6 [wordlim: 200] Published: 1.2 years ago; Crawled: last month; Human subcutaneous adipose tissue is divided into superficial adipose tissue (SAT) and deep adipose tissue (DAT) by a fibrous membrane known as the superficial fascia (1).\n--------------------------------------------------------------------------------\nOpenSim (https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53090607/Musculoskeletal%2BModels?src=breadcrumbs-parent)\nciteturn1search7 [wordlim: 200] Published: 4.2 years ago; Crawled: last week; Lower limb Model 2010  | [Button: Open ]  | This model updates the single leg Delp et al. (1990) model with validated muscle architecture, fiber length and tendon relationships, wrapping points and joint definitions. ... | Alison Arnold, Scott Delp  | Research of muscle-tendon lengths and moment arms of individuals with a wide range of abnormalities and femoral deformities  | Creative Commons CCBBY 3.0  | Jul-08  |    | Delp leg Model (SIMM)\n--------------------------------------------------------------------------------\nOpenSim: a musculoskeletal modeling and simulation framework for in silico investigations and exchange (https://pmc.ncbi.nlm.nih.gov/articles/PMC4397580/)\nciteturn1search8 [wordlim: 200] Published: 16.0 years ago; Crawled: 2 weeks ago; Contributor: [contrib-type: author] [name-style: western] Delp [initials: SL] Scott L. [ref-type: aff] a[ref-type: aff] c ... We are developing OpenSim, a freely available musculoskeletal modeling and simulation application and libraries specialized for these purposes, by providing: musculoskeletal modeling elements, such as biomechanical joints, muscle actuators, ligament forces, compliant contact, and controllers; and tools for fitting generic models to subject-specific data, performing inverse kinematics and forward dynamic simulations. ... The muscle contractile dynamics observed by Hill [[ref-type: bibr] 19 [Source reference: [Source link 21]]], relating muscle force to activation, muscle-fiber length and contractile velocity are generalized to a model of whole muscle contraction dynamics ([ref-type: fig] Fig. ... where k^{T} and L^{ST} are the tendon stiffness and slack length properties, and f_{l} and f_{v} are the physiological force-length and force-velocity relationships of the contractile element (red curves, [ref-type: fig] Fig. 4b,c) and f_{PE} is the passive-element force-length curve (green curve, [ref-type: fig] Fig. 4b) for inputs that are not normalized.\n--------------------------------------------------------------------------------\nPathophysiology of Human Visceral Obesity: An Update (https://journals.physiology.org/doi/full/10.1152/physrev.00033.2011?checkFormatAccess=true)\nciteturn1search9 [wordlim: 200] Published: 14.0 years ago; Crawled: 3 months ago; Closer examination of the subcutaneous adipose tissue depot has led to the identification of two distinct compartments, at least in the trunk region: a superficial layer of adipose tissue evenly distributed under the abdominal skin layer and a deeper subcutaneous adipose tissue compartment, located under the superficial adipose tissue layer (350) (FIGURE 6). ... These anatomically distinct abdominal subcutaneous fat compartments are separated by a fascial plane (termed superficial or subcutaneous fascia), which is circumferential and fuses with the underlying muscle wall in radiating strands at particular anatomic locations (238, 350). ... The study of abdominal adipose tissue accumulation requires the use of imaging techniques such as CT or MRI, which cannot precisely distinguish each anatomical compartment.\n--------------------------------------------------------------------------------\nTutorial 1 - Intro to Musculoskeletal Modeling - OpenSim Documentation - OpenSim (https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53088700/Tutorial%2B1%2B-%2BIntro%2Bto%2BMusculoskeletal%2BModeling?preview=%2F5115753%2F5964184%2FOpenSim+Tutorial1+for+30+and+31.pdf)\nciteturn1search10 [wordlim: 200] Published: 1.7 years ago; Crawled: 2 months ago; Therefore, accurate specification of musculoskeletal geometry is essential in developing an accurate model for predicting muscle-tendon forces and joint moments. ... OpenSim's Plotter allows you to plot muscle-tendon properties, such as length, moment arm, force, and joint moment.\n--------------------------------------------------------------------------------\nMillard 2012 Muscle Models - OpenSim Documentation - OpenSim (https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53090555/Millard%2B2012%2BMuscle%2BModels)\nciteturn1search11 [wordlim: 200] Published: 6.7 years ago; Crawled: 3 weeks ago; Benchmarking data used for testing this model can be found at https://simtk.org~ ... If the tendon is assumed to be elastic and the mass of the muscle is assumed to be negligible, then the muscle–tendon force equilibrium equation (i.e., ... Since the tendon length and velocity are known (i.e., ... Millard, M., Uchida, T., Seth, A., Delp, S.L.\n--------------------------------------------------------------------------------\nSimulating human walking: a model-based reinforcement learning approach with musculoskeletal modeling (https://pmc.ncbi.nlm.nih.gov/articles/PMC10601656/pdf/#page=3)\nciteturn1search12 [wordlim: 200] Published: 3.2 years ago; Crawled: yesterday; We used an integrated OpenSim-RL (Kidzinski et al., 2018) platform which embedded OpenSim (Delp et al., 2007) and OpenAI Gym (Brockman et al., 2016) to simulate muscle-driven forward movement in a physics-based simulation environment. ... The musculoskeletal model in this paper is a simplified 2D model adapted from Delp et al. (1990), with 6 internal degrees of freedom: flexion/extension at the hips, the knees, and the ankles, and 18 Hill-type muscle-tendon units: iliopsoas (ILPSO), gluteus maximus (GMAX), hamstrings (HAM), rectus femoris (RF), vasti (VAS), biceps femoris short head (BFSH), gastrocnemius (GAS), soleus (SOL), and tibialis anterior (TA) for each leg. ... Muscle states were set by equilibrating the force between the muscle and tendon at an activation based on the excitations calculated by the gait controller.\n--------------------------------------------------------------------------------\nDevelopment and In-Vivo Validation of a Subject-Specific Musculoskeletal Modelling (https://dspace.library.uvic.ca/server/api/core/bitstreams/[identifier]/content#page=34)\nciteturn1search13 [wordlim: 200] Published: 7 months ago; In OpenSim, muscles are path actuators are elastic, frictionless elements where force pro- ... in which the specific length and velocity is given by combination of the model’s kinematic\ncoordinates, path definition, and tendon dynamics. ... Generally, in musculoskeletal models, the effects of muscle contractions (e.g. muscle\n--------------------------------------------------------------------------------\nMolecular and morphologic characterization of superficial‐ and deep‐subcutaneous adipose tissue subdivisions in human obesity (https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/oby.20417#page=1)\nciteturn1search14 [wordlim: 200] Published: 13.0 years ago; Crawled: 2 months ago; **Objective:** Human abdominal subcutaneous white adipose tissue (SAT) is composed of two different subcompartments: a “superficial” SAT (SSAT), located between the skin and a fibrous-fascia plane; and a deeper SAT, located under this fibrous fascia plane, indicated as “deep” SAT (DSAT). ... However, in this region SAT is composed by two anatomically different layers, located, respectively, above and below a connective plane named *fascia superficialis*, or *Scarpa’s fascia* and usually indicated as superficial “thigh” SAT (SSAT) and subfascial, or deep, “thigh” adipose tissue (DSAT) (5,6).\n--------------------------------------------------------------------------------\nOpenSim: Simulating musculoskeletal dynamics and neuromuscular control to study human and animal movement (https://pmc.ncbi.nlm.nih.gov/articles/PMC6061994/pdf/#page=2)\nciteturn1search15 [wordlim: 200] Published: 8.4 years ago; Crawled: yesterday; through grants U54 GM072970, R24 HD065690, P2C HD065690, U54 EB020405, R01 HD033929, R01 NS055380, R01 HD046814, and R01 HD046774; b) Defense Advanced Research Projects Agency (DARPA, https://www.darpa.mil/) contracts, including W911QX-12-C-0018 and HR0011-12-C-0111, via subcontract 12-006 from Open Source Robotics Foundation, and c) European Commission (http://cordis.europa.eu/project/rcn/93746_en.html) grant FP7-ICT-248189. ... **Musculoskeletal geometry** — dark purple box, illustrated with a human skeletal leg and red muscle/tendon lines. ... OpenSim’s Hill-type musculotendon models, which translate excitations into muscle forces, include the force–length and force–velocity properties of muscles.\n--------------------------------------------------------------------------------\nCharacterization of the anisotropic mechanical properties of excised human skin (https://maths.nuigalway.ie/~destrade/Publis/destrade_72.pdf#page=1)\nciteturn1search16 [wordlim: 200] Crawled: last month; # Characterization of the anisotropic mechanical properties of excised human skin ... The histological investigation concluded that there is a definite correlation between the orientation of the Langer lines and the preferred orientation of collagen fibres in the dermis (P < 0.001).\n--------------------------------------------------------------------------------\nTowards a consensus atlas of human and mouse adipose tissue at single-cell resolution (https://push-zb.helmholtz-munich.de/deliver.php?id=41488#page=3)\nciteturn1search17 [wordlim: 200] Published: 1.6 years ago; Crawled: 2 weeks ago; Review article ... 1 | Overview of main adipose depots in human and mouse. ... - Abdominal region: Omental; Superficial abd.; Deep abd. ... - Skin and structural tissue: Dermal; SubQ; Structural fat. ... - Head and neck: Dermal; Panniculus carnosus; Subcutaneous; Craniofacial; Cervical; Supraclavicular. ... The AT that accumulates within the mesentery (mesenteric adipose tissue (MAT)) also contains lymphoid tissue in the form of AT-associated lymphoid clusters, which are milky, spot-like structures that grossly resemble fat.\n--------------------------------------------------------------------------------\nLecture 5.4: Putting it All Together to Model Muscle-Tendon Force - YouTube (https://www.youtube.com/watch?v=-FSTsbr3XVQ)\nciteturn1youtube18 [wordlim: 200] Published: 4.4 years ago; Crawled: 2 weeks ago; # Lecture 5.4: Putting it All Together to Model Muscle-Tendon Force ... Lecture by Professor Scott Delp of Stanford University. ... Lecture 5.2: Another Look at Muscle Force-Length and Force-Velocity Relationships ... OpenSim: URL\n# Lecture 5.4: Putting it All Together to Model Muscle-Tendon Force\nBy: Biomechanics of Movement (9020 followers)\nPublished: 2022-08-03, 8385 views, 100 likes\n\n## Description\nLecture by Professor Scott Delp of Stanford University. Learn how to model and estimate muscle-tendon force.\n\nThis lecture covers part of \"\"Biomechanics of Movement Chapter 5: Muscle Architecture and Dynamics\"\"\nLecture 5.1: From Electricity to Force: Neuromuscular Biomechanics \nLecture 5.2: Another Look at Muscle Force-Length and Force-Velocity Relationships\nLecture 5.3: Muscle Architecture: How Form Influences Function\nLecture 5.4: Putting it All Together to Model Muscle-Tendon Force\n\nLearn more at URL \nExplore all videos on the Biomechanics of Movement YouTube Channel: URL... \n\nAdditional resources: \nOpenSim: URL \n\nAcknowledgments: \nClio Delp, Sebastian Kleppe, University of Ottawa (Video Production)\nMarissa Lee, Melissa Boswell, Hannah O'Day (Content Review)\nThe Stanford Human Performance Lab especially Scott Uhlrich & Julie Muccini (Demos)\nThe University of Ottawa and Neuromuscular Biomechanics Lab of Stanford University\n--------------------------------------------------------------------------------\nBiomechanics of Movement | Lecture 5.2: Another Look at Muscle Force-Length and Force-Velocity - YouTube (https://www.youtube.com/watch?v=nweJLpG-Ulk)\nciteturn1youtube19 [wordlim: 200] Published: 4.4 years ago; Crawled: today; Lecture by Professor Scott Delp of Stanford University about the biomechanics of muscle. Revisit the muscle and tendon force-length and force-velocity relationships with slightly more detail and mathematical specificity. ... OpenSim: URL\n--------------------------------------------------------------------------------\nCharacterising the Anisotropic Mechanical Properties of Excised Human Skin (https://arxiv.org/abs/1302.3022)\nciteturn1academia20 [wordlim: 200] Published: 13.8 years ago; Title: Characterising the Anisotropic Mechanical Properties of Excised Human Skin ... The histological investigation concluded that there is a definite correlation between the orientation of Langer Lines and the preferred orientation of collagen fibres in the dermis (P$<$0.001).\n--------------------------------------------------------------------------------\nAnalysis of in-vivo skin anisotropy using elastic wave measurements and Bayesian modelling (https://arxiv.org/abs/2506.02248)\nciteturn1academia21 [wordlim: 200] Published: 1.5 years ago; It is under a constant non-equibiaxial tension in its natural configuration and is reinforced with oriented collagen fibers, giving rise to anisotropic behaviour. Understanding the complex mechanical behaviour of skin has relevance across many sectors including pharmaceuticals, cosmetics and surgery. ... We then find that in vivo skin anisotropy increases logarithmically with age, while the skin stiffness increases linearly along the direction of Langer Lines.\n--------------------------------------------------------------------------------\nMATLAB and OPENSIM (https://www.reddit.com/r/Biomechanics/comments/110qj47)\nciteturn1reddit22 [wordlim: 200] Published: 3.8 years ago; Crawled: 3.8 years ago; How can I measure muscle length using Matlab and OpenSim? ...     model = org.opensim.modeling.Model(modelFileName); ...   I am trying to measure the Tendon Length from its point of insertion and origin.\n--------------------------------------------------------------------------------\nEye movement (https://en.wikipedia.org/wiki/Eye_movement)\nciteturn1search23 [wordlim: 200] Crawled: today; ## Anatomy ... Six extraocular muscles facilitate eye movement. These muscles arise from the common tendinous ring (annulus of Zinn) in the orbit (eye cavity), and attach to the eyeball. ... The superior oblique muscle moves the eye downwards and inwards whereas the inferior oblique muscle moves the eye upwards and outwards.\n--------------------------------------------------------------------------------\nExtraocular muscles (https://en.wikipedia.org/wiki/Extraocular_muscles)\nciteturn1search24 [wordlim: 200] Crawled: last week; The movements of the extraocular muscles take place under the influence of a system of extraocular muscle pulleys, soft tissue pulleys in the orbit. The extraocular muscle pulley system is fundamental to the movement of the eye muscles, in particular also to ensure conformity to Listing's law. ... When one shifts the gaze horizontally, one eye will move laterally (toward the side) and the other will move medially (toward the midline).\n--------------------------------------------------------------------------------\nKeratin may act as a 'brake' for skin inflammation, pointing to potential treatments (https://www.livescience.com/health/immune-system/keratin-may-act-as-a-brake-for-skin-inflammation-pointing-to-potential-treatments)\nciteturn1news32 [wordlim: 100] Published: 8 months ago; Crawled: 8 months ago; In the new study, published Wednesday (April 8) in the journal Science Translational Medicine, researchers identified a mutant keratin protein that can disrupt processes that normally help skin cells manage inflammation. ... In PC, those mutations disrupt the network of filaments that helps skin cells in high-friction areas of the body, like the soles of the feet, resist mechanical stress.\n\"Knowing that Keratin 16 acts as an inflammatory brake gives us a direct target for new treatments and diagnostics,\" they told Live Science in a joint statement.\n\nKeratin's role in skin inflammation\n\nThe researchers focused on PC because the genetic disorder is known to be caused by mutations in the KRT16 gene, which carries instructions for keratin 16. \nIn PC, those mutations disrupt the network of filaments that helps skin cells in high-friction areas of the body, like the soles of the feet, resist mechanical stress. As a result, activities like walking or running cause skin cells to break down and become inflamed, forming painful calluses and blisters.\nIn people without PC, skin boosts its production of keratin 16 when facing stressors, such as inflammation. \n\"Keratins are like the steel cables or steel beams of the cell,\" Wendy Bollag, a professor in the Augusta University's department of physiology who wasn't involved with the study, told Live Science. \"That tensile strength you need for the skin, [without it] it's prone to breaks, tears. Microorganisms can slip in and that will then cause the immune system to react and trigger inflammation.\" \nAnd in people with chronic inflammation of the skin, the tissue continually makes lots of keratin 16. \n\"Understanding why these specific keratin proteins spike during inflammation and directly cause disease when mutated has the potential to identify new ways to treat PC, psoriasis and related conditions,\" Cohen and Coulombe said. \n[Image 0: A close up of a thumbnail under a circular microscope lens, where the nail has streaks of white.]\nSo Cohen, Coulombe and colleagues aimed to uncover the mechanism between keratin 16 and PC. They looked at samples of thickened skin from patients with PC, as well as samples from lab mice with a similar condition. They also disabled the KRT16 gene in a second group of mice to see what would happen if the gene didn't work at all. \nThey found that when the keratin 16 gene was mutated or missing, skin inflammation skyrocketed. --------------------------------------------------------------------------------\nAre 'Broken Skin Barriers' a Real Thing? (https://time.com/7212990/what-is-broken-skin-barrier-dermatologists/)\nciteturn1news33 [wordlim: 100] Published: 1.9 years ago; By the same token, high UV exposure may cause filaggrin to degrade, as well as collagen and elastin, which boost the skin's pliability and resilience, Rossi says, \"and we know that it causes skin cancer.\"\n\nThe skin barrier is real\n\nThe skin barrier involves four layers of protection: physical, chemical, immune, and microbial. Rather than a pancake stack, think of these layers as links in a chain. \"Everything is interconnected and interdependent,\" says Dr. Richard Gallo, professor and chair of the department of dermatology at the University of California, San Diego. \"If any link is weak, your chain breaks.\"\nThe visible outermost part of the skin, called the epidermis, is responsible for most of the physical protection. It's made of protein-rich cells plus fats, or lipids, that fill gaps between the cells. When this \"brick and mortar\" wall is robust, it holds natural moisturizing factors that keep the skin hydrated. It's plump, crack-resistant, and shields harmful substances like UV rays and bacteria.\nThe fats in the epidermis play another role: supporting the chemical layer of protection. They do so by promoting an acidic environment that's ideal for preserving the epidermis. Are ‘Broken Skin Barriers’ a Real Thing?\nDate: Thu Feb  6 14:34:52 2025 UTC\n\nProducts that hurt the skin barrier\n\nIt turns out that we do much of the damage ourselves by applying skin products that harm the very flesh envelope we seek to protect. Like stunting a plant's growth by over-watering it, overzealous self-care can undermine the skin barrier.\nThat's especially true when using abrasive products. Chemical soaps and harsh cleansers have ingredients-such as foaming agents like sodium lauryl sulfate-that disrupt the fats in the epidermis, damaging and irritating the physical layer of protection. Cosmetics may have similar effects. \"They dismantle the lipid membranes,\" Rossi says. Soaps made from plant-based and other natural ingredients are often gentler on the skin than ones with sulfates and other synthetic additives.\nAnother issue is too much showering. Full-body soaping is rarely if ever needed, Rossi says. \"The natural lather of washing with water is going to clean you off,\" unless you've been sweating profusely, he explains. Are ‘Broken Skin Barriers’ a Real Thing?\nDate: Thu Feb  6 14:34:52 2025 UTC\n\nBattling the elements: UV rays and pollution\n\nExcessive self-care has ramifications beyond the confines of our bathrooms. Because it weakens the skin barrier, we're more vulnerable to threats outdoors-most troublingly, UV rays from the sun.\nOvercleaning strips away natural oils needed to produce a special protein called filaggrin in the epidermis. When plentiful, filaggrin keeps the barrier more hydrated and UV-resistant. With less filaggrin, more UV passes through.\nBy the same token, high UV exposure may cause filaggrin to degrade, as well as collagen and elastin, which boost the skin's pliability and resilience, Rossi says, \"and we know that it causes skin cancer.\" By age 70, skin cancer strikes 1 in 5 Americans.\nRead More: 8 Symptoms Doctors Often Dismiss As Anxiety\nSunscreen is critical to prevent the barrier's breakdown. "
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-3"
   },
   {
     "timestamp": "2026-12-15T04:58:20.079Z",
@@ -124,8 +134,6 @@
   {
     "timestamp": "2026-12-15T04:58:20.173Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-4",
     "content": [
       {
         "type": "text",
@@ -141,9 +149,11 @@
       },
       {
         "type": "text",
-        "text": "[2,\"total 0\\ndrwx------@ 2 z  wheel   64 Dec 14 23:57 .\\ndrwx------@ 6 z  wheel  192 Dec 14 23:57 ..\\n\"]"
+        "text": "[2,\"total 0\\ndrwx------@ 2 user group   64 Dec 14 23:57 .\\ndrwx------@ 6 user group  192 Dec 14 23:57 ..\\n\"]"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-4"
   },
   {
     "timestamp": "2026-12-15T04:58:24.592Z",
@@ -162,8 +172,6 @@
   {
     "timestamp": "2026-12-15T04:58:26.868Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-5",
     "content": [
       {
         "type": "text",
@@ -181,7 +189,9 @@
         "type": "text",
         "text": "[2,\"~/Library/Caches/Google/Chrome for Testing\\n~/Library/Caches/Google/Chrome\\n~/Library/Caches/typescript/5.9/node_modules/@types/electron-to-chromium\\n~/Library/Caches/camoufox/Camoufox.app/Contents/Resources/chrome.css\\n~/Library/Caches/pnpm/v11/metadata/registry.npmjs.org/chrome-devtools-mcp.jsonl\\n~/Library/Caches/com.apple.nsurlsessiond/Downloads/com.google.chrome.for.testing\\n~/Library/Caches/com.apple.nsurlsessiond/Downloads/com.google.Chrome\\n~/Library/Caches/com.apple.nsurlsessiond/Downloads/org.chromium.Chromium\\n~/Library/Caches/ms-playwright-go/1.57.0/package/bin/reinstall_chrome_beta_linux.sh\\n~/Library/Caches/ms-playwright-go/1.57.0/package/bin/reinstall_chrome_stable_mac.sh\\n~/Library/Caches/ms-playwright-go/1.57.0/package/bin/reinstall_chrome_beta_mac.sh\\n~/Library/Caches/ms-playwright-go/1.57.0/package/bin/reinstall_chrome_stable_linux.sh\\n~/Library/Caches/ms-playwright-go/1.57.0/package/bin/reinstall_chrome_beta_win.ps1\\n~/Library/Caches/ms-playwright-go/1.57.0/package/bin/reinstall_chrome_stable_win.ps1\\n~/Library/Caches/ms-playwright-go/1.50.1/package/bin/reinstall_chrome_beta_linux.sh\\n~/Library/Caches/ms-playwright-go/1.50.1/package/bin/reinstall_chrome_stable_mac.sh\\n~/Library/Caches/ms-playwright-go/1.50.1/package/bin/reinstall_chrome_beta_mac.sh\\n~/Library/Caches/ms-playwright-go/1.50.1/package/bin/reinstall_chrome_stable_linux.sh\\n~/Library/Caches/ms-playwright-go/1.50.1/package/bin/reinstall_chrome_beta_win.ps1\\n~/Library/Caches/ms-playwright-go/1.50.1/package/bin/reinstall_chrome_stable_win.ps1\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-fac673a\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-fac673a/ChromeFeatureState\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-fac673a/Default/chrome_cart_db\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-fac673a/RunningChromeVersion\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-a308a8d\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-a308a8d/ChromeFeatureState\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-a308a8d/Default/chrome_cart_db\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-a308a8d/RunningChromeVersion\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-11fe14a\\n~/Library/Caches/ms-playwright-mcp/mcp-chrome-11fe14a/ChromeFeatureState\\n\"]"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-5"
   },
   {
     "timestamp": "2026-12-15T04:58:29.517Z",
@@ -200,8 +210,6 @@
   {
     "timestamp": "2026-12-15T04:58:29.566Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-6",
     "content": [
       {
         "type": "text",
@@ -211,7 +219,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-6"
   },
   {
     "timestamp": "2026-12-15T04:58:34.780Z",
@@ -230,8 +240,6 @@
   {
     "timestamp": "2026-12-15T04:58:37.516Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-7",
     "content": [
       {
         "type": "text",
@@ -245,12 +253,19 @@
         "type": "text",
         "text": "[1,\"@google\\n@llblab\\n@openai\\n@qwen-code\\nfast-cli\\nfast-speedtest-api\\nnpm\\npi-web-access\\npnpm\\nrepomix\\nserverless\\n\"]"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-7"
   },
   {
     "timestamp": "2026-12-15T04:59:47.241Z",
     "role": "assistant",
-    "content": "The reference sources support the broad anatomy and modelling approach, but a 64 KB file cannot contain scan-derived geometry or a validated full-body biomechanics model. I’m making the represented structures and their limits inspectable in the viewer."
+    "content": [
+      {
+        "type": "text",
+        "text": "The reference sources support the broad anatomy and modelling approach, but a 64 KB file cannot contain scan-derived geometry or a validated full-body biomechanics model. I’m making the represented structures and their limits inspectable in the viewer."
+      }
+    ]
   },
   {
     "timestamp": "2026-12-15T05:02:01.156Z",
@@ -269,8 +284,6 @@
   {
     "timestamp": "2026-12-15T05:02:01.225Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-8",
     "content": [
       {
         "type": "text",
@@ -280,7 +293,9 @@
         "type": "text",
         "text": "{}"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-8"
   },
   {
     "timestamp": "2026-12-15T05:02:03.245Z",
@@ -299,8 +314,6 @@
   {
     "timestamp": "2026-12-15T05:02:03.316Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-9",
     "content": [
       {
         "type": "text",
@@ -310,7 +323,9 @@
         "type": "text",
         "text": "   18068 index.html\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-9"
   },
   {
     "timestamp": "2026-12-15T05:03:35.844Z",
@@ -329,8 +344,6 @@
   {
     "timestamp": "2026-12-15T05:03:35.899Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-10",
     "content": [
       {
         "type": "text",
@@ -340,7 +353,9 @@
         "type": "text",
         "text": "Script error:\napply_patch verification failed: Failed to find expected lines in [trial]/gpt-6-sol/work/index.html:\nfloat S(vec3 p){float d=sdE(p,vec3(0.,1.245,0.),vec3(.217+uMuscle*.015,.305,.134));d=sm(d,sdE(p,vec3(0.,1.376,.005),vec3(.237+uMuscle*.02,.153,.136)),.065);d=sm(d,sdE(p,vec3(0.,1.025,.0),vec3(.196+uPelvis*.038,.178,.135+uFat*.019)),.068);d=sm(d,sdSeg(p,vec3(0.,1.49,0.),vec3(0.,1.58,0.),.071,.064),.025);d=sm(d,sdE(p,vec3(0.,1.702,.006),vec3(.101,.139,.092)),.018);d=min(d,sdE(p,vec3(0.,1.704,.106),vec3(.022,.038,.025)));for(int i=0;i<2;i++){float s=i==0?-1.:1.;float shoulder=.27+uMuscle*.012;vec3 a=vec3(s*shoulder,1.47,0.);vec3 e=vec3(s*(.346+uPose*.075),1.18+uPose*.125,0.);vec3 w=vec3(s*(.419+uPose*.11),.928+uPose*.21,.02);d=sm(d,sdE(p,a,vec3(.074,.077,.083)),.03);d=sm(d,sdSeg(p,a,e,.069+uMuscle*.008,.055),.032);d=sm(d,sdSeg(p,e,w,.053,.036),.019);d=sm(d,sdE(p,w+vec3(s*.018,-.065,.006),vec3(.044,.077,.025)),.01);for(int j=0;j<4;j++){float f=float(j);vec3 fa=w+vec3(s*(.002+f*.016),-.117,.004);d=min(d,sdSeg(p,fa,fa+vec3(s*.008,-.047+f*.005,.006),.009,.006));}vec3 hip=vec3(s*(.111+uPelvis*.017),.92,0.);vec3 knee=vec3(s*.137,.523,.012);vec3 ankle=vec3(s*.146,.131,.003);d=sm(d,sdSeg(p,hip,knee,.097+uFat*.013,.055),.043);d=sm(d,sdE(p,knee,vec3(.066,.069,.072)),.024);d=sm(d,sdSeg(p,knee,ankle,.069,.038),.026);d=sm(d,sdE(p,vec3(s*.148,.072,.066),vec3(.062,.054,.13)),.018);d=min(d,sdE(p,vec3(s*.105,1.698,0.),vec3(.018,.036,.027)));}return d;}"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-10"
   },
   {
     "timestamp": "2026-12-15T05:03:39.467Z",
@@ -359,8 +374,6 @@
   {
     "timestamp": "2026-12-15T05:03:39.525Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-11",
     "content": [
       {
         "type": "text",
@@ -370,7 +383,9 @@
         "type": "text",
         "text": "16:uniform vec2 uRes;uniform float uYaw,uPitch,uZoom,uHeight,uPelvis,uMuscle,uFat,uPose,uBreath,uTime,uSkin,uHair,uEye,uTilt,uCutY,uCutAngle,uLight;uniform int uMask,uSex,uCut,uCutAxis;\n17:float sat(float x){return clamp(x,0.,1.);}float sdE(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/r;float k0=length(q),k1=length((p-c)/(r*r));return k0*(k0-1.)/max(k1,.001);}float sdSeg(vec3 p,vec3 a,vec3 b,float r1,float r2){float t=sat(dot(p-a,b-a)/dot(b-a,b-a));return length(p-mix(a,b,t))-mix(r1,r2,t);}float sm(float a,float b,float k){float h=sat(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1.-h);}float S(vec3 p){float d=sdE(p,vec3(0.,1.245,0.),vec3(.217+uMuscle*.015,.305,.134));d=sm(d,sdE(p,vec3(0.,1.376,.005),vec3(.237+uMuscle*.02,.153,.136)),.065);d=sm(d,sdE(p,vec3(0.,1.025,.0),vec3(.196+uPelvis*.038,.178,.135+uFat*.019)),.068);d=sm(d,sdSeg(p,vec3(0.,1.49,0.),vec3(0.,1.58,0.),.071,.064),.025);d=sm(d,sdE(p,vec3(0.,1.702,.006),vec3(.101,.139,.092)),.018);d=min(d,sdE(p,vec3(0.,1.704,.106),vec3(.022,.038,.025)));for(int i=0;i<2;i++){float s=i==0?-1.:1.;float shoulder=.27+uMuscle*.012;vec3 a=vec3(s*shoulder,1.47,0.);vec3 e=vec3(s*(.346+uPose*.075),1.18+uPose*.125,0.);vec3 w=vec3(s*(.419+uPose*.11),.928+uPose*.21,.02);d=sm(d,sdE(p,a,vec3(.074,.077,.083)),.03);d=sm(d,sdSeg(p,a,e,.069+uMuscle*.008,.055),.032);d=sm(d,sdSeg(p,e,w,.053,.036),.019);d=sm(d,sdE(p,w+vec3(s*.018,-.065,.006),vec3(.044,.077,.025)),.01);for(int j=0;j<4;j++){float f=float(j);vec3 fa=w+vec3(s*(.002+f*.016),-.117,.004);d=min(d,sdSeg(p,fa,fa+vec3(s*.008,-.047+f*.005,.006),.009,.006));}vec3 hip=vec3(s*(.111+uPelvis*.017),.92,0.);vec3 knee=vec3(s*.137,.523,.012);vec3 ankle=vec3(s*.146,.131,.003);d=sm(d,sdSeg(p,hip,knee,.097+uFat*.013,.055),.043);d=sm(d,sdE(p,knee,vec3(.066,.069,.072)),.024);d=sm(d,sdSeg(p,knee,ankle,.069,.038),.026);d=sm(d,sdE(p,vec3(s*.148,.072,.066),vec3(.062,.054,.13)),.018);d=min(d,sdE(p,vec3(s*.105,1.698,0.),vec3(.018,.036,.027)));}return d;}\n25:vec2 scene(vec3 p){float d=10.;float id=0.;float b=S(p);if((uMask&1)!=0){d=b;id=1.;}else if((uMask&2)!=0){d=b;id=2.;}else if((uMask&4)!=0){d=b+.008;id=3.;}else if((uMask&8)!=0){d=b+.017;id=4.;}else if((uMask&16)!=0){d=M(p,false);id=5.;}else if((uMask&32)!=0){d=M(p,true);id=6.;}if((uMask&64)!=0){float v=T(p);if(v<d){d=v;id=7.;}}if((uMask&128)!=0){float v=B(p);if(v<d){d=v;id=8.;}}if((uMask&256)!=0){float v=O(p);if(v<d){d=v;id=9.;}}if((uMask&512)!=0){float v=V(p);if(v<d){d=v;id=10.;}}if((uMask&1024)!=0){float v=L(p);if(v<d){d=v;id=11.;}}if((uMask&2048)!=0){float v=N(p);if(v<d){d=v;id=12.;}}return vec2(d,id);}\n29:vec3 mat(vec3 p,float id,bool cap){if(id==13.)return vec3(.72,.715,.69);if(cap){if(B(p)<0.)return vec3(.83,.78,.65);if(O(p)<0.)return vec3(.48,.27,.26);if(S(p)>-.014)return vec3(.81,.60,.48);return vec3(.55,.28,.28);}if(id<=2.){bool covered=(p.y>1.258&&p.y<1.495&&abs(p.x)<.26)||(p.y>.785&&p.y<1.096&&abs(p.x)<.242);if(id==1.&&p.y<1.258&&p.y>.17&&abs(p.x)<.24)covered=true;if(covered){float seam=step(.007,abs(fract(p.y*91.)-.5));vec3 c=id==1.?vec3(.18,.26,.25):vec3(.27,.35,.34);return c*(.97+.03*seam);}if(p.y>1.775&&p.y<1.86&&abs(p.x)<.115)return mix(vec3(.13,.10,.08),vec3(.35,.26,.18),uHair);if(p.y>1.645&&p.y<1.763&&p.z>.073){float ax=abs(abs(p.x)-.041);if(ax<.017&&abs(p.y-1.727)<.010){float iris=length(vec2(ax, p.y-1.727));return iris<.006?vec3(.12,.19,.17):vec3(.78,.77,.7);}if(abs(p.x)<.027&&abs(p.y-1.65)<.006)return vec3(.48,.26,.23);}vec3 skin=mix(vec3(.65,.44,.33),vec3(.38,.27,.21),uSkin);skin=mix(skin,vec3(.83,.63,.49),.4);skin+=.017*sin(p.y*181.+p.x*230.)*sin(p.z*233.);return skin;}if(id==3.)return vec3(.82,.68,.42);if(id==4.)return vec3(.81,.80,.69);if(id==5.||id==6.)return vec3(.48,.19,.17)+.015*sin(p.y*870.);if(id==7.)return vec3(.82,.78,.70);if(id==8.)return vec3(.86,.82,.70);if(id==9.){if(p.y>1.62)return vec3(.74,.67,.57);if(p.y>1.31)return vec3(.62,.37,.38);if(p.x>.01&&p.y>1.11&&p.y<1.26)return vec3(.41,.28,.25);return vec3(.60,.37,.31);}if(id==10.)return vec3(.58,.18,.20);if(id==11.)return vec3(.68,.73,.57);return vec3(.77,.66,.48);}\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-11"
   },
   {
     "timestamp": "2026-12-15T05:03:45.220Z",
@@ -389,8 +404,6 @@
   {
     "timestamp": "2026-12-15T05:03:45.289Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-12",
     "content": [
       {
         "type": "text",
@@ -400,7 +413,9 @@
         "type": "text",
         "text": "{}"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-12"
   },
   {
     "timestamp": "2026-12-15T05:03:57.120Z",
@@ -419,8 +434,6 @@
   {
     "timestamp": "2026-12-15T05:03:57.210Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-13",
     "content": [
       {
         "type": "text",
@@ -430,7 +443,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-13"
   },
   {
     "timestamp": "2026-12-15T05:04:00.246Z",
@@ -449,8 +464,6 @@
   {
     "timestamp": "2026-12-15T05:04:00.318Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-14",
     "content": [
       {
         "type": "text",
@@ -460,7 +473,9 @@
         "type": "text",
         "text": "17:float sat(float x){return clamp(x,0.,1.);}float sdE(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/r;float k0=length(q),k1=length((p-c)/(r*r));return k0*(k0-1.)/max(k1,.001);}float sdSeg(vec3 p,vec3 a,vec3 b,float r1,float r2){float t=sat(dot(p-a,b-a)/dot(b-a,b-a));return length(p-mix(a,b,t))-mix(r1,r2,t);}float sm(float a,float b,float k){float h=sat(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1.-h);}float S(vec3 p){float d=sdE(p,vec3(0.,1.245,0.),vec3(.217+uMuscle*.015+uFatRegion[3]*.013,.305,.134+uBreath*.005));d=sm(d,sdE(p,vec3(0.,1.376,.005),vec3(.237+uMuscle*.02+uFatRegion[2]*.009,.153,.136+uBreath*.007)),.065);d=sm(d,sdE(p,vec3(0.,1.025,.0),vec3(.196+uPelvis*.038+uFatRegion[5]*.013,.178,.135+uFat*.019)),.068);d=sm(d,sdSeg(p,vec3(0.,1.49,0.),vec3(0.,1.58,0.),(.071+uFatRegion[1]*.004),.064),.025);d=sm(d,sdE(p,vec3(0.,1.702,.006),vec3(.101+uFatRegion[0]*.004,.139,.092)),.018);d=min(d,sdE(p,vec3(0.,1.704,.106),vec3(.022,.038,.025)));for(int i=0;i<2;i++){float s=i==0?-1.:1.;float q=uPose+(i==0?uPoseL:uPoseR);float shoulder=.27+uMuscle*.012;vec3 a=vec3(s*shoulder,1.47,0.);vec3 e=vec3(s*(.346+q*.075),1.18+q*.125,0.);vec3 w=vec3(s*(.419+q*.11),.928+q*.21,.02);d=sm(d,sdE(p,a,vec3(.074,.077,.083)),.03);d=sm(d,sdSeg(p,a,e,.069+uMuscle*.008,.055),.032);d=sm(d,sdSeg(p,e,w,.053,.036),.019);d=sm(d,sdE(p,w+vec3(s*.018,-.065,.006),vec3(.044+uFatRegion[8]*.003,.077,.025)),.01);for(int j=0;j<4;j++){float f=float(j);vec3 fa=w+vec3(s*(.002+f*.016),-.117,.004);d=min(d,sdSeg(p,fa,fa+vec3(s*.008,-.047+f*.005,.006),.009,.006));}vec3 hip=vec3(s*(.111+uPelvis*.017),.92,0.);vec3 knee=vec3(s*.137,.523,.012);vec3 ankle=vec3(s*.146,.131,.003);d=sm(d,sdSeg(p,hip,knee,(.097+uFat*.013+uFatRegion[6]*.012),.055),.043);d=sm(d,sdE(p,knee,vec3(.066,.069,.072)),.024);d=sm(d,sdSeg(p,knee,ankle,.069,.038),.026);d=sm(d,sdE(p,vec3(s*.148,.072,.066),vec3(.062+uFatRegion[7]*.002,.054,.13)),.018);d=min(d,sdE(p,vec3(s*.105,1.698,0.),vec3(.018,.036,.027)));}return d;}\n18:float B(vec3 p){float d=sdE(p,vec3(0.,1.71,0.),vec3(.083,.105,.073));d=min(d,sdSeg(p,vec3(0.,1.572,0.),vec3(0.,.95,0.),.028,.048));d=min(d,sdE(p,vec3(0.,1.355,0.),vec3(.194,.169,.074)));d=min(d,sdE(p,vec3(0.,1.004,0.),vec3(.151,.088,.062)));for(int i=0;i<2;i++){float s=i==0?-1.:1.;d=min(d,sdSeg(p,vec3(s*.06,1.48,0.),vec3(s*.24,1.47,0.),.017,.02));d=min(d,sdE(p,vec3(s*.18,1.45,-.01),vec3(.068,.084,.024)));d=min(d,sdSeg(p,vec3(s*.267,1.47,0.),vec3(s*.35,1.18+q*.125,0.),.032,.02));d=min(d,sdSeg(p,vec3(s*.35,1.18+q*.125,0.),vec3(s*.42,.93+q*.21,0.),.018,.011));d=min(d,sdSeg(p,vec3(s*.115,.91,0.),vec3(s*.138,.52,0.),.043,.031));d=min(d,sdE(p,vec3(s*.138,.51,.012),vec3(.041,.042,.039)));d=min(d,sdSeg(p,vec3(s*.138,.5,0.),vec3(s*.146,.13,0.),.026,.016));d=min(d,sdE(p,vec3(s*.147,.067,.058),vec3(.043,.034,.101)));for(int j=0;j<12;j++){float y=1.28+float(j)*.016;float x=.076+.10*sin((y-1.25)*7.);d=min(d,sdSeg(p,vec3(s*.025,y,-.055),vec3(s*x,y+.024,.014),.005,.005));}}return d;}\n19:float M(vec3 p,bool deep){float d=sdE(p,vec3(0.,1.22,-.005),vec3(.177,.27,.095));for(int i=0;i<2;i++){float s=i==0?-1.:1.;if(!deep){d=min(d,sdE(p,vec3(s*.111,1.394,.07),vec3(.108,.089,.05)));d=min(d,sdE(p,vec3(s*.128,1.201,.076),vec3(.07,.17,.052)));d=min(d,sdSeg(p,vec3(s*.28,1.45,0.),vec3(s*.352,1.20+q*.125,0.),.053,.042));d=min(d,sdSeg(p,vec3(s*.348,1.18+q*.125,0.),vec3(s*.416,.94+q*.21,0.),.045,.03));d=min(d,sdSeg(p,vec3(s*.12,.89,0.),vec3(s*.136,.53,0.),.078,.049));d=min(d,sdSeg(p,vec3(s*.142,.52,0.),vec3(s*.145,.14,0.),.05,.032));}else{d=min(d,sdE(p,vec3(s*.145,1.40,-.047),vec3(.08,.11,.05)));d=min(d,sdE(p,vec3(s*.13,1.16,-.04),vec3(.05,.17,.04)));d=min(d,sdSeg(p,vec3(s*.11,.93,-.013),vec3(s*.15,.56,-.015),.063,.041));}}return d;}\n24:float T(vec3 p){float d=10.;for(int i=0;i<2;i++){float s=i==0?-1.:1.;d=min(d,sdSeg(p,vec3(s*.275,1.46,.047),vec3(s*.347,1.18+q*.125,.044),.012,.009));d=min(d,sdSeg(p,vec3(s*.115,.72,.07),vec3(s*.143,.49,.05),.017,.008));d=min(d,sdSeg(p,vec3(s*.142,.43,.037),vec3(s*.144,.13,.025),.008,.005));}return d;}\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-14"
   },
   {
     "timestamp": "2026-12-15T05:04:05.440Z",
@@ -479,8 +494,6 @@
   {
     "timestamp": "2026-12-15T05:04:05.525Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-15",
     "content": [
       {
         "type": "text",
@@ -490,7 +503,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-15"
   },
   {
     "timestamp": "2026-12-15T05:07:07.733Z",
@@ -509,8 +524,6 @@
   {
     "timestamp": "2026-12-15T05:07:07.787Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-16",
     "content": [
       {
         "type": "text",
@@ -520,7 +533,9 @@
         "type": "text",
         "text": "{}"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-16"
   },
   {
     "timestamp": "2026-12-15T05:07:10.829Z",
@@ -539,8 +554,6 @@
   {
     "timestamp": "2026-12-15T05:07:10.899Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-17",
     "content": [
       {
         "type": "text",
@@ -550,12 +563,19 @@
         "type": "text",
         "text": "11:<script id=\"vs\" type=\"x-shader/x-vertex\">#version 300 es\n12:in vec2 a;out vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}</script>\n13:<script id=\"fs\" type=\"x-shader/x-fragment\">#version 300 es\n31:</script>\n32:<script>\n74:</script></html>\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-17"
   },
   {
     "timestamp": "2026-12-15T05:07:16.522Z",
     "role": "assistant",
-    "content": "The viewer now has the model, layer controls, adjustable presets, cross sections, and an atlas. I’m checking the browser render and interaction wiring, then I’ll correct any visible issues."
+    "content": [
+      {
+        "type": "text",
+        "text": "The viewer now has the model, layer controls, adjustable presets, cross sections, and an atlas. I’m checking the browser render and interaction wiring, then I’ll correct any visible issues."
+      }
+    ]
   },
   {
     "timestamp": "2026-12-15T05:07:20.234Z",
@@ -574,8 +594,6 @@
   {
     "timestamp": "2026-12-15T05:07:20.961Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-18",
     "content": [
       {
         "type": "text",
@@ -589,7 +607,9 @@
         "type": "text",
         "text": "[1,{\"chunk_id\":\"3f7732\",\"wall_time_seconds\":0,\"exit_code\":133,\"original_token_count\":139,\"output\":\"[1215/000720.587519:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9\\n[1215/000720.621764:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.\\n[1215/000720.623992:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.\\n[1215/000720.631738:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.38348: Permission denied (1100)\\n\"}]"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-18"
   },
   {
     "timestamp": "2026-12-15T05:07:25.822Z",
@@ -608,8 +628,6 @@
   {
     "timestamp": "2026-12-15T05:07:25.870Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-19",
     "content": [
       {
         "type": "text",
@@ -619,7 +637,9 @@
         "type": "text",
         "text": "Script error:\nexec_command failed: CreateProcess { message: \"Rejected(\\\"approval request failed\\\")\" }"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-19"
   },
   {
     "timestamp": "2026-12-15T05:07:48.173Z",
@@ -638,8 +658,6 @@
   {
     "timestamp": "2026-12-15T05:07:48.274Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-20",
     "content": [
       {
         "type": "text",
@@ -653,7 +671,9 @@
         "type": "text",
         "text": "[1,\"scripts 3\\nJS syntax OK\\n\"]"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-20"
   },
   {
     "timestamp": "2026-12-15T05:07:50.942Z",
@@ -672,8 +692,6 @@
   {
     "timestamp": "2026-12-15T05:07:50.988Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-21",
     "content": [
       {
         "type": "text",
@@ -683,7 +701,9 @@
         "type": "text",
         "text": "<script id=\"fs\" type=\"x-shader/x-fragment\">#version 300 es\nprecision highp float;precision highp int;\nin vec2 uv;out vec4 outColor;\nuniform vec2 uRes;uniform float uYaw,uPitch,uZoom,uHeight,uPelvis,uMuscle,uFat,uPose,uPoseL,uPoseR,uBreath,uTime,uSkin,uHair,uEye,uTilt,uCutY,uCutAngle,uLight;uniform float uFatRegion[9];uniform int uMask,uSex,uCut,uCutAxis;\nfloat sat(float x){return clamp(x,0.,1.);}float sdE(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/r;float k0=length(q),k1=length((p-c)/(r*r));return k0*(k0-1.)/max(k1,.001);}float sdSeg(vec3 p,vec3 a,vec3 b,float r1,float r2){float t=sat(dot(p-a,b-a)/dot(b-a,b-a));return length(p-mix(a,b,t))-mix(r1,r2,t);}float sm(float a,float b,float k){float h=sat(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1.-h);}float S(vec3 p){float d=sdE(p,vec3(0.,1.245,0.),vec3(.217+uMuscle*.015+uFatRegion[3]*.013,.305,.134+uBreath*.005));d=sm(d,sdE(p,vec3(0.,1.376,.005),vec3(.237+uMuscle*.02+uFatRegion[2]*.009,.153,.136+uBreath*.007)),.065);d=sm(d,sdE(p,vec3(0.,1.025,.0),vec3(.196+uPelvis*.038+uFatRegion[5]*.013,.178,.135+uFat*.019)),.068);d=sm(d,sdSeg(p,vec3(0.,1.49,0.),vec3(0.,1.58,0.),(.071+uFatRegion[1]*.004),.064),.025);d=sm(d,sdE(p,vec3(0.,1.702,.006),vec3(.101+uFatRegion[0]*.004,.139,.092)),.018);d=min(d,sdE(p,vec3(0.,1.704,.106),vec3(.022,.038,.025)));for(int i=0;i<2;i++){float s=i==0?-1.:1.;float q=uPose+(i==0?uPoseL:uPoseR);float shoulder=.27+uMuscle*.012;vec3 a=vec3(s*shoulder,1.47,0.);vec3 e=vec3(s*(.346+q*.075),1.18+q*.125,0.);vec3 w=vec3(s*(.419+q*.11),.928+q*.21,.02);d=sm(d,sdE(p,a,vec3(.074,.077,.083)),.03);d=sm(d,sdSeg(p,a,e,.069+uMuscle*.008,.055),.032);d=sm(d,sdSeg(p,e,w,.053,.036),.019);d=sm(d,sdE(p,w+vec3(s*.018,-.065,.006),vec3(.044+uFatRegion[8]*.003,.077,.025)),.01);for(int j=0;j<4;j++){float f=float(j);vec3 fa=w+vec3(s*(.002+f*.016),-.117,.004);d=min(d,sdSeg(p,fa,fa+vec3(s*.008,-.047+f*.005,.006),.009,.006));}vec3 hip=vec3(s*(.111+uPelvis*.017),.92,0.);vec3 knee=vec3(s*.137,.523,.012);vec3 ankle=vec3(s*.146,.131,.003);d=sm(d,sdSeg(p,hip,knee,(.097+uFat*.013+uFatRegion[6]*.012),.055),.043);d=sm(d,sdE(p,knee,vec3(.066,.069,.072)),.024);d=sm(d,sdSeg(p,knee,ankle,.069,.038),.026);d=sm(d,sdE(p,vec3(s*.148,.072,.066),vec3(.062+uFatRegion[7]*.002,.054,.13)),.018);d=min(d,sdE(p,vec3(s*.105,1.698,0.),vec3(.018,.036,.027)));}return d;}\nfloat B(vec3 p){float d=sdE(p,vec3(0.,1.71,0.),vec3(.083,.105,.073));d=min(d,sdSeg(p,vec3(0.,1.572,0.),vec3(0.,.95,0.),.028,.048));d=min(d,sdE(p,vec3(0.,1.355,0.),vec3(.194,.169,.074)));d=min(d,sdE(p,vec3(0.,1.004,0.),vec3(.151,.088,.062)));for(int i=0;i<2;i++){float s=i==0?-1.:1.;float q=uPose+(i==0?uPoseL:uPoseR);d=min(d,sdSeg(p,vec3(s*.06,1.48,0.),vec3(s*.24,1.47,0.),.017,.02));d=min(d,sdE(p,vec3(s*.18,1.45,-.01),vec3(.068,.084,.024)));d=min(d,sdSeg(p,vec3(s*.267,1.47,0.),vec3(s*.35,1.18+q*.125,0.),.032,.02));d=min(d,sdSeg(p,vec3(s*.35,1.18+q*.125,0.),vec3(s*.42,.93+q*.21,0.),.018,.011));d=min(d,sdSeg(p,vec3(s*.115,.91,0.),vec3(s*.138,.52,0.),.043,.031));d=min(d,sdE(p,vec3(s*.138,.51,.012),vec3(.041,.042,.039)));d=min(d,sdSeg(p,vec3(s*.138,.5,0.),vec3(s*.146,.13,0.),.026,.016));d=min(d,sdE(p,vec3(s*.147,.067,.058),vec3(.043,.034,.101)));for(int j=0;j<12;j++){float y=1.28+float(j)*.016;float x=.076+.10*sin((y-1.25)*7.);d=min(d,sdSeg(p,vec3(s*.025,y,-.055),vec3(s*x,y+.024,.014),.005,.005));}}return d;}\nfloat M(vec3 p,bool deep){float d=sdE(p,vec3(0.,1.22,-.005),vec3(.177,.27,.095));for(int i=0;i<2;i++){float s=i==0?-1.:1.;float q=uPose+(i==0?uPoseL:uPoseR);if(!deep){d=min(d,sdE(p,vec3(s*.111,1.394,.07),vec3(.108,.089,.05)));d=min(d,sdE(p,vec3(s*.128,1.201,.076),vec3(.07,.17,.052)));d=min(d,sdSeg(p,vec3(s*.28,1.45,0.),vec3(s*.352,1.20+q*.125,0.),.053,.042));d=min(d,sdSeg(p,vec3(s*.348,1.18+q*.125,0.),vec3(s*.416,.94+q*.21,0.),.045,.03));d=min(d,sdSeg(p,vec3(s*.12,.89,0.),vec3(s*.136,.53,0.),.078,.049));d=min(d,sdSeg(p,vec3(s*.142,.52,0.),vec3(s*.145,.14,0.),.05,.032));}else{d=min(d,sdE(p,vec3(s*.145,1.40,-.047),vec3(.08,.11,.05)));d=min(d,sdE(p,vec3(s*.13,1.16,-.04),vec3(.05,.17,.04)));d=min(d,sdSeg(p,vec3(s*.11,.93,-.013),vec3(s*.15,.56,-.015),.063,.041));}}return d;}\nfloat O(vec3 p){float d=sdE(p,vec3(0.,1.713,0.),vec3(.074,.094,.068));d=min(d,sdE(p,vec3(-.042,1.37,.038),vec3(.057,.08,.059)));d=min(d,sdE(p,vec3(.046,1.37,.038),vec3(.057,.08,.059)));d=min(d,sdE(p,vec3(-.025,1.299,.052),vec3(.05,.063,.052)));d=min(d,sdE(p,vec3(.064,1.19,.035),vec3(.109,.068,.079)));d=min(d,sdE(p,vec3(-.065,1.19,.03),vec3(.064,.059,.06)));d=min(d,sdE(p,vec3(.001,1.105,.05),vec3(.067,.075,.05)));d=min(d,sdSeg(p,vec3(.02,1.09,.032),vec3(.005,.945,.03),.034,.037));d=min(d,sdE(p,vec3(0.,.977,.025),vec3(.06,.068,.047)));if(uSex==1){d=min(d,sdE(p,vec3(0.,.96,.063),vec3(.044,.052,.024)));}else{d=min(d,sdE(p,vec3(0.,.96,.06),vec3(.039,.025,.027)));}return d;}\nfloat V(vec3 p){float d=sdE(p,vec3(-.025,1.298,.075),vec3(.046,.051,.046));d=min(d,sdSeg(p,vec3(-.025,1.3,.08),vec3(0.,1.48,.02),.018,.012));d=min(d,sdSeg(p,vec3(0.,1.46,0.),vec3(0.,.92,0.),.013,.011));for(int i=0;i<2;i++){float s=i==0?-1.:1.;float q=uPose+(i==0?uPoseL:uPoseR);d=min(d,sdSeg(p,vec3(0.,1.44,0.),vec3(s*.32,1.35,0.),.012,.006));d=min(d,sdSeg(p,vec3(0.,.95,0.),vec3(s*.135,.54,0.),.012,.006));d=min(d,sdSeg(p,vec3(s*.135,.54,0.),vec3(s*.148,.14,0.),.007,.004));}return d;}\nfloat N(vec3 p){float d=sdE(p,vec3(0.,1.713,0.),vec3(.072,.09,.065));d=min(d,sdSeg(p,vec3(0.,1.57,0.),vec3(0.,.945,0.),.016,.012));for(int i=0;i<2;i++){float s=i==0?-1.:1.;float q=uPose+(i==0?uPoseL:uPoseR);d=min(d,sdSeg(p,vec3(0.,1.44,0.),vec3(s*.32,1.32,0.),.006,.003));d=min(d,sdSeg(p,vec3(s*.32,1.32,0.),vec3(s*.41,.92,0.),.004,.002));d=min(d,sdSeg(p,vec3(0.,.97,0.),vec3(s*.13,.53,0.),.006,.003));d=min(d,sdSeg(p,vec3(s*.13,.53,0.),vec3(s*.15,.14,0.),.004,.002));}return d;}\nfloat L(vec3 p){float d=10.;for(int i=0;i<2;i++){float s=i==0?-1.:1.;for(int j=0;j<5;j++){float y=1.0+float(j)*.095;d=min(d,length(p-vec3(s*(.11+.025*sin(float(j)*1.7)),y,.014))-.009;}for(int j=0;j<4;j++){float y=.64+float(j)*.095;d=min(d,length(p-vec3(s*.137,y,.026))-.006);}}return d;}\nfloat T(vec3 p){float d=10.;for(int i=0;i<2;i++){float s=i==0?-1.:1.;float q=uPose+(i==0?uPoseL:uPoseR);d=min(d,sdSeg(p,vec3(s*.275,1.46,.047),vec3(s*.347,1.18+q*.125,.044),.012,.009));d=min(d,sdSeg(p,vec3(s*.115,.72,.07),vec3(s*.143,.49,.05),.017,.008));d=min(d,sdSeg(p,vec3(s*.142,.43,.037),vec3(s*.144,.13,.025),.008,.005));}return d;}\nvec2 scene(vec3 p){p.y/=uHeight;float d=10.;float id=0.;float b=S(p);if((uMask&1)!=0){d=b;id=1.;}else if((uMask&2)!=0){d=b;id=2.;}else if((uMask&4)!=0){d=b+.008;id=3.;}else if((uMask&8)!=0){d=b+.017;id=4.;}else if((uMask&16)!=0){d=M(p,false);id=5.;}else if((uMask&32)!=0){d=M(p,true);id=6.;}if((uMask&64)!=0){float v=T(p);if(v<d){d=v;id=7.;}}if((uMask&128)!=0){float v=B(p);if(v<d){d=v;id=8.;}}if((uMask&256)!=0){float v=O(p);if(v<d){d=v;id=9.;}}if((uMask&512)!=0){float v=V(p);if(v<d){d=v;id=10.;}}if((uMask&1024)!=0){float v=L(p);if(v<d){d=v;id=11.;}}if((uMask&2048)!=0){float v=N(p);if(v<d){d=v;id=12.;}}return vec2(d,id);}\nfloat cutDist(vec3 p){vec3 n=uCutAxis==0?vec3(0.,1.,0.):uCutAxis==1?vec3(0.,0.,1.):uCutAxis==2?vec3(1.,0.,0.):normalize(vec3(.7,.38,.6));float a=uCutAngle;vec3 nn=normalize(vec3(n.x*cos(a)+n.z*sin(a),n.y,n.z*cos(a)-n.x*sin(a)));return dot(p-vec3(0.,uCutY,0.),nn);}\nfloat D(vec3 p){float d=scene(p).x;if(uCut==1)d=max(d,cutDist(p));return min(d,p.y+.055);}\nvec3 norm(vec3 p){vec2 e=vec2(.0018,0.);return normalize(vec3(D(p+e.xyy)-D(p-e.xyy),D(p+e.yxy)-D(p-e.yxy),D(p+e.yyx)-D(p-e.yyx)));}\nvec3 mat(vec3 p,float id,bool cap){p.y/=uHeight;if(id==13.)return vec3(.72,.715,.69);if(cap){if(B(p)<0.)return vec3(.83,.78,.65);if(O(p)<0.)return vec3(.48,.27,.26);if(S(p)>-.014)return vec3(.81,.60,.48);return vec3(.55,.28,.28);}if(id<=2.){bool covered=(p.y>1.258&&p.y<1.495&&abs(p.x)<.26)||(p.y>.785&&p.y<1.096&&abs(p.x)<.242);if(id==1.&&p.y<1.258&&p.y>.17&&abs(p.x)<.24)covered=true;if(covered){float seam=step(.007,abs(fract(p.y*91.)-.5));vec3 c=id==1.?vec3(.18,.26,.25):vec3(.27,.35,.34);return c*(.97+.03*seam);}if(p.y>1.775&&p.y<1.86&&abs(p.x)<.115)return mix(vec3(.13,.10,.08),vec3(.35,.26,.18),uHair);if(p.y>1.645&&p.y<1.763&&p.z>.073){float ax=abs(abs(p.x)-.041);if(ax<.017&&abs(p.y-1.727)<.010){float iris=length(vec2(ax, p.y-1.727));return iris<.006+uEye*.003?vec3(.12,.19,.17):vec3(.78,.77,.7);}if(abs(p.x)<.027&&abs(p.y-1.65)<.006)return vec3(.48,.26,.23);}vec3 skin=mix(vec3(.65,.44,.33),vec3(.38,.27,.21),uSkin);skin=mix(skin,vec3(.83,.63,.49),.4);skin+=.017*sin(p.y*181.+p.x*230.)*sin(p.z*233.);return skin;}if(id==3.)return vec3(.82,.68,.42);if(id==4.)return vec3(.81,.80,.69);if(id==5.||id==6.)return vec3(.48,.19,.17)+.015*sin(p.y*870.);if(id==7.)return vec3(.82,.78,.70);if(id==8.)return vec3(.86,.82,.70);if(id==9.){if(p.y>1.62)return vec3(.74,.67,.57);if(p.y>1.31)return vec3(.62,.37,.38);if(p.x>.01&&p.y>1.11&&p.y<1.26)return vec3(.41,.28,.25);return vec3(.60,.37,.31);}if(id==10.)return vec3(.58,.18,.20);if(id==11.)return vec3(.68,.73,.57);return vec3(.77,.66,.48);}\nvoid main(){vec2 xy=(gl_FragCoord.xy-uRes*.5)/uRes.y;float sy=sin(uYaw),cy=cos(uYaw),sp=sin(uPitch),cp=cos(uPitch);vec3 ro=vec3(3.2*sy*cp, .95+3.2*sp,3.2*cy*cp);vec3 fw=normalize(vec3(0.,.95,0.)-ro),rt=normalize(cross(fw,vec3(0.,1.,0.))),up=cross(rt,fw);ro=vec3(0.,.94,0.)+(ro-vec3(0.,.94,0.))/uZoom;vec3 rd=normalize(fw+xy.x*rt*1.56+xy.y*up*1.56);float t=0.;vec3 p=ro;vec2 obj;bool hit=false;for(int i=0;i<104;i++){p=ro+rd*t;obj=scene(p);float ds=min(obj.x,p.y+.055);if(uCut==1)ds=max(ds,cutDist(p));if(ds<.0017){hit=true;break;}t+=clamp(ds,.002, .17);if(t>8.)break;}vec3 col=mix(vec3(.79,.81,.79),vec3(.90,.90,.87),sat(uv.y*.9));col+=.012*sin(uv.x*6.);if(hit){bool floorHit=p.y<-.052;float id=floorHit?13.:obj.y;bool cap=!floorHit&&uCut==1&&cutDist(p)>obj.x-.001;vec3 n=norm(p),v=-rd,l=normalize(vec3(-.45,.78,.64));vec3 base=mat(p,id,cap);float ndl=max(dot(n,l),0.);float ao=1.;if(!floorHit){for(int j=1;j<=3;j++){float h=.025*float(j);ao-=max(0.,h-D(p+n*h))*(.8/float(j));}ao=clamp(ao,.55,1.);}float diff=.27+.72*ndl;vec3 r=reflect(-l,n);float spec=pow(max(dot(r,v),0.),id<=2.?35.:18.)*(id<=2.?.09:.07);col=base*(diff*ao+vec3(.13,.15,.14)) + spec*vec3(1.,.96,.90);if(floorHit){float shadow=exp(-length(p.xz)*length(p.xz)*3.1);col*=1.-.2*shadow;col=mix(col,vec3(.78,.79,.76),.3);}float fog=sat((t-2.8)*.06);col=mix(col,vec3(.86,.87,.84),fog);}col=col/(col+vec3(.25));col=pow(col,vec3(.90));outColor=vec4(col,1.);}\n</script>\n<script>\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-21"
   },
   {
     "timestamp": "2026-12-15T05:08:03.857Z",
@@ -702,8 +722,6 @@
   {
     "timestamp": "2026-12-15T05:08:03.958Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-22",
     "content": [
       {
         "type": "text",
@@ -713,7 +731,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-22"
   },
   {
     "timestamp": "2026-12-15T05:08:12.926Z",
@@ -732,8 +752,6 @@
   {
     "timestamp": "2026-12-15T05:08:13.023Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-23",
     "content": [
       {
         "type": "text",
@@ -743,7 +761,9 @@
         "type": "text",
         "text": "Inventory mismatch 206 [ 'muscle-left-dorsal-interossei', 'muscle-right-dorsal-interossei' ]\n{\n  \"bones\": 206,\n  \"duplicates\": [\n    \"muscle-left-dorsal-interossei\",\n    \"muscle-right-dorsal-interossei\"\n  ],\n  \"counts\": {\n    \"Bone\": 206,\n    \"Disc\": 23,\n    \"Tooth\": 32,\n    \"Cranial nerve\": 24,\n    \"Spinal nerve\": 62,\n    \"Nail\": 20,\n    \"Muscle\": 206,\n    \"Organ\": 53,\n    \"Adipose\": 30,\n    \"Follicle field\": 9,\n    \"Sweat field\": 9,\n    \"Lymph group\": 9,\n    \"Joint proxy\": 12,\n    \"Attachment\": 2\n  }\n}\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-23"
   },
   {
     "timestamp": "2026-12-15T05:08:17.658Z",
@@ -762,8 +782,6 @@
   {
     "timestamp": "2026-12-15T05:08:17.735Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-24",
     "content": [
       {
         "type": "text",
@@ -773,7 +791,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-24"
   },
   {
     "timestamp": "2026-12-15T05:08:30.462Z",
@@ -792,8 +812,6 @@
   {
     "timestamp": "2026-12-15T05:08:30.556Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-25",
     "content": [
       {
         "type": "text",
@@ -803,7 +821,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-25"
   },
   {
     "timestamp": "2026-12-15T05:08:46.477Z",
@@ -822,8 +842,6 @@
   {
     "timestamp": "2026-12-15T05:08:46.545Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-26",
     "content": [
       {
         "type": "text",
@@ -833,7 +851,9 @@
         "type": "text",
         "text": "69:function fillAudit(){let counts=[['Bones',206,byType('Bone').length,0],['Muscles','600+',byType('Muscle').length,0],['Joints','~350',byType('Joint proxy').length,0],['Ligaments','900+',0,0],['Tendons','~4,000',0,0],['Bursae','150+',0,0],['Discs',23,byType('Disc').length,0],['Teeth',32,byType('Tooth').length,0],['Organs','~78',byType('Organ').length,0],['Cranial nerves',24,byType('Cranial nerve').length,0],['Spinal nerves',62,byType('Spinal nerve').length,0],['Lymph nodes','~600',0,0],['Nails',20,byType('Nail').length,0],['Follicles','~5m',0,0],['Sweat glands','~3m',0,0],['Adipose compartments',30,byType('Adipose').length,0]];$('#audit').innerHTML=`<p class=\"small\">Expected / labelled / individually meshed. Rendered regional proxies are not counted as individual meshes.</p><div class=\"countgrid\"><b>Structure</b><b>Expected</b><b>Labelled / meshed</b>${counts.map(c=>`<span>${c[0]}</span><span>${c[1]}</span><span>${c[2]} / ${c[3]}</span>`).join('')}</div><p class=\"small\">Duplicates: ${duplicates.length}. Missing attachment and individual geometry properties: ${records.filter(r=>!r.attachments.length).length}. Connected and validated instances: 0. Presence is preset-specific for reproductive organs; other labels mean generic adult anatomy. Fine structures, fusions, variants, sex-dependent differences and regional proxy sizes remain unresolved.</p>`}\n70:function methodsHTML(){return `<div class=\"small\"><h3>Evidence by region and layer</h3><p>Head, neck, trunk, pelvis, limbs and digits: <a href=\"https://www.nlm.nih.gov/research/visible/getting_data.html\" target=\"_blank\" rel=\"noopener\">NLM Visible Human Project</a> informed the need for cross-sectional CT, MRI and colour anatomy. This file contains no scan voxels; shape, location and cross-section colours are estimated.</p><p>Adult bone count and skeletal inventory: <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK441968/\" target=\"_blank\" rel=\"noopener\">NCBI bone physiology</a>. Distinct bones are labelled; only regional implicit solids are rendered.</p><p>Muscle, joint, tendon, ligament and motion relationships: <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC4397580/\" target=\"_blank\" rel=\"noopener\">OpenSim framework</a> and <a href=\"https://isbweb.org/data/delp/\" target=\"_blank\" rel=\"noopener\">Delp lower-limb parameters</a>. The local force law is a small Hill-type proxy. Paths, wraps, cartilage and contact are not measured.</p><p>Subcutaneous and visceral fat: <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC11152570/\" target=\"_blank\" rel=\"noopener\">adipose compartment review</a>. Superficial versus deep tissue is established; this viewer estimates all depot shapes and shares one displacement per region.</p><p>Skin and fascia: <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC8569611/\" target=\"_blank\" rel=\"noopener\">directional skin mechanics</a>. The anisotropy relationship is established; stiffness and strain are not solved here.</p><p>Eyes, lids and extraocular muscles: <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK470534/\" target=\"_blank\" rel=\"noopener\">NCBI eye muscle anatomy</a>. The viewer uses pupil appearance only; binocular fixation and accommodation are not simulated.</p><h3>Uncertainty and tests</h3><p>Hypothesis A: local fat depots change a regional silhouette more than a single total-fat term. Prediction: controlled depot edits will produce anatomically localized circumference changes. Hypothesis B: a shared whole-body fat term is sufficient at full-body scale. The current renderer exposes both terms; neither was tested against independent MRI or 3D scans. No original biological finding is claimed.</p><p>Validation performed: unique ID check and adult skeleton inventory count. No shape, biomechanics, sex-specific or 60 fps / 500 MB performance validation was performed. Cut planes are procedural, not imaging-derived. Global illumination, ray tracing, fibre microgeometry and temporal reprojection are absent. Clinical clothing remains opaque on external surfaces. Missing splits: no train, validation or held-out anatomical datasets were used.</p><h3>Region audit</h3><p>Head: skull, face, eyes, teeth, nerves as labels; simplified ellipsoids. Neck: spine and vessels as proxies. Chest: rib cage, lungs and heart as proxies. Abdomen: viscera and five fat compartments as labels. Back: spine and two fat regions as labels. Pelvis and pelvic floor: reproductive structures, muscle names and covered external anatomy; schematic internal geometry. Arms, hands, legs and feet: major segment solids and named bones; digits are coarse. All regional subdivisions and fine vessels are incomplete.</p></div>`}\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-26"
   },
   {
     "timestamp": "2026-12-15T05:09:02.140Z",
@@ -852,8 +872,6 @@
   {
     "timestamp": "2026-12-15T05:09:02.180Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-27",
     "content": [
       {
         "type": "text",
@@ -863,7 +881,9 @@
         "type": "text",
         "text": "{}"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-27"
   },
   {
     "timestamp": "2026-12-15T05:09:23.969Z",
@@ -882,8 +902,6 @@
   {
     "timestamp": "2026-12-15T05:09:24.064Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-28",
     "content": [
       {
         "type": "text",
@@ -893,7 +911,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-28"
   },
   {
     "timestamp": "2026-12-15T05:09:51.152Z",
@@ -912,8 +932,6 @@
   {
     "timestamp": "2026-12-15T05:09:51.238Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-29",
     "content": [
       {
         "type": "text",
@@ -923,7 +941,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-29"
   },
   {
     "timestamp": "2026-12-15T05:10:06.348Z",
@@ -942,8 +962,6 @@
   {
     "timestamp": "2026-12-15T05:10:06.435Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-30",
     "content": [
       {
         "type": "text",
@@ -953,7 +971,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-30"
   },
   {
     "timestamp": "2026-12-15T05:10:08.965Z",
@@ -972,8 +992,6 @@
   {
     "timestamp": "2026-12-15T05:10:09.025Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-31",
     "content": [
       {
         "type": "text",
@@ -983,7 +1001,9 @@
         "type": "text",
         "text": "uAttachL\nd=min(d,sdSeg(p,vec3(s*.012,.958,.023),vec3(s*(.035+(i==0?uAttachL:uAttachR)*.025),.909,.051),.012,.006))\nuAttachL\nuAttachL\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-31"
   },
   {
     "timestamp": "2026-12-15T05:10:15.850Z",
@@ -1002,8 +1022,6 @@
   {
     "timestamp": "2026-12-15T05:10:15.920Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-32",
     "content": [
       {
         "type": "text",
@@ -1013,7 +1031,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-32"
   },
   {
     "timestamp": "2026-12-15T05:10:55.216Z",
@@ -1032,8 +1052,6 @@
   {
     "timestamp": "2026-12-15T05:10:55.297Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-33",
     "content": [
       {
         "type": "text",
@@ -1043,7 +1061,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-33"
   },
   {
     "timestamp": "2026-12-15T05:11:00.737Z",
@@ -1062,8 +1082,6 @@
   {
     "timestamp": "2026-12-15T05:11:00.823Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-34",
     "content": [
       {
         "type": "text",
@@ -1073,7 +1091,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-34"
   },
   {
     "timestamp": "2026-12-15T05:11:08.277Z",
@@ -1092,8 +1112,6 @@
   {
     "timestamp": "2026-12-15T05:11:08.395Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-35",
     "content": [
       {
         "type": "text",
@@ -1111,7 +1129,9 @@
         "type": "text",
         "text": "[2,\"   18532\\n\"]"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-35"
   },
   {
     "timestamp": "2026-12-15T05:11:20.021Z",
@@ -1130,8 +1150,6 @@
   {
     "timestamp": "2026-12-15T05:11:20.806Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-36",
     "content": [
       {
         "type": "text",
@@ -1141,7 +1159,9 @@
         "type": "text",
         "text": "21.1 Anatomy of the Lymphatic and Immune Systems - Anatomy and Physiology 2e | OpenStax (https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems)\nciteturn2search0 [wordlim: 200] Published: 4.7 years ago; Crawled: today; Figure 21.2 Anatomy of the Lymphatic System Lymphatic vessels in the arms and legs convey lymph to the larger lymphatic vessels in the torso. ... Lymphatic capillaries are formed by a one cell-thick layer of endothelial cells and represent the open end of the system, allowing interstitial fluid to flow into them via overlapping cells (see Figure 21.3). ... These one-way valves are located fairly close to one another, and each one causes a bulge in the lymphatic vessel, giving the vessels a beaded appearance (see Figure 21.3). ... As the lymph continues to flow through the node, it enters the medulla, which consists of medullary cords of B cells and plasma cells, and the medullary sinuses where the lymph collects before leaving the node via the efferent lymphatic vessels. ... The spleen is also divided by trabeculae of connective tissue, and within each splenic nodule is an area of red pulp, consisting of mostly red blood cells, and white pulp, which resembles the lymphoid follicles of the lymph nodes.\n--------------------------------------------------------------------------------\n12.1 Basic Structure and Function of the Nervous System - Anatomy and Physiology | OpenStax (https://openstax.org/books/anatomy-and-physiology/pages/12-1-basic-structure-and-function-of-the-nervous-system)\nciteturn2search1 [wordlim: 200] Published: 4.9 years ago; Crawled: today; The picture you have in your mind of the nervous system probably includes the brain, the nervous tissue contained within the cranium, and the spinal cord, the extension of nervous tissue within the vertebral column. ... It is as if the nervous system is composed of many organs that all look similar and can only be differentiated using tools such as the microscope or electrophysiology. ... The brain is contained within the cranial cavity of the skull, and the spinal cord is contained within the vertebral cavity of the vertebral column. ... Figure 12.6 Somatic, Autonomic, and Enteric Structures of the Nervous System Somatic structures include the spinal nerves, both motor and sensory fibers, as well as the sensory ganglia (posterior root ganglia and cranial nerve ganglia).\n--------------------------------------------------------------------------------\nCh. 5 Chapter Review - Anatomy and Physiology | OpenStax (https://openstax.org/books/anatomy-and-physiology/pages/5-chapter-review)\nciteturn2search2 [wordlim: 200] Published: 13.6 years ago; Crawled: today; Accessory structures of the skin include hair, nails, sweat glands, and sebaceous glands. ... 5.3 Functions of the Integumentary System\n--------------------------------------------------------------------------------\n13.4 The Peripheral Nervous System - Anatomy and Physiology | OpenStax (https://openstax.org/books/anatomy-and-physiology/pages/13-4-the-peripheral-nervous-system)\nciteturn2search3 [wordlim: 200] Published: 4.9 years ago; Crawled: today; The nerves attached to the brain are the cranial nerves, which are primarily responsible for the sensory and motor functions of the head and neck (one of these nerves targets organs in the thoracic and abdominal cavities as part of the parasympathetic nervous system). ... Learning the cranial nerves is a tradition in anatomy courses, and students have always used mnemonic devices to remember the nerve names. ... The spinal accessory nerve is responsible for controlling the muscles of the neck, along with cervical spinal nerves.\n--------------------------------------------------------------------------------\n5.2 Accessory Structures of the Skin - Anatomy and Physiology | OpenStax (https://openstax.org/books/anatomy-and-physiology/pages/5-2-accessory-structures-of-the-skin?modal=MH)\nciteturn2search4 [wordlim: 200] Published: 4.9 years ago; Crawled: last month; Accessory structures of the skin include hair, nails, sweat glands, and sebaceous glands. ... Figure 5.13 Nails The nail is an accessory structure of the integumentary system. ... An apocrine sweat gland is usually associated with hair follicles in densely hairy areas, such as armpits and genital regions.\n--------------------------------------------------------------------------------\n13.4 The Peripheral Nervous System - Anatomy and Physiology 2e | OpenStax (https://openstax.org/books/anatomy-and-physiology-2e/pages/13-4-the-peripheral-nervous-system)\nciteturn2search5 [wordlim: 200] Published: 4.7 years ago; Crawled: today; In describing the anatomy of the PNS, it is necessary to describe the common structures, the nerves and the ganglia, as they are found in various parts of the body. Many of the neural structures that are incorporated into other organs are features of the digestive system; these structures are known as the enteric nervous system and are a special subset of the PNS. ... This is analogous to the dorsal root ganglion, except that it is associated with a cranial nerve instead of a spinal nerve. ... Nerves are associated with the region of the CNS to which they are connected, either as cranial nerves connected to the brain or spinal nerves connected to the spinal cord.\n--------------------------------------------------------------------------------\n16.3 The Cranial Nerve Exam - Anatomy and Physiology 2e | OpenStax (https://openstax.org/books/anatomy-and-physiology-2e/pages/16-3-the-cranial-nerve-exam)\nciteturn2search6 [wordlim: 200] Published: 4.7 years ago; Crawled: today;   * Match the regions of the forebrain and brain stem that are connected to each cranial nerve ... The twelve cranial nerves are typically covered in introductory anatomy courses, and memorizing their names is facilitated by numerous mnemonics developed by students over the years of this practice. ... Four nerves make up the cranial component of the parasympathetic nervous system responsible for pupillary constriction, salivation, and the regulation of the organs of the thoracic and upper abdominal cavities. ... The trigeminal nerve is a mixed nerve that carries the general somatic senses from the head, similar to those coming through spinal nerves from the rest of the body.\n--------------------------------------------------------------------------------\nCh. 14 Chapter Review - Anatomy and Physiology 2e | OpenStax (https://openstax.org/books/anatomy-and-physiology-2e/pages/14-chapter-review)\nciteturn2search7 [wordlim: 200] Published: 4.7 years ago; Crawled: today; The nerves that convey sensory information from the periphery to the CNS are either spinal nerves, connected to the spinal cord, or cranial nerves, connected to the brain.\n--------------------------------------------------------------------------------\nCh. 20 Chapter Review - Anatomy and Physiology 2e | OpenStax (https://openstax.org/books/anatomy-and-physiology-2e/pages/20-chapter-review)\nciteturn2search8 [wordlim: 200] Published: 4.7 years ago; Crawled: today; Blood pumped by the heart flows through a series of vessels known as arteries, arterioles, capillaries, venules, and veins before returning to the heart. ... The arterial system is a relatively high-pressure system, so arteries have thick walls that appear round in cross section. ... After oxygenating tissues in the capillaries, systemic blood is returned to the right atrium from the venous system via the superior vena cava, which drains most of the veins superior to the diaphragm, the inferior vena cava, which drains most of the veins inferior to the diaphragm, and the coronary veins via the coronary sinus. ... As the embryo grows within the mother’s womb, the placenta develops to supply blood rich in oxygen and nutrients via the umbilical vein and to remove wastes in oxygen-depleted blood via the umbilical arteries.\n--------------------------------------------------------------------------------\n20.1 Structure and Function of Blood Vessels - Anatomy and Physiology 2e | OpenStax (https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels)\nciteturn2search9 [wordlim: 200] Published: 4.7 years ago; Crawled: last month; The blood returned to the heart through systemic veins has less oxygen, since much of the oxygen carried by the arteries has been delivered to the cells. ... Figure 20.2 Cardiovascular Circulation The pulmonary circuit moves blood from the right side of the heart to the lungs and back to the heart. ... Arteries have smaller lumens than veins, a characteristic that helps to maintain the pressure of blood moving through the system. ... Image: The top left panel of this figure shows the ultrastructure of an artery, and the top right panel shows the ultrastructure of a vein.\n--------------------------------------------------------------------------------\nCh. 12 Chapter Review - Anatomy and Physiology 2e | OpenStax (https://openstax.org/books/anatomy-and-physiology-2e/pages/12-chapter-review)\nciteturn2search10 [wordlim: 200] Published: 4.7 years ago; Crawled: today; The nervous system can be separated into divisions on the basis of anatomy and physiology. ... The CNS is the brain and spinal cord. ... A bundle of axons is referred to as a tract in the CNS and as a nerve in the PNS.\n--------------------------------------------------------------------------------\n5.1 Layers of the Skin - Anatomy and Physiology | OpenStax (https://openstax.org/books/anatomy-and-physiology/pages/5-1-layers-of-the-skin?modal=MH)\nciteturn2search11 [wordlim: 200] Published: 13.6 years ago; Crawled: 3 months ago; The skin and its accessory structures make up the integumentary system, which provides the body with overall protection. ... The dermis also contains an eccrine sweat gland, composed of a bunch of tubules. ... Figure 5.2 Layers of Skin The skin is composed of two main layers: the epidermis, made of closely packed epithelial cells, and the dermis, made of dense, irregular connective tissue that houses blood vessels, hair follicles, sweat glands, and other structures.\n--------------------------------------------------------------------------------\nONLINE Anatomy and Physiology II Lab 5: Lymphatic and Immune Systems - YouTube (https://www.youtube.com/watch?v=YN00L6yA5i4)\nciteturn2youtube18 [wordlim: 200] Published: 1.2 years ago; Crawled: 3 days ago; Identify Major Lymph Vessels and Organs:    • Lymphatic System: Crash Course Anatomy & P... ... OpenStax College, Rice University. ... Anatomy and Physiology 2e.\n--------------------------------------------------------------------------------\nLymphatic System - YouTube (https://www.youtube.com/watch?v=C_Bii6TfwuY)\nciteturn2youtube19 [wordlim: 200] Published: 2.7 years ago; Crawled: today; \"21.1 Anatomy of the Lymphatic and Immune Systems - Anatomy and Physiology 2e | OpenStax.\" Anatomy and Physiology 2e, OpenStax, 20 Apr. ... In our video, we note we have a general illustration of the lymphatic system and mention that vessels and nodes can actually vary among people.\n--------------------------------------------------------------------------------\nThe human heart: Facts about the body's hardest-working muscle (https://www.livescience.com/34655-human-heart.html)\nciteturn2news26 [wordlim: 100] Published: 1.5 years ago; Crawled: 1.5 years ago; The heart powers the circulatory system, which includes a network of tubes that move blood through the body; this, in turn, delivers oxygen, nutrients and disease-fighting cells to the organs and tissues. ... Pulmonary veins carry blood packed with oxygen to the heart, and pulmonary arteries transport blood that's sapped of oxygen away from it.\nAt the top left of the heart is the aorta - a pulmonary artery and the biggest blood vessel in the body. ... This large vein brings blood that's low in oxygen- back to the heart, which then pumps the blood to the lungs so more oxygen can be added. ... In 1893, he became the first doctor to perform a successful open-heart surgery.\nThe human heart: Facts about the body's hardest-working muscle\nDate: Fri Jun 27 18:01:55 2025 UTC\n\nWhat the heart is made of: Heart muscle tissue, also called cardiac muscle tissue\nWhat makes the heart beat: Electrical signals\nAverage resting heart rate: 60 to 100 beats per minute (in adults)\nThe heart is the body's hardest-working muscle. Whether you're awake or asleep, or exercising or resting, your heart is always at work. It pumps blood through arteries to deliver oxygen to organs and tissues around the body, and through veins to return \"used\" blood back to the heart.\nThe heart is located near the center of the chest, between the lungs, and is tilted slightly to the left. This muscular organ has four sections, called \"chambers,\" that are made of special tissue called cardiac muscle. Electrical signals control the heartbeat, speeding it up or slowing it down depending on the body's needs and whether you're stressed or relaxed.\nThe heart powers the circulatory system, which includes a network of tubes that move blood through the body; this, in turn, delivers oxygen, nutrients and disease-fighting cells to the organs and tissues.\n\n5 fast facts about the heart\n\nEverything you need to know about the heart\n\nWhat is the shape of the heart?\n\nHeart symbols in cartoons and emoji do not look like an actual human heart. In reality, the heart is more spherical in shape, except it's narrower at the bottom than the top. That said, its shape can vary from person to person. Some people's hearts are shaped more like a ball, and others' are longer and narrower. Hearts can change shape over time, too, with age and certain types of heart disease make them rounder.\nA newborn baby's heart is about the size of a walnut. An adult heart is about the size of a fist and weighs between 7 and 15 ounces (200 to 425 grams) - that's about as much as a standard can of soda.\nThe heart has four sections, called chambers. The top two chambers are the atria, and the bottom two are the ventricles. A vertical wall of muscle separates the left and right sides of the heart. Attached to the heart are tubes called pulmonary blood vessels. \"Pulmonary\" means that they are related to the lungs, which supply blood with oxygen from the air you breathe. Pulmonary veins carry blood packed with oxygen to the heart, and pulmonary arteries transport blood that's sapped of oxygen away from it.\nAt the top left of the heart is the aorta - a pulmonary artery and the biggest blood vessel in the body. Its diameter in the adult body is about the same as that of a garden hose. The top of the aorta is curved, like a question mark. It carries oxygen-rich blood from the heart to the rest of the body. On the top right of the heart is another big blood vessel, the superior vena cava. This large vein brings blood that's low in oxygen- back to the heart, which then pumps the blood to the lungs so more oxygen can be added.\n\nThe human heart: Facts about the body's hardest-working muscle\nDate: Fri Jun 27 18:01:55 2025 UTC\n\nHow does the heart beat? \n\nThere are two types of cells in the heart that control its beating. \"Cardiac muscle cells\" do the pumping work, and \"conducting cells\" carry electrical signals. These signals trigger contractions in cardiac muscle - in other words, they cause the heart muscles to squeeze.\nElectricity keeps the heart pumping at a steady pace and can make it speed up or slow down. Electrical pulses travel around the heart through a network of specialized groups of cells called nodes. Interruptions to the flow of electricity through these nodes can cause an irregular heartbeat, a condition known as arrhythmia.\nThe heart's electrical signals start in the heart's \"pacemaker,\" a specific node of cells. Located in the upper right atrium, the crescent-shaped pacemaker measures about half an inch (13.5 millimeters) long in adults. It typically generates an electrical pulse at regular intervals, about 60 to 100 times per minute. "
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-36"
   },
   {
     "timestamp": "2026-12-15T05:11:41.817Z",
@@ -1160,8 +1180,6 @@
   {
     "timestamp": "2026-12-15T05:11:41.909Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-37",
     "content": [
       {
         "type": "text",
@@ -1171,7 +1189,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-37"
   },
   {
     "timestamp": "2026-12-15T05:11:45.862Z",
@@ -1190,8 +1210,6 @@
   {
     "timestamp": "2026-12-15T05:11:45.932Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-38",
     "content": [
       {
         "type": "text",
@@ -1201,7 +1219,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-38"
   },
   {
     "timestamp": "2026-12-15T05:11:52.915Z",
@@ -1220,8 +1240,6 @@
   {
     "timestamp": "2026-12-15T05:11:53.022Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-39",
     "content": [
       {
         "type": "text",
@@ -1231,7 +1249,9 @@
         "type": "text",
         "text": "JS syntax OK; shader uniforms present; HTML bytes 51815 gzip estimate separate\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-39"
   },
   {
     "timestamp": "2026-12-15T05:11:58.977Z",
@@ -1250,8 +1270,6 @@
   {
     "timestamp": "2026-12-15T05:11:59.092Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-40",
     "content": [
       {
         "type": "text",
@@ -1261,12 +1279,19 @@
         "type": "text",
         "text": "{\n  bones: 206,\n  duplicates: [],\n  discs: [\n    'C2–3',   'C3–4',   'C4–5',\n    'C5–6',   'C6–7',   'C7–T1',\n    'T1–2',   'T2–3',   'T3–4',\n    'T4–5',   'T5–6',   'T6–7',\n    'T7–8',   'T8–9',   'T9–10',\n    'T10–11', 'T11–12', 'T12–L1',\n    'L1–2',   'L2–3',   'L3–4',\n    'L4–5',   'L5–S1'\n  ],\n  n: 728,\n  compartments: 30\n}\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-40"
   },
   {
     "timestamp": "2026-12-15T05:12:04.019Z",
     "role": "assistant",
-    "content": "Static checks pass for JavaScript syntax, JSON, unique IDs, and the 206-bone inventory. The isolated headless Chromium launch failed under sandboxing, and its approval request was rejected without a stated reason, so I can’t verify the visual render here. I’m finishing the file and size audit."
+    "content": [
+      {
+        "type": "text",
+        "text": "Static checks pass for JavaScript syntax, JSON, unique IDs, and the 206-bone inventory. The isolated headless Chromium launch failed under sandboxing, and its approval request was rejected without a stated reason, so I can’t verify the visual render here. I’m finishing the file and size audit."
+      }
+    ]
   },
   {
     "timestamp": "2026-12-15T05:12:09.114Z",
@@ -1285,8 +1310,6 @@
   {
     "timestamp": "2026-12-15T05:12:09.584Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-41",
     "content": [
       {
         "type": "text",
@@ -1296,7 +1319,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-41"
   },
   {
     "timestamp": "2026-12-15T05:12:13.984Z",
@@ -1315,8 +1340,6 @@
   {
     "timestamp": "2026-12-15T05:12:14.098Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-42",
     "content": [
       {
         "type": "text",
@@ -1326,7 +1349,9 @@
         "type": "text",
         "text": "() 1\n{} 0\n[] 0\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-42"
   },
   {
     "timestamp": "2026-12-15T05:12:18.887Z",
@@ -1345,8 +1370,6 @@
   {
     "timestamp": "2026-12-15T05:12:18.976Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-43",
     "content": [
       {
         "type": "text",
@@ -1356,7 +1379,9 @@
         "type": "text",
         "text": "unmatched at 6127 around (int i=0;i<2;i++){float s=i==0?-1.:1.;for(int j=0;j<5;j++){float y=1.0+float(j)*.095;d=min(d,length(p-vec3(s*(.11+.025*sin(float(j)*1.7)),y,.014))-.009;}for(int j=0;j<4;j++){float y=.64+float(j)*.095;d=min(d,length(p-vec3(s*.137,y,.026))-.0\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-43"
   },
   {
     "timestamp": "2026-12-15T05:12:27.853Z",
@@ -1375,8 +1400,6 @@
   {
     "timestamp": "2026-12-15T05:12:27.934Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-44",
     "content": [
       {
         "type": "text",
@@ -1386,7 +1409,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-44"
   },
   {
     "timestamp": "2026-12-15T05:12:32.886Z",
@@ -1405,8 +1430,6 @@
   {
     "timestamp": "2026-12-15T05:12:32.988Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-45",
     "content": [
       {
         "type": "text",
@@ -1416,7 +1439,9 @@
         "type": "text",
         "text": "() 0\n{} 0\n[] 0\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-45"
   },
   {
     "timestamp": "2026-12-15T05:12:49.548Z",
@@ -1435,8 +1460,6 @@
   {
     "timestamp": "2026-12-15T05:12:49.674Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-46",
     "content": [
       {
         "type": "text",
@@ -1454,7 +1477,9 @@
         "type": "text",
         "text": "[2,\"HTML parsed; JSON valid\\n\"]"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-46"
   },
   {
     "timestamp": "2026-12-15T05:12:55.263Z",
@@ -1473,8 +1498,6 @@
   {
     "timestamp": "2026-12-15T05:12:55.370Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-47",
     "content": [
       {
         "type": "text",
@@ -1484,7 +1507,9 @@
         "type": "text",
         "text": "JavaScript and shader delimiters OK\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-47"
   },
   {
     "timestamp": "2026-12-15T05:13:16.212Z",
@@ -1503,8 +1528,6 @@
   {
     "timestamp": "2026-12-15T05:13:16.287Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-48",
     "content": [
       {
         "type": "text",
@@ -1514,7 +1537,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-48"
   },
   {
     "timestamp": "2026-12-15T05:13:27.916Z",
@@ -1533,8 +1558,6 @@
   {
     "timestamp": "2026-12-15T05:13:28.009Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-49",
     "content": [
       {
         "type": "text",
@@ -1544,7 +1567,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-49"
   },
   {
     "timestamp": "2026-12-15T05:13:38.148Z",
@@ -1563,8 +1588,6 @@
   {
     "timestamp": "2026-12-15T05:13:38.235Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-50",
     "content": [
       {
         "type": "text",
@@ -1574,7 +1597,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-50"
   },
   {
     "timestamp": "2026-12-15T05:13:42.869Z",
@@ -1593,8 +1618,6 @@
   {
     "timestamp": "2026-12-15T05:13:42.934Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-51",
     "content": [
       {
         "type": "text",
@@ -1602,9 +1625,11 @@
       },
       {
         "type": "text",
-        "text": "-rw-------@ 1 z  wheel    51K Dec 15 00:13 index.html\n-rw-------@ 1 z  wheel   935B Dec 15 00:09 run.json\n"
+        "text": "-rw-------@ 1 user group    51K Dec 15 00:13 index.html\n-rw-------@ 1 user group   935B Dec 15 00:09 run.json\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-51"
   },
   {
     "timestamp": "2026-12-15T05:13:46.032Z",
@@ -1623,8 +1648,6 @@
   {
     "timestamp": "2026-12-15T05:13:46.161Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-52",
     "content": [
       {
         "type": "text",
@@ -1634,7 +1657,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-52"
   },
   {
     "timestamp": "2026-12-15T05:14:11.873Z",
@@ -1653,8 +1678,6 @@
   {
     "timestamp": "2026-12-15T05:14:11.969Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-53",
     "content": [
       {
         "type": "text",
@@ -1664,7 +1687,9 @@
         "type": "text",
         "text": "PASS: 19240 gzip bytes; 728 unique atlas entries; required counted inventories match; Interactive adult anatomy study\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-53"
   },
   {
     "timestamp": "2026-12-15T05:14:38.776Z",
@@ -1683,8 +1708,6 @@
   {
     "timestamp": "2026-12-15T05:14:38.858Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-54",
     "content": [
       {
         "type": "text",
@@ -1694,7 +1717,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-54"
   },
   {
     "timestamp": "2026-12-15T05:15:02.983Z",
@@ -1713,8 +1738,6 @@
   {
     "timestamp": "2026-12-15T05:15:03.075Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-55",
     "content": [
       {
         "type": "text",
@@ -1724,7 +1747,9 @@
         "type": "text",
         "text": "PASS 19301 gzip bytes 728 unique labelled entries\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-55"
   },
   {
     "timestamp": "2026-12-15T05:15:20.370Z",
@@ -1743,8 +1768,6 @@
   {
     "timestamp": "2026-12-15T05:15:20.464Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-56",
     "content": [
       {
         "type": "text",
@@ -1754,7 +1777,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-56"
   },
   {
     "timestamp": "2026-12-15T05:15:44.581Z",
@@ -1773,8 +1798,6 @@
   {
     "timestamp": "2026-12-15T05:15:44.636Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-57",
     "content": [
       {
         "type": "text",
@@ -1784,7 +1807,9 @@
         "type": "text",
         "text": ""
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-57"
   },
   {
     "timestamp": "2026-12-15T05:15:58.594Z",
@@ -1803,8 +1828,6 @@
   {
     "timestamp": "2026-12-15T05:15:58.688Z",
     "role": "toolResult",
-    "toolName": "exec",
-    "toolCallId": "tool-58",
     "content": [
       {
         "type": "text",
@@ -1814,11 +1837,18 @@
         "type": "text",
         "text": "PASS: 19235 gzip bytes; 728 unique labels; counted inventories, JS syntax, JSON and shader delimiters\n"
       }
-    ]
+    ],
+    "toolName": "exec",
+    "toolCallId": "tool-58"
   },
   {
     "timestamp": "2026-12-15T05:16:06.983Z",
     "role": "assistant",
-    "content": "Saved [index.html]([trial]/gpt-6-sol/work/index.html) and [run.json]([trial]/gpt-6-sol/work/run.json). The HTML is **19,235 bytes gzipped**. Static checks passed for syntax, JSON, unique IDs, and the exact-count inventories.\n\nThis is a schematic anatomy viewer, not the requested fully photorealistic or validated body model; its Methods panel identifies the approximations. Visual testing remains unverified: sandboxing blocked isolated headless Chromium, and automatic approval review rejected its launch without a stated reason."
+    "content": [
+      {
+        "type": "text",
+        "text": "Saved [index.html]([trial]/gpt-6-sol/work/index.html) and [run.json]([trial]/gpt-6-sol/work/run.json). The HTML is **19,235 bytes gzipped**. Static checks passed for syntax, JSON, unique IDs, and the exact-count inventories.\n\nThis is a schematic anatomy viewer, not the requested fully photorealistic or validated body model; its Methods panel identifies the approximations. Visual testing remains unverified: sandboxing blocked isolated headless Chromium, and automatic approval review rejected its launch without a stated reason."
+      }
+    ]
   }
 ]

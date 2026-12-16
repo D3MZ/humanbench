@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
+import { clean } from './privacy.mjs';
 import { records } from './trace.mjs';
 import MarkdownIt from 'markdown-it';
 import { isUtf8 } from 'node:buffer';
@@ -93,7 +94,7 @@ function* messages(row) {
   for (const call of msg.tool_calls ?? []) content.push(callBlock(call));
   if (msg.function_call) content.push(callBlock(msg.function_call));
   for (const part of parts) if (part?.type === 'tool_result') yield* messages(part);
-  if (content.length) yield { ...msg, role, content };
+  if (content.length || (role === 'assistant' && Array.isArray(body) && !body.length)) yield { ...msg, role, content };
 }
 
 // Only observable events cross the boundary. Never copy a raw session, private
@@ -168,7 +169,7 @@ export function publicTrace(text, prompt) {
   }
   check(trace.some(e => e.role === 'user' && e.content.length) && trace.some(e => e.role === 'assistant' && e.content.length),
     'Provide the full public trace, including a user request and assistant output, include the original prompt in metadata.prompt for output-only exports');
-  return trace;
+  return clean(trace);
 }
 
 export function summarize(trace, metadata = {}) {
@@ -260,7 +261,7 @@ export function bundle(path) {
       `Possible credentials in ${name}. Redact them before publication.`);
     return bytes;
   };
-  const data = JSON.parse(safe('run.json', read(path)));
+  const data = clean(JSON.parse(safe('run.json', read(path))));
   const names = readdirSync(dirname(path)).sort();
   check(names.length === 4 && names[0] === 'index.html' && /^preview\.(png|webp|jpg)$/.test(names[1]) &&
     names[2] === 'run.json' && names[3] === 'trace.json', 'Expected exactly four submission files');
