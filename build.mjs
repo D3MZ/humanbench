@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
+import { records } from './trace.mjs';
 import MarkdownIt from 'markdown-it';
 import { isUtf8 } from 'node:buffer';
 import { gzipSync } from 'node:zlib';
@@ -28,32 +29,16 @@ function thinkingLevel(value, field) {
 }
 
 function timestamp(value) {
-  const ms = new Date(value).getTime();
+  const ms = new Date(typeof value === "number" && value >= 1e9 && value < 1e11 ? value * 1000 : value).getTime();
   check(Number.isFinite(ms), 'Expected an ISO timestamp or Unix milliseconds');
   return new Date(ms).toISOString();
-}
-
-function parseLog(text) {
-  const input = text.trim();
-  let doc;
-  try { doc = JSON.parse(input); } catch { /* Try one event per line below. */ }
-  if (Array.isArray(doc)) return doc;
-  if (doc) {
-    const rows = doc.messages ?? doc.events ?? doc.trace ?? doc.turns ?? doc.conversation ?? doc.history ?? doc.contents ?? doc.output;
-    return Array.isArray(rows) ? rows : [doc];
-  }
-  return input.split(/\r?\n/).flatMap((line, i) => {
-    if (!line.trim()) return [];
-    try { return [JSON.parse(line)]; }
-    catch { throw new Error(`Invalid JSONL on line ${i + 1}`); }
-  });
 }
 
 // Convert public harness events to the viewer's message format. Only select
 // observable fields. Never spread session records into the published trace.
 function callBlock(call) {
   const fn = call.function ?? call;
-  return { type: 'toolCall', id: call.call_id ?? call.id, name: fn.name ?? fn.tool ?? call.type,
+  return { type: 'toolCall', id: call.call_id ?? call.tool_use_id ?? call.id, name: fn.name ?? fn.tool ?? call.type,
     arguments: fn.arguments ?? fn.input ?? fn.args ?? fn.content };
 }
 
@@ -69,6 +54,7 @@ function* messages(row) {
   if (['system', 'developer', 'reasoning', 'thinking'].includes(kind)) return;
   if (kind === 'item.completed') {
     const item = msg.item;
+    if (!item) return;
     if (item.type === 'agent_message') yield { role: 'assistant', content: item.text };
     if (['command_execution', 'mcp_tool_call', 'web_search', 'file_change'].includes(item.type)) {
       const name = item.tool ?? item.type;
@@ -85,8 +71,8 @@ function* messages(row) {
   }
   if (['tool', 'toolresult', 'tool_result', 'function', 'function_call_output', 'custom_tool_call_output'].includes(kind)) {
     const value = msg.content ?? msg.output ?? msg.result;
-    const structured = Array.isArray(value) && value.every(part => typeof part === 'string' || part?.type);
-    yield { role: 'toolResult', toolName: msg.toolName ?? msg.name,
+    const structured = Array.isArray(value) && value.every(part => typeof part === 'string' || part?.type || typeof part?.text === 'string');
+    yield { role: 'toolResult', toolName: msg.toolName ?? msg.tool_name ?? msg.name,
       toolCallId: msg.toolCallId ?? msg.tool_call_id ?? msg.call_id ?? msg.tool_use_id,
       isError: msg.isError ?? msg.is_error, content: structured || typeof value === 'string' ? value : JSON.stringify(value ?? null) };
     return;
@@ -94,7 +80,15 @@ function* messages(row) {
   const role = ({ human: 'user', client: 'user', prompt: 'user', model: 'assistant', ai: 'assistant', bot: 'assistant', agent: 'assistant', gpt: 'assistant', assistant_message: 'assistant', user_message: 'user', agent_message: 'assistant' })[kind] ?? kind;
   if (!['assistant', 'user'].includes(role)) return;
   const body = msg.content?.parts ?? msg.content ?? msg.text ?? msg.parts ?? msg.value ?? msg.message ?? [];
-  const parts = Array.isArray(body) ? body : [body];
+  const parts = (Array.isArray(body) ? body : [body]).map(part => {
+    if (part?.thought || part?.channel === 'analysis') return null;
+    if (part?.functionCall) return callBlock(part.functionCall);
+    if (part?.functionResponse) {
+      const { id, name, response } = part.functionResponse;
+      return { type: 'tool_result', tool_use_id: id, name, content: response };
+    }
+    return part;
+  }).filter(Boolean);
   const content = parts.filter(p => p?.type !== 'tool_result');
   for (const call of msg.tool_calls ?? []) content.push(callBlock(call));
   if (msg.function_call) content.push(callBlock(msg.function_call));
@@ -132,9 +126,12 @@ function publicUsage(usage) {
   const keep = keys => Object.fromEntries(keys.filter(key => nonnegative(usage[key])).map(key => [key, usage[key]]));
   const result = keep(['input', 'output', 'cacheRead', 'cacheWrite', 'reasoning', 'imageOutput', 'totalTokens']);
   for (const [field, value] of Object.entries({
-    input: usage.input_tokens ?? usage.prompt_tokens, output: usage.output_tokens ?? usage.completion_tokens,
+    input: usage.input_tokens ?? usage.prompt_tokens ?? usage.promptTokenCount, output: usage.output_tokens ?? usage.completion_tokens ?? usage.candidatesTokenCount,
+    cacheRead: usage.cache_read_input_tokens ?? usage.cached ?? usage.input_tokens_details?.cached_tokens,
+    cacheWrite: usage.cache_creation_input_tokens,
   })) if (nonnegative(value)) result[field] ??= value;
-  if (usage.cost) {
+  if (nonnegative(usage.cost)) result.cost = { total: usage.cost };
+  else if (usage.cost) {
     const cost = usage.cost;
     result.cost = Object.fromEntries(['input', 'output', 'cacheRead', 'cacheWrite', 'total']
       .filter(key => nonnegative(cost[key])).map(key => [key, cost[key]]));
@@ -143,12 +140,12 @@ function publicUsage(usage) {
   return result;
 }
 
-export function publicTrace(text) {
+export function publicTrace(text, prompt) {
   const trace = [];
-  for (const row of parseLog(text)) {
+  for (const row of records(text)) {
     if (!row || typeof row !== 'object') continue;
     const msg = row.message?.role ? row.message : row;
-    const time = row.timestamp ?? msg.timestamp;
+    const time = row.timestamp ?? msg.timestamp ?? row.created_at ?? row.createdAt ?? row.created;
     const at = time == null ? {} : { timestamp: timestamp(time) };
     if (row.type === 'model_change') {
       trace.push({ ...at, type: row.type, provider: row.provider, modelId: row.modelId });
@@ -166,8 +163,11 @@ export function publicTrace(text) {
       trace.push(event);
     }
   }
+  if (typeof prompt === 'string' && prompt.trim() && !trace.some(e => e.role === 'user' && e.content.length)) {
+    trace.unshift({ role: 'user', content: blocks(prompt) });
+  }
   check(trace.some(e => e.role === 'user' && e.content.length) && trace.some(e => e.role === 'assistant' && e.content.length),
-    'Provide the full public trace, including a user request and assistant output, not a prompt alone');
+    'Provide the full public trace, including a user request and assistant output, include the original prompt in metadata.prompt for output-only exports');
   return trace;
 }
 
@@ -277,7 +277,7 @@ export function bundle(path) {
   const image = get(data.preview);
   const preview = previewName(image);
   check(preview === data.preview, 'Preview extension does not match its contents');
-  const trace = publicTrace(safe(data.trace, get(data.trace)).toString('utf8'));
+  const trace = publicTrace(safe(data.trace, get(data.trace)).toString('utf8'), data.metadata?.prompt);
   const metadata = {};
   if (Object.hasOwn(data.metadata ?? {}, 'costSource')) {
     check(['submitted', 'estimated'].includes(data.metadata.costSource), 'Invalid metadata.costSource');
@@ -370,3 +370,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   build('submissions', site, previous, current);
   writeFileSync(join(site, 'trees.json'), json(current));
 }
+
