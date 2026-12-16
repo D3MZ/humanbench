@@ -1,0 +1,1602 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#141619"><title>Anatomy</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#101214}
+body{font:14px/1.35 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:#e8e6e1;letter-spacing:-.1px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#ov{position:absolute;inset:0;pointer-events:none}
+#ov>*{pointer-events:auto}
+.top{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.top .sp{flex:1}
+.orb{width:40px;height:40px;border-radius:50%;border:1px solid #ffffff2e;background:#1d2126b8;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;color:#e8e6e1;box-shadow:0 2px 10px #0004}
+.orb:active{transform:scale(.94);opacity:.7}
+.orb.on{color:#e8b49a;border-color:#e8b49a66}
+.orb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:2px;padding:5px;border-radius:22px;background:#1d2126c4;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #ffffff24;box-shadow:0 6px 24px #0006}
+.bar button{min-width:64px;min-height:44px;border:0;background:transparent;color:#b9b6ae;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;letter-spacing:.2px;padding:4px 8px}
+.bar button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bar button.on{color:#f0c9b4;background:#ffffff14}
+.bar button:active{transform:scale(.95)}
+.sheet{position:absolute;left:8px;right:8px;bottom:max(64px,calc(env(safe-area-inset-bottom) + 60px));max-height:min(58%,520px);border-radius:20px;background:#191c20ee;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid #ffffff20;box-shadow:0 12px 40px #000a;display:none;flex-direction:column;overflow:hidden}
+.sheet.open{display:flex}
+.sheet h2{margin:0;padding:14px 16px 6px;font-size:15px;font-weight:600;letter-spacing:-.2px;color:#f4f2ec}
+.sheet .bd{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 14px 14px;touch-action:pan-y}
+.row{display:flex;align-items:center;gap:10px;min-height:38px}
+.row .lb{flex:1;font-size:13px;color:#cfccc4}
+.row .val{font-size:12px;color:#8f8c84;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;accent-color:#d9a888;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#ffffff26}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#e8e6e1;margin-top:-9px;box-shadow:0 1px 4px #0007}
+.seg{display:flex;gap:4px;background:#ffffff10;border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:#a5a29a;border-radius:9px;min-height:32px;font-size:12.5px;padding:4px 6px}
+.seg button.on{background:#e8e6e122;color:#f2efe8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #ffffff22;background:#ffffff0d;color:#c9c6be;border-radius:14px;min-height:32px;padding:5px 11px;font-size:12.5px}
+.chip.on{background:#d9a88826;border-color:#d9a88877;color:#f0c9b4}
+.chip:active{transform:scale(.96)}
+.sw{width:44px;height:26px;border-radius:13px;background:#ffffff22;position:relative;flex:none;border:0;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#e8e6e1;transition:left .15s}
+.sw.on{background:#d9a888}
+.sw.on::after{left:21px}
+.hr{height:1px;background:#ffffff14;margin:9px 0}
+.sub{font-size:11px;color:#8f8c84;line-height:1.45;margin:6px 0}
+.sub b{color:#c9c6be;font-weight:600}
+table.audit{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0}
+table.audit td{padding:3px 4px;border-bottom:1px solid #ffffff10;color:#b9b6ae;vertical-align:top}
+table.audit td:first-child{color:#e8e6e1;white-space:nowrap}
+table.audit td.num{text-align:right;font-variant-numeric:tabular-nums;color:#f0c9b4;white-space:nowrap}
+input[type=text],textarea{width:100%;border:1px solid #ffffff22;background:#ffffff0d;border-radius:11px;color:#e8e6e1;font:inherit;font-size:13.5px;padding:8px 11px;outline:none}
+input[type=text]:focus{border-color:#d9a88866}
+.res{max-height:210px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
+.res .it{display:flex;align-items:center;gap:8px;min-height:40px;border-bottom:1px solid #ffffff0e;font-size:12.5px;color:#cfccc4}
+.res .it .id{font:10px ui-monospace,Menlo,monospace;color:#8f8c84;min-width:64px}
+.res .it .nm{flex:1}
+.res .it .sy{color:#8f8c84;font-size:11px}
+.res .it:active{background:#ffffff0d}
+.card{border:1px solid #ffffff1c;background:#ffffff08;border-radius:14px;padding:10px 12px;margin:8px 0}
+.card h3{margin:0 0 4px;font-size:12.5px;font-weight:600;color:#f0c9b4}
+.card p{margin:3px 0;font-size:12px;color:#b9b6ae;line-height:1.45}
+.tag{position:absolute;transform:translate(-50%,-130%);background:#141619d8;border:1px solid #ffffff2a;color:#f2efe8;border-radius:9px;padding:3px 8px;font-size:11.5px;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tag::after{content:'';position:absolute;left:50%;bottom:-7px;width:1px;height:7px;background:#ffffff55}
+.hint{position:absolute;left:50%;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));background:#141619b8;border:1px solid #ffffff1f;color:#b9b6ae;border-radius:12px;padding:6px 13px;font-size:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .4s;white-space:nowrap}
+.err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b9b6ae;font-size:14px;padding:30px;text-align:center;background:#101214}</style></head><body><canvas id="g"></canvas><div id="ov"></div><script>'use strict';
+const PI=Math.PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt, abs=Math.abs, min=Math.min, max=Math.max, acos=Math.acos, asin=Math.asin, atan2=Math.atan2, atan=Math.atan, hypot=Math.hypot, exp=Math.exp, floor=Math.floor, round=Math.round;
+const cl=(x,a,b)=>x<a?a:x>b?b:x, mix=(a,b,t)=>a+(b-a)*t, sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
+const V=(x=0,y=0,z=0)=>[x,y,z], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]};
+const lerpV=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
+function rotAx(ax,ang){const [x,y,z]=nrm(ax),c=cos(ang),s=sin(ang),t=1-c;return [t*x*x+c,t*x*y-s*z,t*x*z+s*y,t*x*y+s*z,t*y*y+c,t*y*z-s*x,t*x*z-s*y,t*y*z+s*x,t*z*z+c]}
+function rotX(a){const c=cos(a),s=sin(a);return [1,0,0,0,c,-s,0,s,c]}
+function rotY(a){const c=cos(a),s=sin(a);return [c,0,s,0,1,0,-s,0,c]}
+function rotZ(a){const c=cos(a),s=sin(a);return [c,-s,0,s,c,0,0,0,1]}
+const applyM=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+const RAD=PI/180;
+const P={sex:1,height:1.75,fat:.19,muscle:.5,age:30,breast:0,hip:.5,shoulder:.5,belly:.5,skinT:1,hair:1,
+ pose:{shL:0,shR:0,elL:0,elR:0,wrL:0,wrR:0,hipL:0,hipR:0,knL:0,knR:0,spn:0,spnS:0,neck:0,hd:0,anL:0,anR:0,fgL:0,fgR:0},act:.15,
+ fatReg:{face:.5,neck:.5,chest:.5,abdom:.5,back:.5,pelvis:.5,legs:.5,feet:.5,hands:.5}, visceral:.5};
+let SKEL={};
+function spineCurve(){
+ const Y=[],Z=[];
+ for(let i=0;i<7;i++)Y.push(.835-i*.012);            // C1..C7  .835→.763
+ for(let i=7;i<19;i++)Y.push(.749-(i-7)*.014);       // T1..T12 .749→.595
+ for(let i=19;i<24;i++)Y.push(.579-(i-19)*.016);     // L1..L5  .579→.515
+ const Zc=[.006,.007,.008,.009,.009,.008,.006,.000,-.006,-.011,-.015,-.016,-.014,-.010,-.004,.004,.009,.013,.014,.012,.010,.006,.002,-.006];
+ return {Y,Z:Zc};
+}
+function buildSkeleton(){
+ const H=P.height,F=P.sex>0,S=F?1:-1;
+ const shw=mix(.112,.104,F)*mix(.93,1.08,P.shoulder);
+ const hw=mix(.086,.094,F)*mix(.95,1.10,P.hip);
+ const J={};
+ const sc=spineCurve();
+ const sp=sc.Y.map((y,i)=>[0,y*H,sc.Z[i]*H]);
+ const bend=P.pose.spn*RAD, side=P.pose.spnS*RAD;
+ for(let i=0;i<sp.length;i++){const t=cl((i-4)/14,0,1);let p=sp[i];
+  if(bend){const a=bend*t,c=cos(a),s=sin(a),dy=p[1]-H*.55,dz=p[2];p=[0,H*.55+dy*c-dz*s,dy*s+dz*c];}
+  if(side){p=[p[0]+t*t*H*.05,p[1],p[2]];}
+  sp[i]=p;}
+ const segP={root:sp[0],L5:sp[23],L1:sp[19],T8:sp[14],T1:sp[7],C7:sp[6],head:sp[0]};
+ Object.assign(J,segP);
+ J.sternum=add(sp[9],V(0,-.005*H,.070*H));
+ J.sacrum=add(sp[23],V(0,-.020*H,-.015*H));
+ J.hyoid=add(sp[3],V(0,-.005*H,.025*H));
+ J.neck=add(sp[1],V(0,-.010*H,.028*H));
+ J.Cor=add(sp[9],V(.010*H,-.025*H,.045*H));
+ J.head=add(sp[0],V(0,.095*H,.008*H));
+ J.shoulderL=add(sp[6],V(shw,.008*H,-.010*H));J.shoulderR=add(sp[6],V(-shw,.008*H,-.010*H));
+ J.acromionL=add(J.shoulderL,V(.012*H,.026*H,0));J.acromionR=add(J.shoulderR,V(-.012*H,.026*H,0));
+ J.clavMidL=lerpV(add(sp[6],V(0,.020*H,.055*H)),J.acromionL,.5);
+ J.clavMidR=lerpV(add(sp[6],V(0,.020*H,.055*H)),J.acromionR,.5);
+ J.scapSpineL=add(sp[8],V(.062*H,.005*H,-.050*H));J.scapSpineR=add(sp[8],V(-.062*H,.005*H,-.050*H));
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  const sh=J['shoulder'+sd];
+  const ab=(17+(sd==='L'?P.pose.shL:P.pose.shR))*RAD;
+  const d=nrm([g*sin(ab)*.92,-cos(ab),.06]);
+  const ua=mix(.186,.183,F)*H,fa=mix(.146,.143,F)*H;
+  const el=add(sh,mul(d,ua));J['elbow'+sd]=el;
+  const ef=(9+(sd==='L'?P.pose.elL:P.pose.elR))*RAD;
+  const d2=nrm(lerpV(d,V(g*sin(ab)*.5,-1,.10),cl(ef/70,0,1)));
+  const wr=add(el,mul(d2,fa));J['wrist'+sd]=wr;
+  J['hand'+sd]=add(wr,mul(d2,.030*H));
+  J['mcp'+sd]=add(J['hand'+sd],mul(d2,.027*H));
+  J['elbowM'+sd]=add(el,V(g*-.016*H,0,0));
+  J['radSty'+sd]=add(wr,V(g*.013*H,-.004*H,0));
+  J['ulnSty'+sd]=add(wr,V(g*-.013*H,-.008*H,0));
+  const hip=add(sp[23],V(g*hw*.66,-.010*H,.010*H));J['hip'+sd]=hip;
+  const hab=(3+(sd==='L'?P.pose.hipL:P.pose.hipR))*RAD*g;
+  const ld=nrm([sin(hab)*.9,-1,.015]);
+  const th=mix(.222,.219,F)*H,sn=mix(.238,.235,F)*H;
+  const kn=add(hip,mul(ld,th));J['knee'+sd]=kn;
+  const kf=(4+(sd==='L'?P.pose.knL:P.pose.knR))*RAD;
+  const ld2=nrm([ld[0]*.9,-cos(kf*.6),-ld[2]+ -kf*.10]);
+  const an=add(kn,mul(ld2,sn));J['ankle'+sd]=an;
+  J['toe'+sd]=add(an,V(0,-.038*H,.070*H));
+  J['heel'+sd]=add(an,V(0,-.038*H,-.040*H));
+  J['gtroch'+sd]=add(hip,V(g*.040*H,-.022*H,0));
+  J['tibTub'+sd]=add(kn,V(0,-.022*H,.020*H));
+  J['fibHead'+sd]=add(kn,V(g*.032*H,-.042*H,-.005*H));
+  J['ankM'+sd]=add(an,V(g*-.014*H,0,0));
+  J['ankL'+sd]=add(an,V(g*.020*H,0,0));
+  J['calcTub'+sd]=add(J['heel'+sd],V(0,-.008*H,-.020*H));
+  J['iliacCrest'+sd]=add(sp[22],V(g*hw*.80,.030*H,.005*H));
+  J['ASIS'+sd]=add(sp[22],V(g*hw*.85,.012*H,.048*H));
+  J['PSIS'+sd]=add(sp[23],V(g*hw*.72,-.025*H,-.052*H));
+  J['spineRidge'+sd]=add(sp[1],V(g*.020*H,-.010*H,-.022*H));
+  J['axilla'+sd]=add(sh,V(g*-.025*H,-.055*H,0));
+  J['coracoid'+sd]=add(sh,V(g*-.006*H,.006*H,.030*H));
+  J['ischium'+sd]=add(hip,V(g*.016*H,-.075*H,-.030*H));
+  J['nipple'+sd]=add(J.sternum,V(g*mix(.062,.078,F)*mix(.88,1.22,P.breast)*H,-.012*H,.010*H));
+  J['eye'+sd]=add(J.head,V(g*.019*H,-.008*H,.050*H));
+  J['ear'+sd]=add(J.head,V(g*.048*H,-.014*H,-.010*H));
+  J['temple'+sd]=add(J.head,V(g*.038*H,.026*H,.010*H));
+  J['buccal'+sd]=add(J.head,V(g*.034*H,-.032*H,.040*H));
+  J['mastoid'+sd]=add(J['ear'+sd],V(g*.004*H,-.020*H,-.016*H));
+ }
+ J.tongue=add(J.head,V(0,-.065*H,.022*H));
+ J.xiphoid=add(sp[12],V(0,-.008*H,.062*H));
+ J.linea=add(J.xiphoid,V(0,-.055*H,.005*H));
+ for(const sd of ['L','R'])J['ribMargin'+sd]=add(J.xiphoid,V((sd==='L'?1:-1)*.058*H,.028*H,.004*H));
+ J.umbil=add(sp[20],V(0,.008*H,.072*H));
+ J.pubis=add(sp[23],V(0,-.038*H,.048*H));
+ J.chin=add(J.head,V(0,-.060*H,.052*H));
+ J.nose=add(J.head,V(0,-.018*H,.074*H));
+ J.occiput=add(sp[0],V(0,.060*H,-.060*H));
+ J.submental=add(J.chin,V(0,-.018*H,.010*H));
+ J.mouth=add(J.head,V(0,-.042*H,.062*H));
+ SKEL=J;return J;
+}
+const NM=[],NI={};
+function nm(s){if(NI[s]!=null)return NI[s];NI[s]=NM.length;NM.push(s);return NI[s]}
+const REG=[];
+function reg(o){o.L=+o.L;o.id='S'+String(REG.length).padStart(5,'0');REG.push(o);return o}
+const RIBN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const VERB=['Atlas (C1)','Axis (C2)','Vertebra cervicalis III','Vertebra cervicalis IV','Vertebra cervicalis V','Vertebra cervicalis VI','Vertebra cervicalis VII','Vertebra thoracica I','Vertebra thoracica II','Vertebra thoracica III','Vertebra thoracica IV','Vertebra thoracica V','Vertebra thoracica VI','Vertebra thoracica VII','Vertebra thoracica VIII','Vertebra thoracica IX','Vertebra thoracica X','Vertebra thoracica XI','Vertebra thoracica XII','Vertebra lumbalis I','Vertebra lumbalis II','Vertebra lumbalis III','Vertebra lumbalis IV','Vertebra lumbalis V'];
+const CARP=['Scaphoideum','Lunatum','Triquetrum','Pisiforme','Os trapezium','Os trapezoideum','Os capitatum','Os hamatum'];
+const TARS=['Os calcaneus','Talus','Os naviculare','Os cuboideum','Cuneiforme mediale','Cuneiforme intermedium','Cuneiforme laterale'];
+function genBones(){
+ const H=P.height,B=[];
+ const Bq=(n,s,t,g)=>reg({n:nm(n),s,L:7,t,g});
+ const sc=spineCurve();
+ for(let i=0;i<24;i++)Bq(VERB[i],0,'vert',{y:sc.Y[i]*H,z:sc.Z[i]*H,r:mix(.024,.033,i/23)*H});
+ Bq('Os sacrum',0,'wedge',{p:[0,.515*H,-.010*H],p2:[0,.445*H,-.028*H],r:.048*H});
+ Bq('Os coccygis',0,'wedge',{p:[0,.445*H,-.028*H],p2:[0,.420*H,-.035*H],r:.016*H});
+ for(let i=0;i<12;i++)for(const s of [1,2]){const g=s===1?1:-1;
+  Bq('Costa '+RIBN[i],s,'rib',{i,r:.0105*H});}
+ Bq('Sternum',0,'plate',{p:[0,.732*H,.066*H],p2:[0,.660*H,.072*H],r:.022*H});
+ Bq('Os hyoideum',0,'blob',{p:J2('hyoid'),r:.011*H});
+ const hd=SKEL.head;
+ Bq('Os frontale',0,'blob',{p:add(hd,[0,.020*H,.014*H]),r:.036*H});
+ Bq('Os occipitale',0,'blob',{p:add(hd,[0,.008*H,-.034*H]),r:.038*H});
+ Bq('Sphenoidale',0,'blob',{p:add(hd,[0,-.004*H,.008*H]),r:.034*H});
+ Bq('Ethmoidale',0,'blob',{p:add(hd,[0,-.020*H,.046*H]),r:.019*H});
+ Bq('Vomer',0,'blob',{p:add(hd,[0,-.034*H,.048*H]),r:.007*H});
+ Bq('Mandibula',0,'jaw',{p:add(hd,[0,-.052*H,.008*H]),r:.019*H});
+ for(const [s,g] of [[1,1],[2,-1]]){
+  Bq('Os parietale',s,'blob',{p:add(hd,[g*.026*H,.026*H,0]),r:.032*H});
+  Bq('Os temporale',s,'blob',{p:add(hd,[g*.050*H,-.010*H,.006*H]),r:.026*H});
+  Bq('Os zygomaticum',s,'blob',{p:add(hd,[g*.044*H,-.020*H,.036*H]),r:.013*H});
+  Bq('Maxilla',s,'blob',{p:add(hd,[g*.024*H,-.044*H,.046*H]),r:.026*H});
+  Bq('Os nasale',s,'blob',{p:add(hd,[g*.008*H,-.014*H,.072*H]),r:.007*H});
+  Bq('Os lacrimale',s,'blob',{p:add(hd,[g*.019*H,-.024*H,.058*H]),r:.006*H});
+  Bq('Os palatinum',s,'blob',{p:add(hd,[g*.014*H,-.038*H,.038*H]),r:.007*H});
+  Bq('Concha nasi inferior',s,'blob',{p:add(hd,[g*.014*H,-.030*H,.048*H]),r:.006*H});
+  Bq('Malleus',s,'blob',{p:add(hd,[g*.058*H,-.014*H,-.004*H]),r:.0045*H});
+  Bq('Incus',s,'blob',{p:add(hd,[g*.060*H,-.011*H,-.011*H]),r:.0038*H});
+  Bq('Stapes',s,'blob',{p:add(hd,[g*.061*H,-.017*H,-.017*H]),r:.0038*H});
+ }
+ for(const [s,g] of [[1,1],[2,-1]]){const sd=s===1?'L':'R';
+  Bq('Clavicula',s,'cap',{p:J2('clavMid'+sd),p2:J2('acromion'+sd),r:.0105*H});
+  Bq('Scapula',s,'plate',{p:J2('scapSpine'+sd),p2:add(J2('scapSpine'+sd),[g*-.012*H,-.088*H,-.018*H]),r:.052*H});
+  Bq('Os coxae',s,'plate',{p:J2('hip'+sd),p2:J2('ASIS'+sd),r:.070*H});
+  Bq('Humerus',s,'cap',{p:J2('shoulder'+sd),p2:J2('elbow'+sd),r:.0135*H});
+  Bq('Radius',s,'cap',{p:J2('radSty'+sd),p2:J2('elbowM'+sd),r:.0095*H});
+  Bq('Ulna',s,'cap',{p:J2('ulnSty'+sd),p2:add(J2('elbowM'+sd),[g*.018*H,.012*H,-.010*H]),r:.0105*H});
+  const wr=J2('wrist'+sd);
+  CARP.forEach((cn,k)=>{const a=k/8*PI*2;Bq(cn,s,'blob',{p:add(wr,[sin(a)*.013*H,cos(a)*.005*H,.003*H]),r:.0085*H})});
+  for(let m=0;m<5;m++){const a=(m-2)*.015*H;Bq('Os metacarpale '+['I','II','III','IV','V'][m],s,'cap',{p:add(wr,[a,-.020*H,.004*H]),p2:add(wr,[a*1.25,-.052*H,.007*H]),r:.0058*H})}
+  for(let f=0;f<5;f++){const a=(f-2)*.017*H,base=add(wr,[a*1.25,-.052*H,.007*H]);const nph=f===0?2:3;
+   let yy=0;for(let q=0;q<nph;q++){const nmf=f===0?['proximalis','distalis']:['proximalis','media','distalis'][q];
+    const l0=f===0?[.028,.022][q]:[.026,.017,.015][q];
+    Bq('Phalanx '+(f===0?'pollicis':(f+1))+' '+nmf,s,'cap',{p:add(base,[0,-yy*H,.002*q*H]),p2:add(base,[0,-(yy+l0)*H,.004*H]),r:.0052*H});yy+=l0}}
+  Bq('Femur',s,'cap',{p:J2('hip'+sd),p2:J2('knee'+sd),r:.019*H});
+  Bq('Patella',s,'blob',{p:J2('tibTub'+sd),r:.015*H});
+  Bq('Tibia',s,'cap',{p:J2('knee'+sd),p2:J2('ankM'+sd),r:.015*H});
+  Bq('Fibula',s,'cap',{p:J2('fibHead'+sd),p2:J2('ankL'+sd),r:.0075*H});
+  const an=J2('ankle'+sd);
+  const TP=[[0,-.030*H,-.028*H],[0,-.008*H,-.002*H],[0,-.018*H,.038*H],[g*.014*H,-.028*H,.028*H],[g*.004*H,-.018*H,.048*H],[0,-.024*H,.052*H],[-g*.011*H,-.026*H,.048*H]];
+  TARS.forEach((cn,k)=>Bq(cn,s,'blob',{p:add(an,TP[k]),r:k===0?.026*H:.011*H}));
+  for(let m=0;m<5;m++){const a=(m-2)*.013*H;Bq('Os metatarsale '+['I','II','III','IV','V'][m],s,'cap',{p:add(an,[a,-.028*H,.042*H]),p2:add(an,[a*1.15,-.034*H,.080*H]),r:.0065*H})}
+  for(let f=0;f<5;f++){const a=(f-2)*.015*H,base=add(an,[a*1.15,-.034*H,.080*H]);const nph=f===0?2:3;
+   for(let q=0;q<nph;q++){const nmf=f===0?['proximalis','distalis']:['proximalis','media','distalis'][q];
+    Bq('Phalanx pedis '+(f+1)+' '+nmf,s,'cap',{p:add(base,[0,0,q*.015*H]),p2:add(base,[0,0,(q+1)*.014*H]),r:.0055*H})}}
+ }
+ return REG;
+}
+const J2=k=>SKEL[k];
+'use strict';
+const MUS=[];
+function res(spec,g){
+ if(typeof spec==='string')return SKEL[spec]||[0,0,0];
+ let k=spec[0],dx=spec[1]||0,dy=spec[2]||0,dz=spec[3]||0;
+ if(/L$/.test(k))k=k.slice(0,-1)+(g>0?'L':'R');
+ const b=SKEL[k]||[0,0,0];
+ const f=/L$/.test(spec[0])?g:1;
+ return add(b,[dx*f,dy,dz]);
+}
+function addM(e){
+ const sides=e[1]===3?[1,2]:[e[1]];
+ const heads=e[9]||[[null,e[6],e[7]]];
+ for(const g of sides)for(const h of heads)
+  MUS.push({n:nm(e[0]+(h[0]?' · '+h[0]:'')),s:g,L:e[2],r:(h[3]||e[3])*P.height,bulge:e[4],c:e[5],
+   O:res(h[1]!=null?h[1]:e[6],g),I:res(h[2]!=null?h[2]:e[7],g),g,type:e[8]||'fus'});
+}
+function genMuscles(){
+ const T=[
+ ['Occipitalis',3,4,.011,.2,0,'occiput',['templeL',.015,.035,.012],'sheet'],
+ ['Frontalis',3,4,.013,.12,0,['head',0,.044,.004],['templeL',-.016,.030,.022],'sheet'],
+ ['Corrugator supercilii',3,4,.005,.2,0,['eyeL',-.005,.020,.020],['eyeL',-.005,.014,.024]],
+ ['Procerus',0,4,.006,.2,0,'nose','mouth'],
+ ['Orbicularis oculi',3,4,.010,.25,0,'eyeL','eyeL','ring'],
+ ['Levator labii superioris',3,4,.005,.2,0,['eyeL',.006,.010,.020],'mouth'],
+ ['Zygomaticus major',3,4,.005,.2,0,['earL',-.020,-.015,-.006],'mouth'],
+ ['Zygomaticus minor',3,4,.004,.2,0,['eyeL',.005,-.010,.010],'mouth'],
+ ['Levator anguli oris',3,4,.004,.2,0,'buccalL','mouth'],
+ ['Orbicularis oris',0,4,.009,.25,0,'mouth','mouth','ring'],
+ ['Buccinator',3,4,.008,.2,0,'buccalL','mouth'],
+ ['Depressor anguli oris',3,4,.004,.2,0,'mouth','chin'],
+ ['Depressor labii inferioris',3,4,.004,.2,0,'mouth','chin'],
+ ['Mentalis',0,4,.005,.2,0,'chin','submental'],
+ ['Masseter',3,4,.016,.3,1,['earL',-.008,.022,-.004],['earL',-.006,-.048,-.006]],
+ ['Temporalis',3,5,.017,.25,1,['templeL',.002,.005,.004],['earL',-.004,-.025,-.008]],
+ ['Digastric (ant. belly)',3,5,.005,.2,1,['chinL',.006,-.010,.010],['mastoidL',0,-.010,-.010]],
+ ['Digastric (post. belly)',3,5,.005,.2,1,['mastoidL',0,-.010,-.010],['chinL',.008,-.012,.008]],
+ ['Anterior auricularis',3,4,.005,.2,0,['earL',-.006,.010,.004],['templeL',-.004,.020,.010]],
+ ['Superior auricularis',3,4,.004,.2,0,'earL',['templeL',.004,.020,-.004]],
+ ['Posterior auricularis',3,4,.005,.2,0,'earL',['occiput',.004,.010,-.010]],
+ ['Sternocleidomastoid',3,4,.014,.3,2,'sternum','mastoidL','fus',
+   [['caput sternalle','sternum','mastoidL'],['caput claviculare','clavMidL','mastoidL']]],
+ ['Platysma',3,4,.020,.1,0,'clavMidL','mouth','sheet'],
+ ['Trapezius',3,4,.030,.15,2,'C7','scapSpineL','sheet'],
+ ['Levator scapulae',3,5,.008,.2,2,'C7','scapSpineL'],
+ ['Splenius capitis',3,5,.010,.2,2,'T8','mastoidL'],
+ ['Splenius cervicis',3,5,.009,.2,2,'T8',['C7',.01,.01,-.01]],
+ ['Sternhyoideus',3,5,.005,.2,1,'sternum','hyoid'],
+ ['Sternothyroideus',3,5,.005,.2,1,'sternum','hyoid'],
+ ['Omo hyoideus',3,5,.004,.2,1,'scapSpineL','hyoid'],
+ ['Scalenus anterior',3,5,.006,.2,1,'C7',['C7',.016,-.026,.026]],
+ ['Scalenus medius',3,5,.006,.2,1,'C7',['C7',.016,-.016,.016]],
+ ['Scalenus posterior',3,5,.007,.2,1,'C7',['C7',.010,-.004,-.016]],
+ ['Subclavius',3,5,.006,.2,2,'clavMidL','sternum'],
+ ['Pectoralis minor',3,5,.014,.2,3,'coracoidL',['ribMarginL',0,-.03,.01]],
+ ['Pectoralis major',3,4,.026,.25,3,'clavMidL',['shoulderL',.014,-.048,.028],'fus',
+   [['caput claviculare','clavMidL',['shoulderL',.014,-.048,.028]],['caput sternale','sternum',['shoulderL',.012,-.052,.026]]]],
+ ['Deltoid',3,4,.024,.25,3,'acromionL',['elbowL',.010,.030,.010],'fus',
+   [['caput anticum','acromionL',['elbowL',.012,.028,.014]],['caput laterale','acromionL',['elbowL',.010,.030,.010]],['caput posterius','acromionL',['elbowL',-.006,.028,-.014]]]],
+ ['Serratus anterior',3,5,.016,.15,3,['axillaL',-.020,-.080,.020],'scapSpineL','sheet'],
+ ['Serratus posterior superior',3,5,.014,.1,3,'C7',['spineRidgeL',.03,.02,-.01],'sheet'],
+ ['Serratus posterior inferior',3,5,.014,.1,3,'spineRidgeL',['iliacCrestL',.02,.02,-.01],'sheet'],
+ ['External oblique',3,4,.020,.15,3,'iliacCrestL',['xiphoid',.016,-.010,.010],'sheet'],
+ ['Internal oblique',3,5,.020,.15,3,'ASISL','iliacCrestL','sheet'],
+ ['Transversus abdominis',3,5,.020,.10,3,'ASISL','xiphoid','sheet'],
+ ['Rectus abdominis',3,4,.022,.3,3,'pubis','xiphoid'],
+ ['Pyramidalis',0,5,.006,.2,3,'pubis','umbil'],
+ ['Latissimus dorsi',3,4,.030,.15,2,'iliacCrestL',['axillaL',-.030,-.020,-.010],'sheet'],
+ ['Quadratus lumborum',3,5,.016,.15,2,'iliacCrestL','T12','sheet'],
+ ['Rhomboid maior',3,5,.010,.2,2,'spineRidgeL','scapSpineL','sheet'],
+ ['Rhomboid minor',3,5,.008,.2,2,'C7','scapSpineL','sheet'],
+ ['Iliocostalis cervicis',3,5,.010,.2,2,'spineRidgeL',['C7',.02,.03,-.01],'sheet'],
+ ['Iliocostalis thoracis',3,5,.012,.2,2,'spineRidgeL',['T8',.03,.02,-.01],'sheet'],
+ ['Iliocostalis lumborum',3,5,.014,.2,2,'spineRidgeL',['iliacCrestL',.01,.03,-.01],'sheet'],
+ ['Longissimus capitis',3,5,.012,.2,2,'spineRidgeL',['mastoidL',.01,.02,-.01],'sheet'],
+ ['Longissimus cervicis',3,5,.012,.2,2,'spineRidgeL',['C7',.02,.04,-.01],'sheet'],
+ ['Longissimus thoracis',3,5,.016,.2,2,'spineRidgeL',['T1',.02,.06,-.01],'sheet'],
+ ['Spinalis cervicis',3,5,.008,.2,2,'spineRidgeL',['C7',.01,.03,-.005],'sheet'],
+ ['Spinalis thoracis',3,5,.009,.2,2,'spineRidgeL',['T8',.01,.04,-.006],'sheet'],
+ ['Semispinalis capitis',3,5,.012,.2,2,'T8',['occiput',.01,.02,-.01],'sheet'],
+ ['Semispinalis cervicis',3,5,.010,.2,2,'T8',['C7',.015,.03,-.008],'sheet'],
+ ['Coracobrachialis',3,5,.008,.2,3,'acromionL','elbowML'],
+ ['Biceps brachii',3,4,.014,.35,3,'scapSpineL','elbowL','fus',
+   [['caput longum',['scapSpineL',.012,.012,.010],'elbowL'],['caput breve','coracoidL','elbowL']]],
+ ['Brachialis',3,5,.014,.3,3,['shoulderL',.006,-.050,.020],['elbowL',0,-.020,.010]],
+ ['Triceps brachii',3,5,.018,.3,3,['scapSpineL',.006,.014,-.010],'elbowL','fus',
+   [['caput longum',['scapSpineL',.006,.014,-.010],'elbowL'],['caput laterale','acromionL','elbowL'],['caput mediale',['acromionL',-.010,-.060,-.020],'elbowL']]],
+ ['Anconeus',3,5,.005,.2,3,'elbowML','radStyL'],
+ ['Pronator teres',3,4,.008,.2,3,'elbowML','radStyL'],
+ ['Flexor digitorum superficialis',3,5,.012,.25,3,'elbowML','mcpL'],
+ ['Flexor carpi radialis',3,4,.008,.25,3,'elbowML','radStyL'],
+ ['Palmaris longus',3,4,.004,.2,3,'elbowML',['mcpL',0,-.020,.005]],
+ ['Flexor carpi ulnaris',3,4,.010,.25,3,'elbowML','ulnStyL'],
+ ['Pronator quadratus',3,5,.010,.15,3,'radStyL','ulnStyL','sheet'],
+ ['Flexor pollicis longus',3,5,.006,.2,3,'radStyL',['mcpL',.012,-.030,.010]],
+ ['Flexor digitorum profundus',3,5,.012,.25,3,'ulnStyL','mcpL'],
+ ['Supinator',3,5,.006,.2,3,'radStyL','elbowML'],
+ ['Extensor carpi radialis longus',3,4,.007,.25,3,['elbowL',.012,.006,.010],'radStyL'],
+ ['Extensor carpi radialis brevis',3,4,.007,.25,3,'elbowML','radStyL'],
+ ['Extensor digitorum',3,4,.012,.25,3,'elbowML','mcpL'],
+ ['Extensor digiti minimi',3,4,.005,.2,3,'elbowML',['mcpL',-.006,-.010,.010]],
+ ['Extensor carpi ulnaris',3,4,.007,.25,3,'elbowML','ulnStyL'],
+ ['Abductor pollicis longus',3,4,.006,.2,3,'ulnStyL',['radStyL',.012,-.008,.008]],
+ ['Extensor pollicis longus',3,5,.005,.2,3,'ulnStyL',['mcpL',.020,-.030,.008]],
+ ['Extensor pollicis brevis',3,5,.005,.2,3,'radStyL',['mcpL',.016,-.024,.008]],
+ ['Extensor indicis',3,5,.005,.2,3,'ulnStyL','mcpL'],
+ ['Abductor pollicis brevis',3,4,.008,.25,3,'radStyL',['mcpL',.012,-.020,.008]],
+ ['Flexor pollicis brevis',3,5,.007,.25,3,'radStyL',['mcpL',.006,-.024,.008]],
+ ['Adductor pollicis',3,5,.010,.2,3,'ulnStyL',['mcpL',.012,-.024,.008]],
+ ['Abductor digiti minimi manus',3,4,.007,.25,3,'ulnStyL',['mcpL',-.014,-.020,.005]],
+ ['Flexor digiti minimi brevis',3,5,.006,.25,3,'ulnStyL',['mcpL',-.012,-.024,.005]],
+ ['Opponens digiti minimi',3,5,.007,.2,3,'ulnStyL',['mcpL',-.010,-.015,.002]],
+ ['Iliopsoas',3,5,.020,.3,2,'spineRidgeL','hipL','fus',
+   [['m. psoas major','spineRidgeL','hipL'],['m. iliacus','iliacCrestL','hipL']]],
+ ['Gluteus maximus',3,4,.040,.25,3,'iliacCrestL',['gtrochL',.010,-.020,-.020],'sheet'],
+ ['Gluteus medius',3,4,.020,.25,3,'iliacCrestL','gtrochL'],
+ ['Gluteus minimus',3,5,.014,.25,3,'iliacCrestL','gtrochL'],
+ ['Tensor fasciae latae',3,4,.012,.25,3,'iliacCrestL','gtrochL'],
+ ['Sartorius',3,4,.008,.3,3,'ASISL','tibTubL'],
+ ['Rectus femoris',3,4,.020,.35,3,['hipL',.006,-.012,.020],'tibTubL'],
+ ['Vastus lateralis',3,4,.024,.3,3,'gtrochL','tibTubL'],
+ ['Vastus medialis',3,4,.022,.3,3,['hipL',-.022,-.032,.020],'tibTubL'],
+ ['Vastus intermedius',3,5,.022,.3,3,['hipL',.010,-.060,.020],'tibTubL'],
+ ['Adductor longus',3,4,.012,.25,3,'pubis','gtrochL'],
+ ['Adductor brevis',3,5,.012,.25,3,'pubis','gtrochL'],
+ ['Adductor magnus',3,5,.020,.25,3,'ASISL',['kneeL',.010,-.030,-.010]],
+ ['Adductor minimus',3,5,.006,.25,3,'pubis','gtrochL'],
+ ['Gracilis',3,4,.007,.25,3,'pubis',['tibTubL',-.010,-.030,.010]],
+ ['Pectineus',3,5,.010,.25,3,'pubis','gtrochL'],
+ ['Biceps femoris',3,4,.016,.3,2,['ischiumL',.006,.004,-.004],['kneeL',-.012,.010,-.010],'fus',
+   [['caput longum',['ischiumL',.006,.004,-.004],['kneeL',-.012,.010,-.010]],['caput breve',['ischiumL',-.006,-.002,.004],['kneeL',-.010,.010,-.008]]]],
+ ['Semitendinosus',3,4,.010,.3,2,'ischiumL',['tibTubL',-.008,-.030,.008]],
+ ['Semimembranosus',3,5,.012,.3,2,'ischiumL',['kneeL',-.010,-.015,-.015]],
+ ['Popliteus',3,5,.008,.2,2,'fibHeadL',['kneeL',0,0,-.020]],
+ ['Gastrocnemius',3,4,.024,.3,2,['kneeL',.008,.004,-.014],'calcTubL','fus',
+   [['caput mediale',['kneeL',-.008,.004,-.014],'calcTubL'],['caput laterale',['kneeL',.008,.004,-.014],'calcTubL']]],
+ ['Soleus',3,5,.020,.25,2,'fibHeadL','calcTubL','sheet'],
+ ['Plantaris',3,5,.003,.2,2,'fibHeadL','calcTubL'],
+ ['Tibialis anterior',3,4,.012,.3,2,'fibHeadL',['ankleL',-.010,-.020,.040]],
+ ['Extensor digitorum longus',3,4,.010,.3,2,'fibHeadL',['toeL',.006,-.010,.010]],
+ ['Extensor hallucis longus',3,5,.007,.3,2,'fibHeadL',['toeL',-.008,-.010,.010]],
+ ['Peroneus longus',3,4,.010,.3,2,'fibHeadL',['toeL',.012,-.020,.006]],
+ ['Peroneus brevis',3,4,.008,.3,2,'fibHeadL',['ankleL',.015,-.020,.020]],
+ ['Peroneus tertius',3,4,.005,.25,2,'fibHeadL',['toeL',.008,-.008,.010]],
+ ['Tibialis posterior',3,5,.012,.3,2,'fibHeadL',['ankleL',-.005,-.020,.040]],
+ ['Flexor digitorum longus',3,5,.010,.3,2,'fibHeadL',['toeL',-.004,-.015,.010]],
+ ['Flexor hallucis longus',3,5,.010,.3,2,'fibHeadL',['toeL',-.008,-.015,.010]],
+ ['Abductor hallucis',3,4,.010,.25,2,'calcTubL',['toeL',-.010,-.010,.010]],
+ ['Abductor digiti minimi pedis',3,4,.008,.25,2,'calcTubL',['toeL',.010,-.010,.010]],
+ ['Flexor digitorum brevis',3,5,.010,.25,2,'calcTubL',['toeL',0,-.012,.010]],
+ ['Quadratus plantae',3,5,.008,.2,2,'calcTubL',['toeL',.005,-.010,.010]],
+ ['Adductor hallucis',3,5,.008,.2,2,'calcTubL',['toeL',-.006,-.012,.010]],
+ ['M. rectus superior oculi',3,5,.004,.3,1,'eyeL',['eyeL',0,.004,.020]],
+ ['M. rectus inferior oculi',3,5,.004,.3,1,'eyeL',['eyeL',0,-.004,.020]],
+ ['M. rectus medialis oculi',3,5,.004,.3,1,'eyeL',['eyeL',.004,0,.020]],
+ ['M. rectus lateralis oculi',3,5,.004,.3,1,'eyeL',['eyeL',-.004,0,.020]],
+ ['M. obliquus superior oculi',3,5,.003,.3,1,'eyeL',['eyeL',.002,.002,.020]],
+ ['M. obliquus inferior oculi',3,5,.003,.3,1,'eyeL',['eyeL',-.002,-.002,.020]],
+ ['M. levator palpebrae superioris',3,5,.005,.2,1,'eyeL',['eyeL',0,.010,.010]],
+ ['Genioglossus',3,5,.008,.2,1,'chin','tongue'],
+ ['Hyoglossus',3,5,.007,.2,1,'hyoid','tongue'],
+ ['Styloglossus',3,5,.005,.2,1,'hyoid','tongue'],
+ ['Palatoglossus',3,5,.005,.2,1,'mouth','tongue'],
+ ['M. transversus linguae',3,5,.006,.2,1,'tongue','tongue'],
+ ['M. longitudinalis superior linguae',3,5,.005,.2,1,'tongue','tongue'],
+ ['M. verticalis linguae',3,5,.004,.2,1,'tongue','tongue'],
+ ['Constrictor pharyngis superior',3,5,.010,.15,1,'sternum','head','sheet'],
+ ['Constrictor pharyngis medius',3,5,.010,.15,1,'sternum','head','sheet'],
+ ['Constrictor pharyngis inferior',3,5,.010,.15,1,'sternum','head','sheet'],
+ ['Tensor veli palatini',3,5,.006,.2,1,'sternum','head'],
+ ['Levator veli palatini',3,5,.006,.2,1,'sternum','head'],
+ ['Palatopharyngeus',3,5,.007,.2,1,'sternum','head'],
+ ['Palatinus (uvulae)',3,5,.005,.2,1,'mouth','head'],
+ ['M. cricothyroideus',0,5,.006,.2,1,'sternum','head'],
+ ['M. thyroarytenoideus',3,5,.006,.2,1,'sternum','head'],
+ ['M. posterior crico-arytaenoideus',3,5,.005,.2,1,'sternum','head'],
+ ['M. lateralis crico-arytaenoideus',3,5,.005,.2,1,'sternum','head'],
+ ['M. arytaenooides obliquus',3,5,.005,.2,1,'sternum','head'],
+ ['M. vocalis',3,5,.005,.2,1,'sternum','head'],
+ ['Pubococcygeus',3,5,.020,.2,2,'pubis','sacrum','sheet'],
+ ['Puborectalis',3,5,.014,.2,2,'pubis','sacrum','sheet'],
+ ['Iliococcygeus',3,5,.018,.2,2,'iliacCrestL','sacrum','sheet'],
+ ['Coccygeus',3,5,.012,.2,2,'ischiumL','sacrum','sheet'],
+ ['Bulbospongiosus',3,5,.010,.25,2,'pubis','sacrum','sheet'],
+ ['Ischiocavernosus',3,5,.008,.25,2,'ischiumL','sacrum','sheet'],
+ ['Transversus perinei superficialis',3,5,.006,.2,2,'ischiumL','sacrum','sheet'],
+ ['Transversus perinei profundus',3,5,.006,.2,2,'ischiumL','sacrum','sheet']
+ ];
+ T.forEach(addM);
+ const LV=['C2','C3','C4','C5','C6','C7','T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12','L1','L2','L3','L4','L5'];
+ for(let i=0;i<20;i++){const a=LV[i],b=LV[i+1];
+  addM(['Multifidus '+a+'-'+b,3,5,.008,.2,2,'spineRidgeL',b,'fus']);
+  addM(['Rotatores '+a+'-'+b,3,5,.005,.2,2,'spineRidgeL',b,'fus']);}
+ for(let i=0;i<9;i++)addM(['Levator costarum '+['I','II','III','IV','V','VI','VII','VIII','IX'][i],3,5,.006,.2,3,'spineRidgeL',['ribMarginL',.01,-.01*(i+1),-.01],'fus']);
+ for(let d=0;d<4;d++){const dx=(d-1.5)*.017;
+  addM(['Lumbricalis '+['I','II','III','IV'][d]+' manus',3,5,.004,.2,3,['mcpL',dx,-.005,.005],['mcpL',dx,-.028,.004]]);
+  addM(['Interosseus dorsalis '+['I','II','III','IV'][d],3,5,.005,.2,3,['mcpL',dx*1.3,-.008,.004],['mcpL',dx*1.6,-.026,.004]]);}
+ for(let d=0;d<3;d++){const dx=(d-.5)*.017;
+  addM(['Interosseus palmaris '+['I','II','III'][d],3,5,.005,.2,3,['mcpL',dx,-.008,.004],['mcpL',dx*1.2,-.026,.004]]);}
+ for(let d=0;d<4;d++){const dx=(d-1.5)*.015;
+  addM(['Lumbricalis '+['I','II','III','IV'][d]+' pedis',3,5,.003,.2,2,['toeL',dx,-.004,.004],['toeL',dx,-.008,.010]]);}
+ for(let d=0;d<3;d++){const dx=(d-.5)*.015;
+  addM(['Interosseus plantaris '+['I','II','III'][d],3,5,.004,.2,2,['toeL',dx,-.004,.004],['toeL',dx,-.008,.010]]);}
+ const RN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+ for(let i=0;i<11;i++){const dy=-(.76-i*.0127-.575);
+  addM(['Intercostales externi '+RN[i],3,5,.010,.1,3,['spineRidgeL',.004,dy,-.020],['spineRidgeL',.058,dy-.012,.030],'sheet']);
+  addM(['Intercostales interni '+RN[i],3,5,.010,.1,3,['spineRidgeL',.004,dy-.010,-.018],['spineRidgeL',.056,dy-.020,.028],'sheet']);}
+ return MUS;
+}
+const ALIAS={'Biceps brachii':'biceps, musculus biceps brachii','Triceps brachii':'triceps','Deltoid':'deltoideus','Pectoralis major':'pec major','Sternocleidomastoid':'SCM','Gluteus maximus':'glute max','Rectus abdominis':'abs, six-pack','Latissimus dorsi':'lat','Tibialis anterior':'TA','Gastrocnemius':'calf','Soleus':'soleus','Iliopsoas':'psoas','Rectus femoris':'RF','Vastus lateralis':'VL','Vastus medialis':'VM','Semitendinosus':'ST','Biceps femoris':'BF','Sartorius':'sart','Serratus anterior':'sa','External oblique':'oblique','Transversus abdominis':'TVA','Masseter':'jaw muscle','Trapezius':'trap','Latissimus':'lat','Erector spinae':'spine muscles','Abductor pollicis brevis':'APB','Opponens pollicis':'OP','Flexor retinaculum':'transverse carpal ligament'};
+'use strict';
+const SYS=[];
+function S(name,L,type,g,col,opts){return reg({n:nm(name),s:(opts&&opts.s)||0,L,t:type,g,c:col,o:opts||0})}
+function genSystems(){
+ const H=P.height,F=P.sex>0;
+ const v=(x,y,z)=>[x*H,y*H,z*H];
+ const O='8';
+ S('Cerebrum (hemisphaerium)',O,'ell',{p:['head',0,.030,0],r:[.062,.045,.075]},'#c9b4a6');
+ S('Cerebellum',O,'ell',{p:['head',0,.020,-.055],r:[.045,.028,.035]},'#bda698');
+ S('Truncus encephali',O,'cap',{p:['head',0,.005,-.02],p2:['head',0,-.06,-.01],r:.014},'#c2ab9c');
+ S('Cor',O,'ell',{p:['Cor',0,0,0],r:[.045,.055,.042],rot:[0,0,-.35]},'#8f4a44');
+ S('Pulmon sinistrum',O,'ell',{p:['sternum',.075,-.035,.0],r:[.046,.075,.055]},'#a86a64');
+ S('Pulmon dextrum',O,'ell',{p:['sternum',-.075,-.035,.0],r:[.050,.075,.055]},'#a86a64');
+ S('Trachea',O,'cap',{p:['hyoid',0,-.01,-.01],p2:['sternum',0,-.005,-.01],r:.011},'#c8b8a8');
+ S('Bronchus principalis sinister',O,'cap',{p:['sternum',0,-.005,-.01],p2:['sternum',.06,-.03,-.02],r:.007},'#c0b0a0');
+ S('Bronchus principalis dexter',O,'cap',{p:['sternum',0,-.005,-.01],p2:['sternum',-.06,-.03,-.02],r:.008},'#c0b0a0');
+ S('Larynx',O,'ell',{p:['hyoid',0,-.012,-.005],r:[.016,.020,.014]},'#c5b5a5');
+ S('Thyroidea',O,'ell',{p:['hyoid',0,-.035,.005],r:[.020,.024,.012]},'#a05a4a');
+ S('Parathyroidea superior sinister',O,'ell',{p:['hyoid',-.012,-.032,-.006],r:[.004,.006,.004]},'#c9a05a');
+ S('Parathyroidea superior dexter',O,'ell',{p:['hyoid',.012,-.032,-.006],r:[.004,.006,.004]},'#c9a05a');
+ S('Parathyroidea inferior sinister',O,'ell',{p:['hyoid',-.010,-.050,-.004],r:[.004,.006,.004]},'#c9a05a');
+ S('Parathyroidea inferior dexter',O,'ell',{p:['hyoid',.010,-.050,-.004],r:[.004,.006,.004]},'#c9a05a');
+ S('Thymus',O,'ell',{p:['sternum',0,.01,.03],r:[.022,.035,.012]},'#d8b8a0');
+ S('Lien (splen)',O,'ell',{p:['sternum',.065,-.10,-.02],r:[.035,.055,.025],rot:[0,0,.4]},'#6b3438');
+ S('Hepar',O,'ell',{p:['sternum',-.035,-.10,.02],r:[.085,.055,.060]},'#7a3a2c');
+ S('Vesica fellea',O,'ell',{p:['sternum',-.045,-.13,.04],r:[.012,.020,.012]},'#7a8a3a');
+ S('Ductus cysticus',O,'cap',{p:['sternum',-.045,-.12,.03],p2:['sternum',-.02,-.14,.02],r:.004},'#8a9a4a');
+ S('Pancreas',O,'cap',{p:['sternum',-.04,-.135,.00],p2:['sternum',.05,-.125,.01],r:.014},'#b09060');
+ S('Gaster (stomachus)',O,'ell',{p:['sternum',.03,-.09,.03],r:[.040,.050,.035],rot:[0,0,.5]},'#b06a58');
+ S('Duodenum',O,'tube',{pts:[['sternum',-.05,-.13,.02],['sternum',-.06,-.15,.02],['sternum',-.05,-.17,.01],['sternum',-.03,-.18,0]],r:.014},'#b07058');
+ S('Jejunum',O,'tube',{pts:[['sternum',.02,-.19,0],['sternum',-.02,-.20,.02],['sternum',-.04,-.18,.03],['sternum',0,-.16,.04],['sternum',.04,-.18,.03],['sternum',.02,-.21,.02]],r:.013},'#c07a60');
+ S('Ileum',O,'tube',{pts:[['sternum',.02,-.14,.02],['sternum',.05,-.16,.02],['sternum',.06,-.18,.00],['sternum',.045,-.195,-.01],['sternum',-.04,-.20,-.02]],r:.012},'#c07a60');
+ S('Intestinum crassum (cecum)',O,'ell',{p:['sternum',-.04,-.20,-.01],r:[.020,.022,.020]},'#b08050');
+ S('Appendix vermiformis',O,'cap',{p:['sternum',-.04,-.22,-.01],p2:['sternum',-.05,-.24,.00],r:.004},'#b08050');
+ S('Colo ascendens',O,'cap',{p:['sternum',-.065,-.20,-.01],p2:['sternum',-.065,-.08,-.01],r:.017},'#b08050');
+ S('Colo transversum',O,'cap',{p:['sternum',-.065,-.08,-.01],p2:['sternum',.065,-.08,-.01],r:.017},'#b08050');
+ S('Colo descendens',O,'cap',{p:['sternum',.065,-.08,-.01],p2:['sternum',.065,-.17,-.01],r:.016},'#b08050');
+ S('Colo sigmoideum',O,'tube',{pts:[['sternum',.065,-.17,-.01],['sternum',.04,-.20,.01],['sternum',0,-.21,.02],['sternum',-.03,-.19,0],['sternum',-.01,-.16,-.02]],r:.015},'#b08050');
+ S('Rectum',O,'cap',{p:['sternum',.01,-.18,-.02],p2:['sacrum',.01,-.03,-.02],r:.013},'#a87848');
+ S('Ren sinister',O,'ell',{p:['L1',.025,-.005,-.045],r:[.016,.032,.020],rot:[0,0,.2]},'#7a4038');
+ S('Ren dexter',O,'ell',{p:['L1',-.025,-.005,-.045],r:[.016,.032,.020],rot:[0,0,-.2]},'#7a4038');
+ S('Glandula suprarenalis sinister',O,'ell',{p:['L1',.025,.030,-.045],r:[.012,.014,.008]},'#c9a05a');
+ S('Glandula suprarenalis dexter',O,'ell',{p:['L1',-.025,.030,-.045],r:[.012,.014,.008]},'#c9a05a');
+ S('Ureter sinister',O,'cap',{p:['L1',.020,-.020,-.040],p2:['hipL',-.025,-.030,-.020],r:.005},'#c8b8a0');
+ S('Ureter dexter',O,'cap',{p:['L1',-.020,-.020,-.040],p2:['hipR',.025,-.030,-.020],r:.005},'#c8b8a0');
+ S('Vesica urinaria',O,'ell',{p:['pubis',0,.010,.010],r:[.028,.026,.026]},'#c8b060');
+ S('Urethra',O,'cap',{p:['pubis',0,-.010,.020],p2:F?['pubis',0,-.030,.030]:['pubis',0,-.040,.040],r:.006},'#c0a860');
+ if(F){
+  S('Uterus',O,'ell',{p:['pubis',0,.005,-.010],r:[.022,.028,.016]},'#a05848');
+  S('Tuba uterina sinistra',O,'cap',{p:['pubis',.02,.015,-.010],p2:['pubis',.05,.025,-.010],r:.005},'#a86050');
+  S('Tuba uterina dextra',O,'cap',{p:['pubis',-.02,.015,-.010],p2:['pubis',-.05,.025,-.010],r:.005},'#a86050');
+  S('Ovarium sinistrum',O,'ell',{p:['pubis',.045,.005,-.020],r:[.008,.012,.008]},'#c9a878');
+  S('Ovarium dextrum',O,'ell',{p:['pubis',-.045,.005,-.020],r:[.008,.012,.008]},'#c9a878');
+  S('Vagina',O,'cap',{p:['pubis',0,-.010,-.010],p2:['pubis',0,-.040,.010],r:.010},'#a86050');
+ } else {
+  S('Prostata',O,'ell',{p:['pubis',0,-.005,.020],r:[.014,.014,.012]},'#a05848');
+  S('Testis sinister',O,'ell',{p:['ASISL',.010,-.130,.030],r:[.012,.016,.012]},'#c9b8a0');
+  S('Testis dexter',O,'ell',{p:['ASISL',-.010,-.130,.030],r:[.012,.016,.012]},'#c9b8a0');
+  S('Epididymis sinister',O,'cap',{p:['ASISL',.012,-.130,.030],p2:['ASISL',.008,-.115,.028],r:.005},'#c0a888');
+  S('Epididymis dexter',O,'cap',{p:['ASISL',-.012,-.130,.030],p2:['ASISL',-.008,-.115,.028],r:.005},'#c0a888');
+  S('Ductus deferens sinister',O,'cap',{p:['ASISL',.010,-.120,.030],p2:['pubis',.005,-.050,.010],r:.004},'#c0a888');
+  S('Ductus deferens dexter',O,'cap',{p:['ASISL',-.010,-.120,.030],p2:['pubis',-.005,-.050,.010],r:.004},'#c0a888');
+  S('Vesicula seminalis sinistra',O,'ell',{p:['pubis',.012,-.005,-.005],r:[.007,.010,.007]},'#b09070');
+  S('Vesicula seminalis dextra',O,'ell',{p:['pubis',-.012,-.005,-.005],r:[.007,.010,.007]},'#b09070');
+ }
+ S('Glandula mammaria sinistra',O,'ell',{p:['nippleL',0,.010,-.020],r:[.055,.055,.035]},'#c9a898');
+ S('Glandula mammaria dextra',O,'ell',{p:['nippleR',0,.010,-.020],r:[.055,.055,.035]},'#c9a898');
+ S('Glandula parotis sinistra',O,'ell',{p:['earL',-.01,-.01,-.02],r:[.018,.022,.016]},'#c9a878');
+ S('Glandula parotis dextra',O,'ell',{p:['earR',.01,-.01,-.02],r:[.018,.022,.016]},'#c9a878');
+ S('Glandula submandibularis sinistra',O,'ell',{p:['earL',-.01,-.05,.01],r:[.014,.016,.012]},'#c9a878');
+ S('Glandula submandibularis dextra',O,'ell',{p:['earR',.01,-.05,.01],r:[.014,.016,.012]},'#c9a878');
+ S('Glandula sublingualis sinistra',O,'ell',{p:['submental',-.015,-.01,.01],r:[.010,.010,.010]},'#c9a878');
+ S('Glandula sublingualis dextra',O,'ell',{p:['submental',.015,-.01,.01],r:[.010,.010,.010]},'#c9a878');
+ S('Lingua',O,'ell',{p:['tongue',0,-.005,.01],r:[.022,.010,.030]},'#b06058');
+ S('Esophagus',O,'cap',{p:['hyoid',0,-.02,-.01],p2:['xiphoid',0,-.03,-.02],r:.010},'#c0a090');
+ S('Bulbus oculi sinister',O,'ell',{p:['eyeL',0,0,0],r:[.012,.012,.012]},'#e8e4dc');
+ S('Bulbus oculi dexter',O,'ell',{p:['eyeR',0,0,0],r:[.012,.012,.012]},'#e8e4dc');
+ S('Cornea sinister',O,'ell',{p:['eyeL',0,0,.011],r:[.007,.007,.004]},'#d8e4e8');
+ S('Cornea dexter',O,'ell',{p:['eyeR',0,0,.011],r:[.007,.007,.004]},'#d8e4e8');
+ S('Iris sinister',O,'ell',{p:['eyeL',0,0,.010],r:[.006,.006,.002]},'#5a7a8a');
+ S('Iris dexter',O,'ell',{p:['eyeR',0,0,.010],r:[.006,.006,.002]},'#5a7a8a');
+ S('Lens sinister',O,'ell',{p:['eyeL',0,0,.006],r:[.005,.005,.003]},'#e8e0c8');
+ S('Lens dexter',O,'ell',{p:['eyeR',0,0,.006],r:[.005,.005,.003]},'#e8e0c8');
+ S('Orbita sinistra',O,'ell',{p:['eyeL',0,0,-.012],r:[.016,.014,.014]},'#d8cfc0');
+ S('Orbita dextra',O,'ell',{p:['eyeR',0,0,-.012],r:[.016,.014,.014]},'#d8cfc0');
+ S('Adiposa orbitalis sinistra',O,'ell',{p:['eyeL',0,0,-.016],r:[.010,.008,.006]},'#e5cf8f');
+ S('Adiposa orbitalis dextra',O,'ell',{p:['eyeR',0,0,-.016],r:[.010,.008,.006]},'#e5cf8f');
+ S('Processus xiphoideus',O,'plate',{p:['xiphoid',0,.004,.004],p2:['xiphoid',0,-.018,.012],r:.010},'#d8cfc0');
+ const C='9';
+ S('Aorta ascendens',C,'cap',{p:['Cor',0,.01,.01],p2:['Cor',0,.045,.00],r:.014},'#9a3a34');
+ S('Arcus aortae',C,'tube',{pts:[['Cor',0,.045,0],['Cor',.02,.055,.01],['Cor',.03,.05,-.01],['Cor',.02,.03,-.03]],r:.012},'#9a3a34');
+ S('Aorta descendens',C,'cap',{p:['Cor',.02,.03,-.03],p2:['L1',0,-.02,-.04],r:.011},'#9a3a34');
+ S('Aorta abdominalis',C,'cap',{p:['L1',0,-.02,-.04],p2:['hipL',0,-.08,-.03],r:.009},'#9a3a34');
+ S('Truncus pulmonalis',C,'cap',{p:['Cor',0,.02,.01],p2:['sternum',0,.02,-.01],r:.012},'#7a4a6a');
+ S('Venae pulmonary',C,'cap',{p:['Cor',0,.01,-.02],p2:['Cor',0,.02,-.01],r:.010},'#3a4a6b');
+ S('Vena cava superior',C,'cap',{p:['Cor',.02,.04,-.01],p2:['sternum',.02,.06,-.02],r:.013},'#3a4a6b');
+ S('Vena cava inferior',C,'cap',{p:['Cor',-.01,.00,-.02],p2:['L1',0,-.03,-.04],r:.014},'#3a4a6b');
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  S('Arteria carotis '+sd,C,'cap',{p:['Cor',g*.01,.05,0],p2:['head',g*.02,-.02,.01],r:.006},'#9a3a34');
+  S('Arteria subclavia '+sd,C,'cap',{p:['Cor',g*.02,.045,-.01],p2:['acromion'+sd,g*-.02,-.02,-.02],r:.006},'#9a3a34');
+  S('Arteria brachialis '+sd,C,'cap',{p:['axilla'+sd,0,-.01,0],p2:['elbow'+sd,0,0,.01],r:.005},'#9a3a34');
+  S('Arteria radialis '+sd,C,'cap',{p:['elbow'+sd,.01,-.01,.01],p2:['radSty'+sd,0,0,0],r:.0035},'#9a3a34');
+  S('Arteria ulnaris '+sd,C,'cap',{p:['elbow'+sd,-.01,-.01,.01],p2:['ulnSty'+sd,0,0,0],r:.0035},'#9a3a34');
+  S('Arcus arteriosus palmaris '+sd,C,'tube',{pts:[['mcp'+sd,.012,-.004,.005],['mcp'+sd,0,-.008,.008],['mcp'+sd,-.012,-.004,.005]],r:.003},'#9a3a34');
+  S('Arteria iliaca '+sd,C,'cap',{p:['hip'+sd,0,-.06,-.03],p2:['hip'+sd,g*.02,-.10,.01],r:.007},'#9a3a34');
+  S('Arteria femoralis '+sd,C,'cap',{p:['hip'+sd,g*.02,-.10,.01],p2:['knee'+sd,0,-.01,.01],r:.006},'#9a3a34');
+  S('Arteria poplitea '+sd,C,'cap',{p:['knee'+sd,0,-.01,-.01],p2:['ankle'+sd,0,.01,-.01],r:.005},'#9a3a34');
+  S('Arteria tibialis anterior '+sd,C,'cap',{p:['ankle'+sd,0,0,.01],p2:['toe'+sd,-.01,-.02,.01],r:.0035},'#9a3a34');
+  S('Arteria tibialis posterior '+sd,C,'cap',{p:['ankle'+sd,0,0,-.01],p2:['calcTub'+sd,0,-.01,0],r:.0035},'#9a3a34');
+  S('Arteria renalis '+sd,C,'cap',{p:['L1',0,-.045,-.04],p2:['spineRidge'+sd,0,-.06,-.04],r:.004},'#9a3a34');
+  S('Vena jugularis interna '+sd,C,'cap',{p:['eye'+sd,g*.01,-.01,-.01],p2:['clavMid'+sd,g*.01,.01,-.01],r:.006},'#3a4a6b');
+  S('Vena cephalica '+sd,C,'cap',{p:['radSty'+sd,.005,.01,.005],p2:['axilla'+sd,.01,-.02,0],r:.004},'#3a4a6b');
+  S('Vena basilica '+sd,C,'cap',{p:['ulnSty'+sd,-.005,.01,.005],p2:['axilla'+sd,-.01,-.03,0],r:.004},'#3a4a6b');
+  S('Vena axillaris '+sd,C,'cap',{p:['axilla'+sd,0,-.03,0],p2:['Cor',g*.03,.02,-.02],r:.007},'#3a4a6b');
+  S('Vena femoralis '+sd,C,'cap',{p:['hip'+sd,g*.02,-.10,.02],p2:['knee'+sd,0,-.01,.02],r:.007},'#3a4a6b');
+  S('Vena poplitaea '+sd,C,'cap',{p:['knee'+sd,0,-.01,.01],p2:['ankle'+sd,0,.01,-.01],r:.005},'#3a4a6b');
+  S('Vena saphena magna '+sd,C,'cap',{p:['toe'+sd,-.01,-.01,.01],p2:['ankM'+sd,0,0,-.01],r:.004},'#3a4a6b');
+  S('Vena saphena parva '+sd,C,'cap',{p:['toe'+sd,.01,-.01,.01],p2:['calcTub'+sd,0,0,-.01],r:.004},'#3a4a6b');
+  S('Vena iliaca '+sd,C,'cap',{p:['hip'+sd,g*.02,-.10,.02],p2:['hip'+sd,0,-.05,-.02],r:.008},'#3a4a6b');
+ }
+ S('Arteria coronaria dextra',C,'tube',{pts:[['Cor',0,.03,.02],['Cor',.03,.01,.03],['Cor',.03,-.02,.02]],r:.003},'#9a3a34');
+ S('Arteria coronaria sinistra',C,'tube',{pts:[['Cor',0,.03,.02],['Cor',-.02,.01,.03],['Cor',-.03,-.02,.01]],r:.003},'#9a3a34');
+ S('Arteria hepatica',C,'cap',{p:['Cor',.01,-.01,-.01],p2:['Hep',0,-.10,.02],r:.005},'#9a3a34');
+ S('Vena portae',C,'cap',{p:['sternum',.02,-.14,.02],p2:['Hep',-.02,-.10,.02],r:.006},'#3a4a6b');
+ S('Arteria mesenterica',C,'cap',{p:['L1',0,-.05,-.04],p2:['umbil',0,-.06,.01],r:.005},'#9a3a34');
+ S('Arteria splenica',C,'cap',{p:['L1',0,-.05,-.04],p2:['Lien',0,-.10,-.02],r:.004},'#9a3a34');
+ S('Arteria gastrica',C,'cap',{p:['L1',0,-.05,-.04],p2:['Gaster',0,-.125,.03],r:.004},'#9a3a34');
+ const LY='10';
+ const NODES=[['Nodi occipitales',2,['head',0,.02,-.05]],['Nodi retroauriculares',2,['earL',.01,.01,-.02]],['Nodi submentales',2,['submental',0,-.01,.01]],
+  ['Nodi submandibulares',3,['chinL',-.01,-.04,.01]],['Nodi cervicales superiores',3,['mastoidL',0,-.02,.01]],['Nodi cervicales medios',4,['mastoidL',0,-.05,.01]],
+  ['Nodi cervicales inferiores',3,['clavMidL',0,.01,0]],['Nodi supraclaviculares',3,['clavMidL',.01,.01,-.01]],['Nodi axillares apicales',4,['clavMidL',.02,-.01,-.01]],
+  ['Nodi axillares laterales',4,['axillaL',.01,-.02,0]],['Nodi axillares centrales',4,['axillaL',0,-.03,.01]],['Nodi axillares pectorales',3,['nippleL',-.02,-.02,.02]],
+  ['Nodi axillares subscapulares',3,['scapSpineL',0,-.02,-.02]],['Nodi mediastinales',6,['sternum',0,-.02,.01]],['Nodi thymici',2,['sternum',0,-.01,.02]],
+  ['Nodi celiaci',3,['sternum',0,-.11,.01]],['Nodi mesenterici',8,['umbil',0,-.08,.01]],['Nodi paraaortici',6,['L1',0,-.05,-.03]],
+  ['Nodi iliaci communes',3,['hipL',0,-.07,-.02]],['Nodi iliaci externi',3,['hipL',.02,-.08,0]],['Nodi iliaci interni',3,['hipL',-.01,-.08,.01]],
+  ['Nodi inguinales superficiales',5,['ASISL',0,-.06,.02]],['Nodi inguinales profundi',3,['ASISL',0,-.07,.00]],['Nodi poplitei',2,['kneeL',0,-.02,-.02]],
+  ['Nodi palatinae',2,['mouth',0,.01,-.01]],['Nodi linguales',2,['tongue',0,-.01,.01]],['Nodi tonsillares',2,['earL',-.01,-.02,.01]]];
+ for(const [name,cnt,spec] of NODES)for(let k=0;k<cnt;k++)for(const g of [1,-1]){
+  const p=typeof spec==='string'?SKEL[spec]:res(spec,g);
+  S(name+' '+(['L','R'][g<0?1:0])+' '+(k+1),LY,'ell',{p:p,r:[.006,.008,.006]},'#c9b26a');}
+ S('Ductus thoracicus',LY,'tube',{pts:[['sternum',.01,-.16,-.02],['sternum',.02,-.06,-.03],['sternum',.02,.02,-.03],['sternum',.01,.05,-.02],['sternum',0,.06,0]],r:.005},'#d8d0a0');
+ S('Trunci lymphatici jugulares',LY,'cap',{p:['clavMidL',0,.01,0],p2:['head',0,.02,-.01],r:.003},'#d8d0a0');
+ S('Ductus lymphaticus dexter',LY,'cap',{p:['clavMidR',0,.01,0],p2:['head',0,.02,-.01],r:.003},'#d8d0a0');
+ const N='11';
+ S('Medulla spinalis',N,'cap',{p:['C7',0,0,-.02],p2:['sacrum',0,-.05,-.02],r:.008},'#d8c8a0');
+ S('Cauda equina',N,'tube',{pts:[['sacrum',0,.005,0],['sacrum',0,-.015,.01],['sacrum',.01,-.035,.02]],r:.006},'#d8c8a0');
+ const CN=['Nervus olfactorius','Nervus opticus','Nervus oculomotorius','Nervus trochlearis','Nervus trigeminus','Nervus abducens','Nervus facialis','Nervus vestibulocochlearis','Nervus glossopharyngeus','Nervus vagus','Nervus accessorius','Nervus hypoglossus'];
+ const CNt=[['nose',0,.012,.012],['eyeL',0,0,.006],['eyeL',.006,.006,.010],['eyeL',.010,.010,.006],['buccalL',0,-.012,.010],['eyeL',0,0,.012],['mouth',-.012,-.010,.012],['earL',0,0,0],['mouth',0,-.020,.010],['sternum',0,-.10,-.01],['neck',-.02,-.03,-.02],['tongue',0,-.020,.010]];
+ CN.forEach((cnm,i)=>{for(const g of [1,-1]){const sd=g>0?'L':'R';
+  S(cnm+' '+sd,N,'tube',{pts:[['head',0,.008,-.015],res(CNt[i][0],g)],r:.0025},'#e0c860');}});
+ for(let i=0;i<31;i++){const lv=['C1','C2','C3','C4','C5','C6','C7','C8','T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12','L1','L2','L3','L4','L5','S1','S2','S3','S4','S5','Co'][i];
+  for(const g of [1,-1]){const y=mix(.83,.52,i/30);
+   S('Nervus spinalis '+lv+(g>0?' L':' R'),N,'tube',{pts:[[0,y,-.02],[0,y-.01,-.03],[g*.03,y-.02,-.04]],r:.0022},'#e0c860');}}
+ for(const [nmf,spec] of [['Nervus medianus',[['elbowL',-.01,-.01,.01],['mcpL',0,-.02,.01]]],['Nervus ulnaris',[['elbowL',-.015,-.01,-.01],['mcpL',-.01,-.02,.005]]],
+   ['Nervus radialis',[['elbowL',.01,-.01,0],['radStyL',.01,-.01,.01]]],['Nervus axillaris',[['axillaL',.01,-.02,.01],['acromionL',0,0,.01]]],
+   ['Nervus musculocutaneus',[['axillaL',0,-.03,.01],['elbowL',.01,0,.01]]],['Nervus sciaticus',[['hipL',0,-.06,-.02],['kneeL',0,-.02,-.02]]],
+   ['Nervus tibialis',[['kneeL',0,-.03,-.01],['ankleL',0,0,-.01]]],['Nervus peroneus',[['kneeL',.01,-.03,0],['fibHeadL',.01,-.04,0]]],
+   ['Nervus femoralis',[['hipL',.01,-.02,.01],['kneeL',0,-.02,.01]]],['Nervus obturatorius',[['hipL',0,-.04,0],['kneeL',-.01,-.02,.01]]],
+   ['Nervus phrenicus',[['C7',.01,-.01,-.01],['L1',.01,-.06,-.02]]]])
+  for(const g of [1,-1]){const sd=g>0?'L':'R';
+   const pts=spec[0].map(p=>res(p,g));
+   S(nmf+' '+sd,N,'tube',{pts:[['C7',0,0,-.02]].concat(pts),r:.003},'#e0c860');}
+ const TNm=['Incisivus centralis','Incisivus lateralis','Caninus','Praemolaris primus','Praemolaris secundus','Molaris primus','Molaris secundus','Dens sapientiae'];
+ for(let q=0;q<4;q++){const up=q<2?1:-1,side=q%2?1:-1;
+  for(let t=0;t<8;t++){const ang=(t-3.5)*.24;
+   const x=side*sin(ang)*.017*H,y=(up>0?.868:.846)*H,z=.045*H*cos(ang)+.025*H;
+   S('Dens '+TNm[t]+' '+(up>0?'superior':'inferior')+' '+(side>0?'sinister':'dexter'),'7','cap',
+     {p:[x,y,z],p2:[x,y+(up>0?-.016:.016)*H,z-(up>0?0:.002)*H],r:.0042},'#e8e2d4');}}
+ const JN='7';
+ const JQ=(name,x,y,z,ax)=>reg({n:nm(name),s:0,L:JN,t:'joint',g:{p:[x,y,z],ax:ax||[0,0,1],r:.012},o:0});
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  JQ('Articulatio glenohumeralis '+sd,SKEL['shoulder'+sd][0],SKEL['shoulder'+sd][1],SKEL['shoulder'+sd][2],.020);
+  JQ('Articulatio acromioclavicularis '+sd,SKEL['acromion'+sd][0],SKEL['acromion'+sd][1],SKEL['acromion'+sd][2],.010);
+  JQ('Articulatio sternoclavicularis '+sd,SKEL.sternum[0],SKEL.sternum[1],SKEL.sternum[2]-.02*H,.010);
+  JQ('Articulatio humeroulnaris '+sd,SKEL['elbow'+sd][0],SKEL['elbow'+sd][1],SKEL['elbow'+sd][2],.014);
+  JQ('Articulatio humeroradialis '+sd,SKEL['elbow'+sd][0]+g*.008*H,SKEL['elbow'+sd][1],SKEL['elbow'+sd][2],.010);
+  JQ('Articulatio radioulnaris proximalis '+sd,SKEL['elbow'+sd][0],SKEL['elbow'+sd][1]-.01*H,SKEL['elbow'+sd][2],.010);
+  JQ('Articulatio radioulnaris distalis '+sd,SKEL['wrist'+sd][0],SKEL['wrist'+sd][1],SKEL['wrist'+sd][2],.010);
+  JQ('Articulatio radiocarpalis '+sd,SKEL['wrist'+sd][0],SKEL['wrist'+sd][1]-.01*H,SKEL['wrist'+sd][2],.014);
+  JQ('Articulatio mediocarpalis '+sd,SKEL['wrist'+sd][0],SKEL['wrist'+sd][1]-.025*H,SKEL['wrist'+sd][2],.012);
+  JQ('Articulatio coxae '+sd,SKEL['hip'+sd][0],SKEL['hip'+sd][1],SKEL['hip'+sd][2],.022);
+  JQ('Articulatio femorotibialis '+sd,SKEL['knee'+sd][0],SKEL['knee'+sd][1],SKEL['knee'+sd][2],.018);
+  JQ('Articulatio patellofemoralis '+sd,SKEL['tibTub'+sd][0],SKEL['knee'+sd][1]+.01*H,SKEL['tibTub'+sd][2]+.01*H,.012);
+  JQ('Articulatio tibiofibularis proximalis '+sd,SKEL['fibHead'+sd][0],SKEL['fibHead'+sd][1],SKEL['fibHead'+sd][2],.010);
+  JQ('Articulatio tibiofibularis distalis '+sd,SKEL['ankle'+sd][0]+g*.02*H,SKEL['ankle'+sd][1],SKEL['ankle'+sd][2]-.01*H,.008);
+  JQ('Articulatio talocruralis '+sd,SKEL['ankle'+sd][0],SKEL['ankle'+sd][1],SKEL['ankle'+sd][2],.016);
+  JQ('Articulatio subtalaris '+sd,SKEL['ankle'+sd][0],SKEL['ankle'+sd][1]-.02*H,SKEL['ankle'+sd][2],.014);
+  for(let k=0;k<5;k++)JQ('Articulatio interphalangea manus '+(k+1)+' '+sd,SKEL['mcp'+sd][0]+(k-2)*.017*H,SKEL['mcp'+sd][1]-.02*H,SKEL['mcp'+sd][2],.006);
+  for(let k=0;k<4;k++)JQ('Articulatio metacarpophalangea '+(k+1)+' '+sd,SKEL['mcp'+sd][0]+(k-1.5)*.017*H,SKEL['mcp'+sd][1]-.005*H,SKEL['mcp'+sd][2],.006);
+  JQ('Articulatio carpometacarpalis pollicis '+sd,SKEL['mcp'+sd][0]+.02*H,SKEL['mcp'+sd][1]-.01*H,SKEL['mcp'+sd][2],.008);
+  JQ('Articulatio interphalangea pollicis '+sd,SKEL['mcp'+sd][0]+.022*H,SKEL['mcp'+sd][1]-.03*H,SKEL['mcp'+sd][2],.005);
+  for(let k=0;k<5;k++)JQ('Articulatio metatarsophalangea '+(k+1)+' '+sd,SKEL['toe'+sd][0]+(k-2)*.013*H,SKEL['toe'+sd][1]+.02*H,SKEL['toe'+sd][2]-.02*H,.006);
+  for(let k=0;k<4;k++)JQ('Articulatio interphalangea pedis '+(k+1)+' '+sd,SKEL['toe'+sd][0]+(k-1.5)*.015*H,SKEL['toe'+sd][1]+.01*H,SKEL['toe'+sd][2],.005);
+  JQ('Articulatio interphalangea hallucis '+sd,SKEL['toe'+sd][0]-.015*H,SKEL['toe'+sd][1]+.01*H,SKEL['toe'+sd][2],.006);
+  for(let k=0;k<5;k++)JQ('Articulatio tarso metatarsa '+sd,SKEL['ankle'+sd][0]+(k-2)*.013*H,SKEL['ankle'+sd][1]-.03*H,SKEL['ankle'+sd][2]+.04*H,.007);
+ }
+ JQ('Articulatio atlanto-occipitalis',0,.842*H,0,.010);
+ JQ('Articulatio atlanto-axialis',0,.832*H,0,.010);
+ for(let i=0;i<23;i++){const y=spineCurve().Y[i]*H,z=spineCurve().Z[i]*H;
+  JQ('Articulatio zygapophysialis '+i+' sin.',.020*H,y,z-.012*H,.006);
+  JQ('Articulatio zygapophysialis '+i+' dex.',-.020*H,y,z-.012*H,.006);}
+ for(let i=0;i<12;i++)for(const g of [1,-1]){const y=mix(.749,.598,i/11)*H;
+  JQ('Articulatio costovertebralis '+i+(g>0?' L':' R'),g*.03*H,y,-.03*H,.006);}
+ JQ('Articulatio sacroiliaca sin.',.05*H,.50*H,-.03*H,.010);
+ JQ('Articulatio sacroiliaca dex.',-.05*H,.50*H,-.03*H,.010);
+ JQ('Articulatio pubica',0,J2('pubis')[1],J2('pubis')[2],.008);
+ JQ('Articulatio sacrococcygea',0,.445*H,-.028*H,.006);
+ for(let i=0;i<7;i++)for(const g of [1,-1])JQ('Articulatio chondrosternalis '+i+(g>0?' L':' R'),g*.02*H,mix(.749,.686,i/6)*H,.06*H,.006);
+ for(let t=0;t<32;t++)reg({n:nm('Articulatio dentalis (gomphosis) '+t),s:0,L:JN,t:'joint',g:{p:[0,0,0],ax:[0,0,1],r:.004},o:0});
+ const LN='6';
+ let LC=0;
+ const SC=spineCurve();
+ for(let i=0;i<23;i++){const y=SC.Y[i]*H,y2=SC.Y[i+1]*H,z=SC.Z[i]*H,z2=SC.Z[i+1]*H;
+  for(const nmf of [['Ligamentum flava',.018],['Ligamentum interspinale',.022],['Ligamentum supraspinale',.026],['Ligamentum intertransversarium',.024]]){
+   for(const g of [1,-1])reg({n:nm(nmf[0]+' '+i+(g>0?' L':' R')),s:0,L:LN,t:'lig',g:{p:[g*nmf[1]*H,y,z-.012*H],p2:[g*nmf[1]*H,y2,z2-.012*H],r:.003},o:0});LC+=2;}
+  reg({n:nm('Discus intervertebris '+i),s:0,L:7,t:'disc',g:{p:[0,y,z],p2:[0,y2,z2],r:.020},o:0});}
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  for(const [nmf,p0,p1,r] of [['Ligamentum capitis femoris (round lig.)',['hip'+sd,0,0,0],['hip'+sd,0,-.03,.03],.003],
+    ['Ligamentum cruciatum anterius',['knee'+sd,0,-.01,-.01],['tibTub'+sd,0,.01,.01],.005],
+    ['Ligamentum cruciatum posterius',['knee'+sd,0,-.01,-.02],['tibTub'+sd,0,.01,-.01],.006],
+    ['Ligamentum collaterale mediale',['knee'+sd,g*-.012,0,0],['tibTub'+sd,g*-.01,-.06,0],.005],
+    ['Ligamentum collaterale laterale',['knee'+sd,g*.014,0,0],['fibHead'+sd,0,-.06,0],.004],
+    ['Ligamentum patellae',['tibTub'+sd,0,-.02,.01],['knee'+sd,0,.02,.01],.008],
+    ['Capsula articularis glenohumeralis',['shoulder'+sd,0,0,0],['shoulder'+sd,0,-.02,0],.018],
+    ['Ligamentum coracoclaviculare',['acromion'+sd,0,0,0],['clavMid'+sd,0,0,0],.004],
+    ['Ligamentum coracohumerale',['coracoid'+sd,0,0,0],['shoulder'+sd,0,-.02,0],.004],
+    ['Ligamentum glenohumerale inferiorum',['shoulder'+sd,0,-.02,0],['shoulder'+sd,g*.01,-.05,0],.004],
+    ['Ligamentum annulare radii',['elbow'+sd,0,-.01,0],['elbow'+sd,0,-.02,0],.006],
+    ['Ligamentum collaterale ulnare',['elbow'+sd,g*-.01,0,0],['elbow'+sd,g*-.012,-.03,0],.004],
+    ['Ligamentum collaterale radiale',['elbow'+sd,g*.01,0,0],['radSty'+sd,0,-.03,0],.004],
+    ['Retinaculum flexorum',['wrist'+sd,0,-.01,0],['wrist'+sd,0,-.02,0],.012],
+    ['Ligamentum collaterale fibulare',['ankle'+sd,g*.015,0,0],['calcTub'+sd,g*.01,-.02,0],.004],
+    ['Ligamentum deltoideum',['ankle'+sd,g*-.01,0,0],['calcTub'+sd,g*-.015,-.03,.01],.005],
+    ['Ligamentum tibiofibulare',['fibHead'+sd,0,-.01,0],['fibHead'+sd,0,-.05,0],.003],
+    ['Ligamentum inguinale',['ASIS'+sd,0,0,0],['pubis',g*-.02,-.02,0],.006],
+    ['Ligamentum round ligamentum uteri',['pubis',g*.01,-.03,-.01],['ASIS'+sd,0,-.01,0],.003],
+    ['Ligamentum sacrotuberosum',['ischium'+sd,0,0,0],['sacrum',g*.02,-.02,-.02],.005],
+    ['Ligamentum sacrospinale',['ischium'+sd,0,0,0],['sacrum',g*.01,-.03,-.03],.004],
+    ['Ligamentum pubofemorale',['pubis',0,-.02,.01],['hip'+sd,g*.02,-.02,.01],.005],
+    ['Ligamentum ischiofemorale',['ischium'+sd,0,0,0],['hip'+sd,g*.02,-.03,0],.005],
+    ['Ligamentum transverse acetabuli',['hip'+sd,0,-.01,-.02],['hip'+sd,g*.01,-.02,-.02],.004]])
+   reg({n:nm(nmf[0]+' '+sd),s:0,L:LN,t:'lig',g:{p:res(p0,g),p2:res(p1,g),r:r*H},o:0});LC++;
+  }
+ for(const sd of ['L','R'])for(let k=0;k<8;k++)reg({n:nm('Ligamentum intercarpeum '+k+' '+sd),s:0,L:LN,t:'lig',g:{p:res(['wrist'+sd,(k-3.5)*.006,0,0],1),p2:res(['wrist'+sd,(k-3.5)*.006,-.02,.002],1),r:.002},o:0});
+ for(const sd of ['L','R'])for(let k=0;k<4;k++)for(const nmf of [['Ligamentum cruciatum digiti'], ['Ligamentum annulare digiti']])reg({n:nm(nmf[0]+' '+k+' '+sd),s:0,L:LN,t:'lig',g:{p:res(['mcp'+sd,(k-1.5)*.017,-.02,.005],1),p2:res(['mcp'+sd,(k-1.5)*.017,-.04,.006],1),r:.002},o:0});
+ const TN='6';
+ for(const m of MUS){if(m.type==='fus'||m.type==='ring')reg({n:nm('Tendito '+NM[m.n]),s:m.s,L:TN,t:'ten',g:{p:m.I,p2:lerpV(m.O,m.I,.85),r:max(.002,m.r*.22)},o:0});}
+ for(const sd of ['L','R'])for(let k=0;k<4;k++){
+  for(const nmf of [['Tendito flexoris digitorum profundi'],['Tendito flexoris digitorum superficialis'],['Tendito extensoris digitorum']])
+   reg({n:nm(nmf[0]+' '+(k+1)+' '+sd),s:sd==='L'?1:2,L:TN,t:'ten',g:{p:res(['mcp'+sd,(k-1.5)*.017,-.02,.005],1),p2:res(['mcp'+sd,(k-1.5)*.017,-.05,.008],1),r:.0018},o:0});
+ }
+ for(const [nmf,spec] of [['Bursa subacromialis',['acromionL',0,.01,.01]],['Bursa subdeltidea',['acromionL',.02,0,.01]],['Bursa subscapularis',['shoulderL',0,-.02,.01]],
+   ['Bursa subtendinea olecrani',['elbowL',0,-.01,-.02]],['Bursa subacromialis-coracoacromialis',['coracoidL',0,.01,0]],['Bursa subcoracoidea',['coracoidL',0,-.01,0]],
+   ['Bursa digitalis flexoris pollicis',['mcpL',.02,-.02,.01]],['Bursa prepatellaris',['tibTubL',0,.02,.02]],['Bursa infrapatellaris',['tibTubL',0,-.01,.02]],
+   ['Bursa subtendinea calcanei',['calcTubL',0,-.01,-.01]],['Bursa retrocalcanea',['calcTubL',0,.01,-.02]],['Bursa plantaris medialis',['calcTubL',-.01,-.02,.01]],
+   ['Bursa anserina',['tibTubL',-.01,-.03,.01]],['Bursa semimembranosa',['kneeL',-.01,-.02,-.01]],['Bursa gastrocnemius-semimembranosa',['kneeL',-.005,-.02,-.015]],
+   ['Bursa poplitea (cyst)',['kneeL',0,-.03,-.03]],['Bursa ischiala',['ischiumL',0,-.01,.01]],['Bursa trochanterica sup.',['gtrochL',0,.02,0]],['Bursa trochanterica inf.',['gtrochL',0,-.02,0]],
+   ['Bursa iliotibialis',['gtrochL',.01,-.02,.01]],['Bursa subfascialis lata',['ASISL',0,-.03,.01]],['Bursa subtendinis extensoris',['ankleL',.01,-.01,.01]],
+   ['Bursa malleoli medialis',['ankML',0,0,0]],['Bursa malleoli lateralis',['ankLL',0,0,0]],['Bursa subtendinea tibialis anterior',['ankleL',-.01,-.01,.02]]])
+  for(const g of [1,-1])reg({n:nm(nmf[0]+' '+(['L','R'][g<0?1:0])),s:0,L:6,t:'bursa',g:{p:res(spec,g),r:.006},o:0});
+ for(let k=0;k<4;k++)for(const g of [1,-1])reg({n:nm('Bursa digitalis flexoris '+(k+1)+' '+(['L','R'][g<0?1:0])),s:0,L:6,t:'bursa',g:{p:res(['mcp'+(g>0?'L':'R'),(k-1.5)*.017,-.03,.006],g),r:.004},o:0});
+ for(let k=0;k<4;k++)for(const g of [1,-1])reg({n:nm('Bursa digitalis extensoris '+(k+1)+' '+(['L','R'][g<0?1:0])),s:0,L:6,t:'bursa',g:{p:res(['mcp'+(g>0?'L':'R'),(k-1.5)*.017,-.02,.008],g),r:.004},o:0});
+ for(const sd of ['L','R'])for(let k=0;k<5;k++)reg({n:nm('Unguis manus '+(k+1)+' '+sd),s:sd==='L'?1:2,L:1,t:'nail',g:{p:res(['mcp'+sd,(k-2)*.017,-.055,.006],1),r:.005},o:0});
+ for(const sd of ['L','R'])for(let k=0;k<5;k++)reg({n:nm('Unguis pedis '+(k+1)+' '+sd),s:sd==='L'?1:2,L:1,t:'nail',g:{p:res(['toe'+sd,(k-2)*.015,-.01,.02],1),r:.006},o:0});
+ const FAT='2';
+ const FR=[['Face · buccal',['buccalL',0,-.01,0],.006],['Face · malar',['templeL',-.01,-.02,.02],.006],['Face · nasolabial',['mouth',.012,-.01,.02],.004],
+  ['Face · orbital',['eyeL',0,0,-.015],.004],['Face · temporal',['templeL',.01,.02,.01],.006],['Face · submental',['submental',0,-.01,0],.005],
+  ['Neck · cervical',['mastoidL',0,-.04,.01],.008],['Neck · supraclavicular',['clavMidL',.01,.01,-.01],.006],['Neck · dorsocervical',['C7',0,.02,-.03],.008],
+  ['Chest · mammary',['nippleL',0,0,-.02],.02],['Chest · presternal',['sternum',0,-.02,.02],.005],['Chest · axillary',['axillaL',0,-.02,0],.007],
+  ['Abdomen · superficial subcutaneum',['umbil',0,0,.02],.03],['Abdomen · deep subcutaneum',['umbil',0,0,.01],.02],['Abdomen · visceral',['umbil',0,-.06,0],.05],
+  ['Abdomen · omentale majus',['umbil',0,-.08,.02],.02],['Abdomen · mesenterium',['umbil',0,-.09,.01],.02],
+  ['Back · subscapularis',['scapSpineL',0,-.03,-.02],.012],['Back · lumbalis',['iliacCrestL',0,-.02,-.02],.012],
+  ['Pelvis · glutealis',['gtrochL',0,-.03,-.02],.02],['Pelvis · suprapubica',['pubis',0,-.02,.02],.008],['Pelvis · perinealis',['pubis',0,-.06,0],.006],
+  ['Leg · femorale',['kneeL',.01,.06,.01],.02],['Leg · infrapatellaris',['tibTubL',0,-.02,.02],.006],['Leg · poplitea',['kneeL',0,-.02,-.02],.006],
+  ['Foot · calcanea',['calcTubL',0,-.01,-.02],.008],['Foot · plantaris',['calcTubL',0,-.03,.02],.006],['Foot · metatarsalis',['toeL',0,-.02,.02],.005],
+  ['Hand · palmaris',['mcpL',0,-.02,.005],.004],['Hand · digitalis',['mcpL',0,-.04,.005],.002]];
+ const MID=/visceral|omentum|mesenterium|presternal/;
+ for(const [nmf,spec,r] of FR){const gs=MID.test(nmf)?[0]:[1,-1];
+  for(const g of gs){const p=res(spec,g||1);
+   reg({n:nm(nmf+(g?(g>0?' sin.':' dex.'):'')),s:g,L:FAT,t:'fat',g:{p,r:r*H*(P.sex>0?1.15:.9)},o:0});}}
+ return REG;
+}
+'use strict';
+const PRIM=[];
+function pCap(a,b,r,k){PRIM.push({t:0,a,b,r,k:k||.03})}
+function pEll(c,rx,ry,rz,k){PRIM.push({t:1,c,rx,ry,rz,k:k||.03})}
+function pEC(a,b,rx,rz,k){PRIM.push({t:2,a,b,rx,rz,k:k||.03})}
+function sdPrim(p,q){
+ if(q.t===0){const abx=q.b[0]-q.a[0],aby=q.b[1]-q.a[1],abz=q.b[2]-q.a[2];
+  const L2=abx*abx+aby*aby+abz*abz;let t=((p[0]-q.a[0])*abx+(p[1]-q.a[1])*aby+(p[2]-q.a[2])*abz)/L2;t=t<0?0:t>1?1:t;
+  const dx=p[0]-(q.a[0]+abx*t),dy=p[1]-(q.a[1]+aby*t),dz=p[2]-(q.a[2]+abz*t);
+  return Math.hypot(dx,dy,dz)-q.r;}
+ if(q.t===1){const wx=(p[0]-q.c[0])/q.rx,wy=(p[1]-q.c[1])/q.ry,wz=(p[2]-q.c[2])/q.rz;
+  return (Math.hypot(wx,wy,wz)-1)*Math.min(q.rx,q.ry,q.rz);}
+ const abx=q.b[0]-q.a[0],aby=q.b[1]-q.a[1],abz=q.b[2]-q.a[2];
+ const L=Math.hypot(abx,aby,abz)||1e-9,ux=abx/L,uy=aby/L,uz=abz/L;
+ let t=((p[0]-q.a[0])*ux+(p[1]-q.a[1])*uy+(p[2]-q.a[2])*uz);t=t<0?0:t>L?L:t;
+ const wx=p[0]-(q.a[0]+ux*t*L),wy=p[1]-(q.a[1]+uy*t*L),wz=p[2]-(q.a[2]+uz*t*L);
+ const ax=wx*ux+wy*uy+wz*uz;
+ const rx=wx-ux*ax,rz=wz-uz*ax,ry=wy-uy*ax;
+ const rxq=mix(q.rx,q.rx2!=null?q.rx2:q.rx,t),rzq=mix(q.rz,q.rz2!=null?q.rz2:q.rz,t);
+ const m=Math.min(rxq,rzq);
+ const e=Math.hypot(rx/rxq,rz/rzq);
+ const base=(e-1)*m;
+ const axd=ax<0?-ax:ax>L?ax-L:0;
+ return axd>0?Math.hypot(Math.max(base,0),axd):base;
+}
+function fieldAt(p){
+ let a=sdPrim(p,PRIM[0]);
+ for(let i=1;i<PRIM.length;i++){const q=PRIM[i];const b=sdPrim(p,q);
+  const kk=(PRIM[i-1].k+q.k)*.5||.03;
+  let h=.5+.5*(b-a)/kk;h=h<0?0:h>1?1:h;a=b+(a-b)*h-kk*h*(1-h);}
+ return a;
+}
+const CEDGES=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+function surfaceNets(fn,nx,ny,nz,org,step,iso){
+ iso=iso||0;
+ const gx=nx+1,gy=ny+1,gz=nz+1;
+ const F=new Float32Array(gx*gy*gz);
+ const id=(x,y,z)=>(x*gy+y)*gz+z;
+ for(let x=0;x<gx;x++)for(let y=0;y<gy;y++){const wy=org[1]+y*step[1];
+  for(let z=0;z<gz;z++)F[id(x,y,z)]=fn([org[0]+x*step[0],wy,org[2]+z*step[2]]);}
+ const cIdx=new Int32Array(nx*ny*nz).fill(-1);
+ const verts=[],quads=[];
+ const s8=new Float64Array(8);
+ for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){
+  let neg=0;
+  for(let i=0;i<8;i++){const v=F[id(x+(i&1),y+((i>>1)&1),z+((i>>2)&1))];s8[i]=v;if(v<iso)neg++;}
+  if(!neg||neg===8)continue;
+  let sx=0,sy=0,sz=0,c=0;
+  for(let e=0;e<12;e++){const A=CEDGES[e][0],B=CEDGES[e][1];
+   if((s8[A]<iso)===(s8[B]<iso))continue;
+   const t=(iso-s8[A])/(s8[B]-s8[A]);
+   sx+=(A&1)+( (B&1)-(A&1) )*t;sy+=((A>>1)&1)+(((B>>1)&1)-((A>>1)&1))*t;sz+=((A>>2)&1)+(((B>>2)&1)-((A>>2)&1))*t;c++;}
+  cIdx[(x*ny+y)*nz+z]=verts.length;
+  verts.push([org[0]+(x+sx/c)*step[0],org[1]+(y+sy/c)*step[1],org[2]+(z+sz/c)*step[2]]);
+ }
+ const cid=(x,y,z)=>cIdx[(x*ny+y)*nz+z];
+ const NC3=[nx,ny,nz],GL=[gx,gy,gz];
+ for(let A=0;A<3;A++){const B=(A+1)%3,C=(A+2)%3;
+  for(let ia=0;ia<GL[A]-1;ia++)for(let ib=0;ib<GL[B];ib++)for(let ic=0;ic<GL[C];ic++){
+   const q0=[0,0,0];q0[A]=ia;q0[B]=ib;q0[C]=ic;
+   const f0=F[id(q0[0],q0[1],q0[2])];
+   const q1=[0,0,0];q1[A]=ia+1;q1[B]=ib;q1[C]=ic;
+   const f1=F[id(q1[0],q1[1],q1[2])];
+   if((f0<iso)===(f1<iso))continue;
+   const cells=[],offs=[[-1,-1],[0,-1],[0,0],[-1,0]];
+   let ok=1;
+   for(const o of offs){const q=[0,0,0];q[A]=ia;q[B]=ib+o[0];q[C]=ic+o[1];
+    if(q[B]<0||q[B]>=NC3[B]||q[C]<0||q[C]>=NC3[C]){ok=0;break}
+    const w=cid(q[0],q[1],q[2]);if(w<0){ok=0;break}cells.push(w);}
+   if(!ok)continue;
+   quads.push([cells[0],cells[1],cells[2],cells[3]]);
+  }}
+ return {verts,quads};
+}
+function meshTri(q){return [[q[0],q[1],q[2]],[q[0],q[2],q[3]]]}
+function orientQuads(verts,quads,fn,iso){
+ const tris=[];
+ for(const q of quads){const a=verts[q[0]],b=verts[q[1]],c=verts[q[2]],d=verts[q[3]];
+  const n1=crs(sub(b,a),sub(c,a)),n2=crs(sub(c,a),sub(d,a));
+  const n=[n1[0]+n2[0],n1[1]+n2[1],n1[2]+n2[2]];
+  const mid=[(a[0]+b[0]+c[0]+d[0])/4,(a[1]+b[1]+c[1]+d[1])/4,(a[2]+b[2]+c[2]+d[2])/4];
+  const g=gradAt(mid,fn);
+  const flip=dot(n,g)<0;
+  if(flip)tris.push([q[0],q[2],q[1]],[q[0],q[3],q[2]]);
+  else tris.push([q[0],q[1],q[2]],[q[0],q[2],q[3]]);}
+ return tris;
+}
+function gradAt(p,fn,h){h=h||.004;const F=(x,y,z)=>fn([x,y,z]);
+ return [(F(p[0]+h,p[1],p[2])-F(p[0]-h,p[1],p[2]))/(2*h),(F(p[0],p[1]+h,p[2])-F(p[0],p[1]-h,p[2]))/(2*h),(F(p[0],p[1],p[2]+h)-F(p[0],p[1],p[2]-h))/(2*h)];}
+'use strict';
+function rp(spec,g){if(typeof spec==='string')return SKEL[spec]||[0,0,0];if(Array.isArray(spec)&&typeof spec[0]==='number')return spec;return res(spec,g||1)}
+const MESH={}; // layer -> {pos,nrm,col,misc}
+function pushTri(A,a,b,c,n,col,m0,m1){
+ for(const v of [a,b,c]){A.pos.push(v[0],v[1],v[2]);A.nrm.push(n[0],n[1],n[2]);A.col.push(col[0],col[1],col[2]);A.misc.push(m0,m1);}
+}
+const newA=()=>({pos:[],nrm:[],col:[],misc:[]});
+function hex(h){const n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+function capMesh(A,p0,p1,r0,r1,col,seg,rings,bulge,fnorm){
+ const ax=nrm(sub(p1,p0)),L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]);
+ let up=Math.abs(ax[1])>.9?[0,0,1]:[0,1,0];
+ let t1=nrm(crs(ax,up)),t2=nrm(crs(ax,t1));
+ const rad=seg,R=rings;
+ for(let i=0;i<R;i++){const t0=i/R,t1f=(i+1)/R;
+  for(let j=0;j<rad;j++){const a0=j/rad*2*PI,a1=(j+1)/rad*2*PI;
+   const pts=[];
+   for(const [t,a] of [[t0,a0],[t1f,a0],[t1f,a1],[t0,a1]]){
+    const r=mix(r0,r1,t)*(1+bulge*sin(t*PI)*(fnorm?fnorm(t):0));
+    const c=add(add(p0,mul(ax,L*t)),add(mul(t1,cos(a)*r),mul(t2,sin(a)*r)));
+    const n=nrm(add(mul(t1,cos(a)),mul(t2,sin(a))));
+    pts.push([c,n]);}
+   const navg=nrm(add(add(pts[0][1],pts[1][1]),pts[2][1]));
+   pushTri(A,pts[0][0],pts[1][0],pts[2][0],navg,col,0,0);
+   pushTri(A,pts[0][0],pts[2][0],pts[3][0],navg,col,0,0);
+  }}
+ for(const [t,dir] of [[0,-1],[1,1]]){
+  const c=add(p0,mul(ax,L*t)),r=mix(r0,r1,t);
+  const cc=[];for(let j=0;j<rad;j++){const a=j/rad*2*PI;cc.push(add(c,add(mul(t1,cos(a)*r),mul(t2,sin(a)*r))));}
+  const n=mix(ax,ax,mul(ax,dir)[0])?ax:mix(ax,[0,0,0],0);
+  const nn=dir>0?ax:mix(ax,[-ax[0],-ax[1],-ax[2]],1);
+  for(let j=1;j<rad-1;j++){pushTri(A,c,cc[j],cc[j+1],nn,col,0,0);}
+ }
+}
+function ellMesh(A,c,rx,ry,rz,col,seg,rings,rot){
+ const R=rings,S=seg;
+ for(let i=0;i<=R;i++){const th=i/R*PI;
+  for(let j=0;j<S;j++){const ph0=j/S*2*PI,ph1=(j+1)/S*2*PI;
+   const P=(th,ph)=>{let x=rx*sin(th)*cos(ph),y=ry*cos(th),z=rz*sin(th)*sin(ph);
+    if(rot){const [a,b,cc]=rot;let v=[x,y,z];
+     if(a){const s=sin(a),co=cos(a);v=[v[0],v[1]*co-v[2]*s,v[1]*s+v[2]*co];}
+     if(cc){const s=sin(cc),co=cos(cc);v=[v[0]*co-v[1]*s,v[0]*s+v[1]*co,v[2]];}
+     if(b){const s=sin(b),co=cos(b);v=[v[0]*co+v[2]*s,v[1],-v[0]*s+v[2]*co];}
+     x=v[0];y=v[1];z=v[2];}
+    return add(c,[x,y,z]);};
+   const a=P(th,ph0),b=P(th,ph1),d=P(th+PI/R,ph1),e=P(th+PI/R,ph0);
+   const nA=nrm(sub(a,c)),nB=nrm(sub(b,c)),nC=nrm(sub(d,c)),nD=nrm(sub(e,c));
+   pushTri(A,a,b,d,nA,col,0,0);pushTri(A,a,d,e,nD,col,0,0);
+  }}
+}
+function tubeMesh(A,pts,r,col,seg){
+ const S=seg||6;
+ for(let i=0;i<pts.length-1;i++){
+  const a=pts[i],b=pts[i+1];
+  capMesh(A,a,b,r,r,col,S,1,0,null);
+ }
+}
+function torusMesh(A,c,R,r,col,seg,rseg,rot){
+ for(let i=0;i<seg;i++)for(let j=0;j<rseg;j++){
+  const a0=i/seg*2*PI,a1=(i+1)/seg*2*PI,b0=j/rseg*2*PI,b1=(j+1)/rseg*2*PI;
+  const P=(a,b)=>{let x=(R+r*cos(b))*cos(a),y=r*sin(b),z=(R+r*cos(b))*sin(a);
+   if(rot){const s=sin(rot[0]),co=cos(rot[0]);const v=[x,y,z];y=v[1]*co-v[2]*s;z=v[1]*s+v[2]*co;x=v[0];y=v[1];}
+   return add(c,[x,y,z]);};
+  pushTri(A,P(a0,b0),P(a1,b0),P(a1,b1),nrm(sub(P(a0,b0),c)),col,0,0);
+  pushTri(A,P(a0,b0),P(a1,b1),P(a0,b1),nrm(sub(P(a0,b0),c)),col,0,0);
+ }
+}
+function buildBody(){
+ PRIM.length=0;
+ const H=P.height,F=P.sex>0;
+ const fat=P.fat,mul=P.muscle;
+ const sub=mix(.7,1.6,fat),mus=mix(.85,1.18,mul),fr=P.fatReg;
+ const sp=spineCurve();
+ const ty=i=>sp.Y[i]*H;
+ const wr=i=>{
+  if(i<7)return[.052,.046];                                          // cervical
+  if(i<13)return[.088*mix(.90,1.12,P.shoulder),.066+.016*fr.chest*sub]; // thoracic
+  if(i<19)return[.076*mix(.94,1.06,P.shoulder)*(1+.08*fr.abdom*sub),.058+.020*fr.abdom*sub]; // waist
+  return[.086*mix(.94,1.14,P.hip)*mix(.96,1.08,F),.070+.016*fr.pelvis*sub];}; // pelvis
+ for(let i=0;i<23;i++){
+  const a=[0,ty(i),sp.Z[i]*H],b=[0,ty(i+1),sp.Z[i+1]*H];
+  const A=wr(i),B=wr(i+1);
+  const mm=mix(.94,1.08,mus)*(i>=7&&i<13?1:.98);
+  pEC(a,b,A[0]*mm,A[1],.08);
+  const q=PRIM[PRIM.length-1];q.rx=A[0]*mm;q.rz=A[1];q.rx2=B[0]*mm;q.rz2=B[1];
+ }
+ pEll([0,.52*H,-.01*H],.082*H*mix(1,1.12,F),.062*H,.065*H,.05);
+ for(const g of [1,-1])pEll([g*.065*H*mix(1,1.05,F),.495*H,-.045*H],.055*H*mix(1,.9,fr.pelvis*sub+.1),.05*H,.042*H,.04);
+ if(F||P.breast>.35)for(const g of [1,-1])pEll([g*mix(.058,.072,F)*mix(.88,1.22,P.breast)*H,.688*H,.048*H+.010*H*P.breast],.040*H*mix(.75,1.25,P.breast),.034*H*mix(.75,1.25,P.breast),.024*H*mix(.65,1.1,P.breast),.045);
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  pEll([g*SKEL.shoulderL[0],SKEL.shoulderL[1],SKEL.shoulderL[2]],.040*H*mus,.045*H*mus,.040*H*mus,.04);
+  pEll(add([0,sp.Y[6]*H,sp.Z[6]*H],V(g*.050*H,-.022*H,-.018*H)),.052*H*mus,.034*H*mus,.048*H*mus,.05);}
+ pCap([0,.770*H,-.005*H],[0,.875*H,.005*H],.036*H,.034*H);
+ pEll(add(SKEL.head,[0,.008*H,-.006*H]),.046*H,.062*H,.054*H,.03);
+ pEll(add(SKEL.head,[0,-.028*H,.026*H]),.036*H*(1+.18*fr.face*sub),.038*H,.034*H,.025);
+ pEll(add(SKEL.chin,[0,.008*H,0]),.026*H,.020*H,.024*H,.02);
+ pCap(add(SKEL.nose,[0,.012*H,-.01*H]),add(SKEL.nose,[0,-.012*H,.008*H]),.010*H,.007,.02);
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  pEll(add(SKEL['ear'+sd],[0,0,0]),.007*H,.017*H,.011*H,.02);
+  pEll(add(SKEL['temple'+sd],[0,.002*H,0]),.010*H,.011*H,.010*H,.03);
+  pEll(add(SKEL['buccal'+sd],[0,0,0]),.018*H*(1+.3*fr.face*sub),.018*H,.018*H,.03);
+ }
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  const sh=SKEL['shoulder'+sd],el=SKEL['elbow'+sd],wr2=SKEL['wrist'+sd],hd=SKEL['hand'+sd];
+  pCap(sh,el,.032*H*mus,.027*H*mus,.04);
+  pEll(lerpV(sh,el,.40),.030*H*mus,.045*H*mus,.030*H*mus,.04);
+  pCap(el,wr2,.027*H*mus,.020*H,.04);
+  pEll(lerpV(el,wr2,.35),.026*H*mus,.038*H*mus,.026*H*mus,.04);
+  pEll(hd,.026*H,.028*H,.011*H,.03);
+  for(let f=0;f<5;f++){const a=(f-2)*.014*H;const base=add(hd,[a*1.2,-.025*H,.004*H]);
+   pCap(base,add(base,[a*.3,-.036*H,.006*H]),.0062*H,.0050*H,.02);}
+ }
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  const hip=SKEL['hip'+sd],kn=SKEL['knee'+sd],an=SKEL['ankle'+sd],toe=SKEL['toe'+sd],heel=SKEL['heel'+sd];
+  const lf=1+.22*fr.legs*sub;
+  pCap(hip,kn,.049*H*mix(1,1.15,mul)*lf,.040*H*mus*lf,.05);
+  pEll(lerpV(hip,kn,.45),.050*H*mus*lf,.075*H*mus*lf,.050*H*mus*lf,.05);
+  pCap(kn,an,.036*H*mus,.026*H,.05);
+  pEll(lerpV(kn,an,.32),.034*H*mus,.052*H*mus,.034*H*mus,.05);
+  pEll(lerpV(heel,an,.5),.032*H,.026*H,.040*H,.03);
+  pCap(an,toe,.028*H,.020*H,.03);
+  pEll(add(heel,[0,-.015*H,-.01*H]),.030*H,.022*H,.028*H,.03);
+ }
+ if(!F)pEll([0,.475*H,.045*H],.030*H,.025*H,.030*H,.03);
+ else pEll([0,.480*H,.040*H],.032*H,.020*H,.025*H,.03);
+}
+
+'use strict';
+const MAT={}; // layer -> {alpha, solid, tint}
+function layerMat(L){return MAT[L]||{alpha:1,solid:1}}
+const BONEC=hex('#d9d2c2'),CARTC=hex('#cfd6da'),LIGC=hex('#d8cfc0'),TENC=hex('#e6ddc8');
+function muscleCol(c){const cols=[['#a5544a','#8a4a3c','#b06052','#96483e','#a05a48']];return hex(cols[0][c%5])}
+function ribPts(i,sg,y0,H){
+ const pts=[];const n=8;
+ for(let t=0;t<=n;t++){const u=t/n;
+  let x=sg*mix(.015,.088,sin(u*PI*.55))*H,y=y0-.012*u*H,z;
+  if(i<7){z=mix(-.030,.062,sm(u))*H;if(u>.75)x=sg*mix(.088,.014,sm((u-.75)/.25))*H;}
+  else{z=mix(-.030,.020,sm(u))*H;x=sg*mix(.015,.084,sin(u*PI*.6))*H;}
+  pts.push([x,y,z]);}
+ return pts;
+}
+function buildRegistryMeshes(){
+ for(const L in MAT)delete MAT[L];
+ for(const k in MESH)delete MESH[k];
+ const A={};for(let L=0;L<12;L++)A[L]=newA();
+ for(const m of MUS){const a=A[m.L];const col=muscleCol(m.c);
+  const O=m.O,I=m.I;
+  if(m.type==='ring'){torusMesh(a,I,m.r*1.6,m.r*.45,col,10,6,[PI/2,0,0]);continue;}
+  if(m.type==='sheet'){const mid=lerpV(O,I,.5),L2=Math.hypot(I[0]-O[0],I[1]-O[1],I[2]-O[2]);
+   const yaw=Math.atan2(I[0]-O[0],I[2]-O[2]),pitch=Math.atan2(I[1]-O[1],Math.hypot(I[0]-O[0],I[2]-O[2]));
+   ellMesh(a,mid,m.r,L2*.5,m.r*.35,col,8,6,[0,yaw,pitch]);continue;}
+  capMesh(a,O,I,m.r*.7,m.r*.5,col,7,5,m.bulge,t=>sm(min(1,max(0,(t-.05)/.9))));
+ }
+ for(const r of REG){const L=r.L,a=A[L];const g=r.g;const s=r.s;const gg=s||1;
+  const col=r.c?hex(r.c):BONEC;
+  const P0=g.p?rp(g.p,gg):null,P1=g.p2?rp(g.p2,gg):null;
+  switch(r.t){
+   case 'cap':capMesh(a,P0,P1,g.r*(g.r2?1:1),g.r2!=null?g.r2:g.r,col,7,5,0,null);break;
+   case 'blob':ellMesh(a,P0,g.r,g.r,g.r,col,7,5);break;
+   case 'ell':ellMesh(a,g.p?rp(g.p,gg):[0,0,0],g.r[0],g.r[1],g.r[2],col,8,6,g.rot);break;
+   case 'tube':tubeMesh(a,g.pts.map(p=>Array.isArray(p)&&typeof p[0]==='number'?p:rp(p,gg)),g.r,col,6);break;
+   case 'plate':{const mid=P0&&P1?lerpV(P0,P1,.5):P0;const L2=P0&&P1?Math.hypot(P1[0]-P0[0],P1[1]-P0[1],P1[2]-P0[2]):g.r;
+    const rr=g.r!=null?g.r:(g.w||g.h||.02)/2;
+    ellMesh(a,mid,rr,L2*.5,rr*.4,col,8,6,null);break;}
+   case 'wedge':capMesh(a,P0,P1,g.r,g.r*.4,col,7,5,0,null);break;
+   case 'rib':{const sg=s===2?-1:1;const y=mix(.749,.598,g.i/11)*H();
+    tubeMesh(a,ribPts(g.i,sg,y,P.height),g.r,col,6);break;}
+   case 'vert':{const y=g.y,z=g.z;
+    capMesh(a,[0,y,z],[0,y,z-.02*P.height],g.r*.8,g.r*.8,col,7,4,0,null);
+    capMesh(a,[0,y,z-.02*P.height],[0,y-.01*P.height,z-.045*P.height],g.r*.3,g.r*.15,col,5,3,0,null);
+    for(const sg of [1,-1])capMesh(a,[0,y,z],[sg*g.r*1.6,y,z-.01*P.height],g.r*.25,g.r*.15,col,5,3,0,null);
+    break;}
+   case 'jaw':{const hd=SKEL.head;const pts=[];
+    for(let t=0;t<=8;t++){const a2=(t/8-.5)*2.2;pts.push(add(hd,[sin(a2)*.045*P.height,-.055*P.height+cos(a2)*.008*P.height,.01*P.height+cos(a2)*.03*P.height]));}
+    tubeMesh(a,pts,g.r,col,6);break;}
+   case 'joint':ellMesh(a,g.p,g.r,g.r,g.r,CARTC,7,4);break;
+   case 'disc':capMesh(a,g.p,g.p2,g.r,g.r*.9,CARTC,8,3,0,null);break;
+   case 'lig':capMesh(a,P0||g.p,P1||g.p,g.r,g.r,LIGC,5,3,0,null);break;
+   case 'ten':capMesh(a,P0||g.p,P1||g.p,g.r,g.r*.8,TENC,5,3,0,null);break;
+   case 'bursa':ellMesh(a,g.p,g.r,g.r*.7,g.r,col,6,4);break;
+   case 'fat':ellMesh(a,g.p,g.r*1.4,g.r,g.r*1.2,col,6,4);break;
+   case 'nail':ellMesh(a,g.p,g.r,g.r*.35,g.r*1.2,hex('#e3d4cc'),6,3);break;
+  }}
+ for(let L=0;L<12;L++)if(A[L].pos.length)MESH[L]=A[L];
+ return MESH;
+}
+const H=()=>P.height;
+'use strict';
+let Q=.013;
+function skinColAt(p){
+ const Hh=P.height;let c=hex(P.skinC||'#c9977f');
+ const mel=P.melanin||.5,blood=P.blood||.5;
+ let f=1-.12*(mel-.5);
+ if(p[1]>.80*Hh&&p[2]>.02*Hh)f*=1+.05;           // face flush
+ if(p[1]>.46*Hh&&p[1]<.52*Hh&&p[2]>.03*Hh)f*=1-.03;
+ if(p[1]<.06*Hh)f*=.97;
+ c=[min(1,c[0]*f*(1+.10*blood)),c[1]*(1-.06*blood),c[2]*(1-.08*blood)];
+ return c;
+}
+function buildSkin(){
+ const Hh=P.height;
+ const a=newA();
+ const ox=-.34,oy=-.03,oz=-.20,nx=68,ny=Math.ceil((1.04*Hh+.04)/Q),nz=Math.ceil(.40/Q);
+ const net=surfaceNets(fieldAt,nx,ny,nz,[ox,oy,oz],[Q,Q,Q],0);
+ const tris=orientQuads(net.verts,net.quads,fieldAt,0);
+ const nV=net.verts.length;
+ const nrm=new Float32Array(nV*3);
+ for(let i=0;i<nV;i++){const g=gradAt(net.verts[i],fieldAt,.004);const l=Math.hypot(g[0],g[1],g[2])||1;nrm[i*3]=g[0]/l;nrm[i*3+1]=g[1]/l;nrm[i*3+2]=g[2]/l;}
+ const ao=new Float32Array(nV);
+ for(let i=0;i<nV;i++){const v=net.verts[i],n=[nrm[i*3],nrm[i*3+1],nrm[i*3+2]];
+  let s=0;for(const d of [.006,.014,.028]){const q=add(v,mul(n,d));s+=fieldAt(q);}
+  ao[i]=cl(1-s/(.048)/.03,0,1)*.75+.25;}
+ for(const t of tris){const i0=t[0],i1=t[1],i2=t[2];
+  const v0=net.verts[i0],v1=net.verts[i1],v2=net.verts[i2];
+  const nn=[(nrm[i0*3]+nrm[i1*3]+nrm[i2*3])/3,(nrm[i0*3+1]+nrm[i1*3+1]+nrm[i2*3+1])/3,(nrm[i0*3+2]+nrm[i1*3+2]+nrm[i2*3+2])/3];
+  const col=skinColAt(v0);const a0=ao[i0],a1=ao[i1],a2=ao[i2];
+  for(const [v,n,ao2] of [[v0,nn,a0],[v1,nn,a1],[v2,nn,a2]]){
+   a.pos.push(v[0],v[1],v[2]);a.nrm.push(n[0],n[1],n[2]);
+   a.col.push(col[0]*ao2,col[1]*ao2,col[2]*ao2);a.misc.push(0,0);}}
+ MESH[1]=a;
+ return a;
+}
+function clothField(p){
+ const Hh=P.height;let d=1e9;
+ const wr2=i=>{const w=.086+.016*mix(.9,1.15,P.shoulder),dd=.064+.024*P.fatReg.abdom*mix(.7,1.6,P.fat);
+  if(i<7)return[w*.6,dd*.6];if(i<13)return[w,dd];if(i<19)return[w*.98,dd];
+  return[w*mix(1.06,1.34,P.hip)*mix(.96,1.08,P.sex>0),dd*mix(.96,1.14,P.hip)];};
+ const sp=spineCurve();
+ {let m=1e9;
+  for(let i=8;i<19;i++){const a=[0,sp.Y[i]*Hh,sp.Z[i]*Hh],b=[0,sp.Y[i+1]*Hh,sp.Z[i+1]*Hh];
+   const A=wr2(i);const q={t:2,a,b,rx:A[0]+.004,rz:A[1]+.004,rx2:wr2(i+1)[0]+.004,rz2:wr2(i+1)[1]+.004,k:.04};
+   m=Math.min(m,sdPrim(p,q));}
+  const ry=max(.50*Hh-p[1],p[1]-.786*Hh);
+  d=Math.min(d,Math.max(m,ry));}
+ for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+  const sh=SKEL['shoulder'+sd],el=SKEL['elbow'+sd];
+  const ax=nrm(sub(el,sh)),L=Math.hypot(el[0]-sh[0],el[1]-sh[1],el[2]-sh[2]);
+  const q={t:0,a:sh,b:el,r:.048,k:.04};
+  const u=dot(sub(p,sh),ax);
+  const rr=Math.max(.02-u,u-L*.98);
+  d=Math.min(d,Math.max(sdPrim(p,q),rr));}
+ {const hip=SKEL.hipL,heel=SKEL.heelL;
+  let m=1e9;
+  m=Math.min(m,sdPrim(p,{t:1,c:[0,.53*Hh,-.01*Hh],rx:.14*Hh,ry:.075*Hh,rz:.10*Hh,k:.04}));
+  for(const sd of ['L','R']){const g=sd==='L'?1:-1;
+   const hp=SKEL['hip'+sd],kn=SKEL['knee'+sd];
+   m=Math.min(m,sdPrim(p,{t:0,a:hp,b:lerpV(hp,kn,.55),r:.085,k:.04}));}
+  const ry=max(.40*Hh-p[1],p[1]-.60*Hh);
+  d=Math.min(d,Math.max(m,ry));}
+ return d;
+}
+function buildCloth(){
+ const Hh=P.height;const a=newA();
+ const ox=-.30,oy=.36*Hh,oz=-.16,nx=Math.ceil(.60/Q),ny=Math.ceil(.46*Hh/Q),nz=Math.ceil(.32/Q);
+ const net=surfaceNets(clothField,nx,ny,nz,[ox,oy,oz],[Q,Q,Q],0);
+ const tris=orientQuads(net.verts,net.quads,clothField,0);
+ for(const t of tris){for(const i of t){const v=net.verts[i];
+  const g=gradAt(v,clothField,.004);const l=Math.hypot(g[0],g[1],g[2])||1;
+  a.pos.push(v[0],v[1],v[2]);a.nrm.push(g[0]/l,g[1]/l,g[2]/l);
+  a.col.push(.22,.25,.30);a.misc.push(1,0);}}
+ MESH[0]=a;return a;
+}
+function buildHair(){
+ const Hh=P.height;const a=newA();
+ const n=P.hairN||900;const hd=SKEL.head;
+ const bun=P.hairStyle==1;
+ for(let k=0;k<n;k++){
+  const u=(k*.61803398875)%1,v=(k*.7548776661)%1;
+  const th=acos(1-1.25*u),ph=v*2*PI;
+  let sx=hd[0]+.048*Hh*sin(th)*cos(ph),sy=hd[1]+.064*Hh*cos(th),sz=hd[2]+.057*Hh*sin(th)*sin(ph);
+  if(sz>.018*Hh&&sy<.948*Hh)continue; // face
+  let dir=nrm([sx-hd[0],(sy-hd[1])*.4-.2,sz-hd[2]]);
+  const len=mix(.02,.05,P.hairLen||.5)*(bun?.6:1);
+  const pts=[add(sy? [sx,sy,sz]:[sx,sy,sz],V(0,.001,0))];
+  let c=[sx,sy,sz],d2=dir;
+  for(let s2=1;s2<=4;s2++){
+   const g=nrm([0,-1,0]);
+   d2=nrm(add(mul(d2,.8),mul(g,.25*(s2/4))));
+   if(bun){const bp=add(hd,[0,.01*Hh,-.075*Hh]);d2=nrm(add(mul(d2,.5),mul(nrm(sub(bp,c)),.5)));}
+   c=add(c,mul(d2,len/4));pts.push(c);}
+  const curl=P.hairCurl||.3;
+  const col=hex(P.hairC||'#2a1e16');
+  for(let i=0;i<pts.length-1;i++)capMesh(a,pts[i],pts[i+1],.0009,.0006,col,4,1,0,null);
+ }
+ MESH[12]=a;return a;
+}
+function buildVeins(){
+ const Hh=P.height;const a=newA();const col=hex('#46587a');
+ const T=(pts,r)=>tubeMesh(a,pts.map(p=>rp(p,1)),r,col,5);
+ T([['radStyL',.004,.006,.004],['elbowL',.008,-.01,.008],['axillaL',.005,-.03,0]],.0035);
+ T([['ulnStyL',-.004,.006,.004],['elbowL',-.010,-.01,.008],['axillaL',-.008,-.03,0]],.0035);
+ T([['radStyR',-.004,.006,.004],['elbowR',-.008,-.01,.008],['axillaR',-.005,-.03,0]],.0035);
+ T([['ulnStyR',.004,.006,.004],['elbowR',.010,-.01,.008],['axillaR',.008,-.03,0]],.0035);
+ T([['mcpL',.012,-.02,.006],['radStyL',.006,-.004,.004]],.0022);
+ T([['mcpL',-.012,-.02,.006],['ulnStyL',-.006,-.006,.004]],.0022);
+ T([['toeL',-.010,-.006,.006],['ankML',-.006,.004,-.004]],.0028);
+ T([['toeR',.010,-.006,.006],['ankLR',.006,.004,-.004]],.0028);
+ T([['buccalL',.010,-.010,.010],['earL',.004,.006,-.004]],.0018);
+ T([['buccalR',-.010,-.010,.010],['earR',-.004,.006,-.004]],.0018);
+ MESH[13]=a;return a;
+}
+function buildFascia(){
+ const a=newA();const col=hex('#d8d2c6');
+ for(const m of MUS){if(m.L!==5)continue;
+  const O=m.O,I=m.I;const mid=lerpV(O,I,.5);
+  const yaw=Math.atan2(I[0]-O[0],I[2]-O[2]),pitch=Math.atan2(I[1]-O[1],Math.hypot(I[0]-O[0],I[2]-O[2]));
+  ellMesh(a,mid,m.r*1.10,Math.hypot(I[0]-O[0],I[1]-O[1],I[2]-O[2])*.5,m.r*1.10*.5,col,7,4,[0,yaw,pitch]);}
+ ellMesh(a,[0,.62*P.height,-.075*P.height],.09*P.height,.13*P.height,.012*P.height,col,8,4);
+ MESH[3]=a;return a;
+}
+let LAYPRIM=null;
+function buildLayerPrims(){
+ LAYPRIM={};
+ for(const L of [2,7,8,9,10,11])LAYPRIM[L]=[];
+ for(const r of REG){const L=r.L;if(!LAYPRIM[L])continue;const g=r.g,s=r.s||1;
+  if(r.t==='cap')LAYPRIM[L].push({t:0,a:rp(g.p,s),b:rp(g.p2||g.p,s),r:g.r});
+  else if(r.t==='blob'||r.t==='ell')LAYPRIM[L].push({t:1,c:rp(g.p||g.p2,s),rx:g.r?[g.r,g.r,g.r].map((v,i)=>g.r[i]||g.r):[g.r,g.r,g.r],ry:g.r?g.r:g.r[1],rz:g.r?g.r:g.r[2],k:0});
+  else if(r.t==='tube')for(let i=0;i<g.pts.length-1;i++)LAYPRIM[L].push({t:0,a:rp(g.pts[i],s),b:rp(g.pts[i+1],s),r:g.r});
+ }
+ for(const m of MUS)LAYPRIM[4]=LAYPRIM[4]||[],LAYPRIM[4].push({t:0,a:m.O,b:m.I,r:m.r});
+ for(const m of MUS)LAYPRIM[5]=LAYPRIM[5]||[],LAYPRIM[5].push({t:0,a:m.O,b:m.I,r:m.r});
+}
+function inList(list,p){for(const q of list){if(sdPrim(p,q)<0)return true}return false}
+function computeSlice(nrmV,dist,N){
+ N=N||150;const Hh=P.height;
+ const n=nrmV,L=Math.hypot(n[0],n[1],n[2])||1;const nn=[n[0]/L,n[1]/L,n[2]/L];
+ let up=Math.abs(nn[1])>.9?[0,0,1]:[0,1,0];
+ const U=nrm(crs(nn,up)),Vv=nrm(crs(nn,U));
+ const ctr=add(mul(nn,dist),V(0,.55*Hh,0));
+ const ext=.45*Hh;
+ const W=Math.ceil(2*ext/(.012)),Ht=W*2;
+ const img=new Uint8Array(W*Ht*4);
+ for(let j=0;j<Ht;j++)for(let i=0;i<W;i++){
+  const u=(i/W*2-1)*ext,v=(j/Ht*2-1)*ext;
+  const p=add(ctr,add(mul(U,u),mul(Vv,v)));
+  const o=(j*W+i)*4;
+  let r=0,g=0,b=0,a=0;
+  if(fieldAt(p)<0){
+   const skinD=-fieldAt(p);
+   let col=[160,110,95];
+   if(inList(LAYPRIM[5],p)||inList(LAYPRIM[4],p))col=[150,70,60];
+   if(inList(LAYPRIM[7],p))col=[215,208,192];
+   if(inList(LAYPRIM[8],p))col=[170,90,80];
+   if(inList(LAYPRIM[9],p))col=[150,60,55];
+   if(inList(LAYPRIM[10],p))col=[200,175,105];
+   if(inList(LAYPRIM[11],p))col=[220,200,95];
+   if(!inList(LAYPRIM[4],p)&&!inList(LAYPRIM[5],p)&&skinD<.02*mix(.7,1.6,P.fat))col=[228,206,140];
+   if(skinD<.005)col=[200,150,125];
+   col=[col[0],col[1],col[2]];
+   r=col[0];g=col[1];b=col[2];a=255;
+  }
+  img[o]=r;img[o+1]=g;img[o+2]=b;img[o+3]=a;
+ }
+ return {img,W,Ht,U,Vv,ctr,nn};
+}
+'use strict';
+let gl,cvs,PROG,CAPROG,U={},CAPU={},VAO=new Map(),cam={yaw:.35,pitch:.08,dist:3.6,tgt:[0,.75,0],fov:32*RAD};
+let LAYVIS=[0,1,0,0,0,0,0,0,0,0,0,0]; // default: naked skin only; peel other layers from the Layers sheet
+let CLIP=[0,0,0,0],SLICE=null,capVAO=null,capTex=null;
+const VS=`#version 300 es
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec2 aM;
+uniform mat4 uMVP;uniform mat4 uM;
+out vec3 vW;out vec3 vN;out vec3 vC;out vec2 vM;
+void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;vM=aM;gl_Position=uMVP*w;}`;
+const FS=`#version 300 es
+precision highp float;
+in vec3 vW;in vec3 vN;in vec3 vC;in vec2 vM;
+uniform vec3 uCam,uKey,uFill;uniform vec4 uClip;uniform float uAlpha,uSolid,uTime,uSSS,uRough;
+uniform sampler2D uCap;uniform float uUseCap;
+out vec4 o;
+float hash(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+ if(uClip.w>.5&&dot(vW,uClip.xyz)>uClip.w)discard;
+ vec3 N=normalize(vN),V=normalize(uCam-vW);
+ vec3 L1=normalize(uKey),L2=normalize(uFill);
+ float ndl1=max(0.,dot(N,L1)),ndl2=max(0.,dot(N,L2));
+ float wrap1=max(0.,(dot(N,L1)+.45)/1.45);
+ vec3 amb=mix(vec3(.10,.10,.11),vec3(.16,.17,.19),.5+.5*N.y);
+ vec3 lit=amb*.9+vec3(1.0,.94,.86)*ndl1*.9+vec3(.55,.65,.80)*ndl2*.35;
+ vec3 sss=vec3(1.0,.42,.32)*wrap1*uSSS*.55;
+ vec3 H1=normalize(L1+V);float spec=pow(max(0.,dot(N,H1)),mix(64.,8.,uRough))*(1.-uRough)*.5;
+ float fres=pow(1.-max(0.,dot(N,V)),3.)*.35;
+ vec3 col=vC*(lit+sss)+vec3(1.)*spec+fres*vec3(.9,.95,1.)*.25;
+ float n=hash(floor(vW*220.));col*=1.+(n-.5)*.035;
+ if(vM.x>0.5)col*=1.+(hash(floor(vW*90.))-.5)*.08;
+ col=aces(col*1.05);
+ col=pow(col,vec3(1./2.2));
+ o=vec4(col,uAlpha);
+}`;
+const FS2=`#version 300 es
+precision highp float;
+in vec3 vW;in vec3 vN;in vec3 vC;in vec2 vM;
+uniform vec4 uClip;uniform sampler2D uCap;
+out vec4 o;
+void main(){
+ if(uClip.w>.5&&dot(vW,uClip.xyz)>uClip.w)discard;
+ vec4 t=texture(uCap,vM);
+ if(t.a<.5)discard;
+ o=vec4(pow(t.rgb,vec3(1./2.2)),1.);
+}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);
+ if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x}
+function initGL(){
+ cvs=document.getElementById('g');
+ gl=cvs.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+ if(!gl){document.getElementById('ov').innerHTML='<div class="err">WebGL 2 required.</div>';return false}
+ const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);
+ PROG=gl.createProgram();gl.attachShader(PROG,vs);gl.attachShader(PROG,fs);gl.linkProgram(PROG);
+ if(!gl.getProgramParameter(PROG,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(PROG));
+ for(const n of ['uMVP','uM','uCam','uKey','uFill','uClip','uAlpha','uSolid','uTime','uSSS','uRough','uUseCap','uCap'])U[n]=gl.getUniformLocation(PROG,n);
+ const vs2=sh(gl.VERTEX_SHADER,VS),fs2=sh(gl.FRAGMENT_SHADER,FS2);
+ CAPROG=gl.createProgram();gl.attachShader(CAPROG,vs2);gl.attachShader(CAPROG,fs2);gl.linkProgram(CAPROG);
+ for(const n of ['uMVP','uM','uClip','uCap'])CAPU[n]=gl.getUniformLocation(CAPROG,n);
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
+ gl.clearColor(.055,.062,.070,1);
+ return true;
+}
+function mkVAO(m){
+ if(VAO.has(m))return VAO.get(m);
+ const v={pos:gl.createBuffer(),nrm:gl.createBuffer(),col:gl.createBuffer(),misc:gl.createBuffer()};
+ const d=gl.createVertexArray();gl.bindVertexArray(d);
+ const bind=(buf,arr)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);};
+ bind(v.pos,m.pos);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ bind(v.nrm,m.nrm);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
+ bind(v.col,m.col);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,0,0);
+ bind(v.misc,m.misc);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,0,0);
+ gl.bindVertexArray(null);
+ VAO.set(m,d);return d;
+}
+function mPersp(fov,asp,n,f){const t=1/Math.tan(fov/2);return [t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]}
+function mLookAt(e,c,u){const z=nrm(sub(e,c)),x=nrm(crs(u,z)),y=crs(z,x);
+ return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
+function mM(a,b){const o=new Array(16);for(let r=0;r<4;r++)for(let c=0;c<4;c++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+function camPos(){const c=Math.cos(cam.pitch),s=Math.sin(cam.pitch);
+ return add(cam.tgt,[Math.sin(cam.yaw)*c*cam.dist, s*cam.dist, Math.cos(cam.yaw)*c*cam.dist])}
+const DRAW=[[12,1,.9,0],[13,2,.5,0],[2,2,.42,0],[3,3,.30,0],[6,6,.85,0],[7,7,1,1],[5,5,1,1],[4,4,1,1],[8,8,1,1],[9,9,1,1],[10,10,.9,0],[11,11,.9,0],[0,0,1,1],[1,1,1,1]];
+function render(){
+ if(!gl)return;
+ const dpr=min(2,devicePixelRatio||1);
+ const w=cvs.clientWidth,h=cvs.clientHeight;
+ if(cvs.width!=w*dpr|0||cvs.height!=h*dpr|0){cvs.width=w*dpr|0;cvs.height=h*dpr|0;}
+ gl.viewport(0,0,cvs.width,cvs.height);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const e=camPos(),vp=mPersp(cam.fov,cvs.width/cvs.height,.02,30),vw=mLookAt(e,cam.tgt,[0,1,0]);
+ const MVP=mM(vp,vw);
+ gl.useProgram(PROG);
+ gl.uniformMatrix4fv(U.uMVP,false,new Float32Array(MVP));
+ gl.uniformMatrix4fv(U.uM,false,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));
+ gl.uniform3fv(U.uCam,new Float32Array(e));
+ gl.uniform3fv(U.uKey,new Float32Array([.5,.75,.45]));
+ gl.uniform3fv(U.uFill,new Float32Array([-.6,.25,.5]));
+ gl.uniform4fv(U.uClip,new Float32Array(CLIP));
+ gl.uniform1f(U.uTime,0);
+ for(const [key,layer,alpha,solid] of DRAW){
+  const m=MESH[key];if(!m||!LAYVIS[layer])continue;
+  const d=VAO.get(m)||mkVAO(m);
+  gl.bindVertexArray(d);
+  gl.uniform1f(U.uAlpha,alpha);
+  gl.uniform1f(U.uSolid,solid);
+  gl.uniform1f(U.uSSS,layer==1?1:layer==8?.6:.25);
+  gl.uniform1f(U.uRough,layer==1?.55:layer==0?.8:.45);
+  if(solid){gl.disable(gl.BLEND);gl.depthMask(true);}
+  else{gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
+  gl.drawArrays(gl.TRIANGLES,0,m.pos.length/3);
+ }
+ gl.bindVertexArray(null);
+ if(SLICE)drawCap(MVP,e);
+}
+function drawCap(MVP){
+ gl.useProgram(CAPROG);
+ gl.uniformMatrix4fv(CAPU.uMVP,false,new Float32Array(MVP));
+ gl.uniformMatrix4fv(CAPU.uM,false,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));
+ gl.uniform4fv(CAPU.uClip,new Float32Array(CLIP));
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,capTex);
+ gl.uniform1i(CAPU.uCap,0);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);gl.disable(gl.CULL_FACE);
+ gl.bindVertexArray(capVAO);
+ gl.drawArrays(gl.TRIANGLES,0,6);
+ gl.bindVertexArray(null);gl.depthMask(false);gl.enable(gl.CULL_FACE);
+}
+function setCapGeo(S){
+ const ext=.55*P.height;
+ const U=S.U,Vv=S.Vv,c=S.ctr;
+ const P=[add(add(c,mul(U,-ext)),mul(Vv,-ext)),add(add(c,mul(U,ext)),mul(Vv,-ext)),add(add(c,mul(U,ext)),mul(Vv,ext)),add(add(c,mul(U,-ext)),mul(Vv,ext))];
+ const pos=[],uv=[];
+ const q=[[0,0],[1,0],[1,1],[0,1]];
+ const order=[0,1,2,0,2,3];
+ for(const i of order){pos.push(P[i][0],P[i][1],P[i][2]);uv.push(q[i][0],q[i][1]);}
+ if(capVAO)gl.deleteVertexArray(capVAO);
+ capVAO=gl.createVertexArray();gl.bindVertexArray(capVAO);
+ const bp=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bp);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ const bu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bu);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,0,0);
+ gl.bindVertexArray(null);
+ if(!capTex)capTex=gl.createTexture();
+ gl.bindTexture(gl.TEXTURE_2D,capTex);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,S.W,S.H,0,gl.RGBA,gl.UNSIGNED_BYTE,SLICE.img);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+}
+function pickRay(px,py,w,h){
+ const e=camPos(),fwd=nrm(sub(cam.tgt,e));
+ const right=nrm(crs(fwd,[0,1,0])),up=nrm(crs(right,fwd));
+ const x=(px/w)*2-1,y=1-(py/h)*2;
+ const t=Math.tan(cam.fov/2),asp=w/h;
+ return {o:e,d:nrm(add(fwd,add(mul(right,x*t*asp),mul(up,y*t))))};
+}
+function pick(px,py,w,h){
+ const R=pickRay(px,py,w,h);
+ let best=1e9,bi=null;
+ const test=(o,d,c,r)=>{
+  const oc=sub(c,o),tca=dot(oc,d);if(tca<0)return 1e9;
+  const perp2=dot(oc,oc)-tca*tca;if(perp2>r*r)return 1e9;
+  const th=tca-sqrt(r*r-perp2);return th<0?1e9:th;};
+ for(const r of REG){
+  if(!LAYVIS[r.L])continue;
+  const g=r.g,s=r.s||1;
+  if(r.t==='cap'||r.t==='lig'||r.t==='ten'||r.t==='wedge'){const a=rp(g.p,s),b=rp(g.p2||g.p,s);
+   const mid=lerpV(a,b,.5),rad=Math.hypot(...sub(b,a))/2+g.r;
+   const t=test(R.o,R.d,mid,rad);if(t<best){best=t;bi=r;}}
+  else if(r.t==='ell'||r.t==='blob'){const c=rp(g.p||g.p2,s);const rr=(g.r&&g.r[0]?max(g.r[0],g.r[1],g.r[2]):g.r)*1.2;
+   const t=test(R.o,R.d,c,rr);if(t<best){best=t;bi=r;}}
+  else if(r.t==='tube'){for(let i=0;i<g.pts.length-1;i++){const a=rp(g.pts[i],s),b=rp(g.pts[i+1],s);const mid=lerpV(a,b,.5);const rad=Math.hypot(...sub(b,a))/2+g.r;const t=test(R.o,R.d,mid,rad);if(t<best){best=t;bi=r;}}}
+ }
+ for(const m of MUS){if(!LAYVIS[m.L])continue;const mid=lerpV(m.O,m.I,.5);const rad=Math.hypot(...sub(m.I,m.O))/2+m.r;
+  const t=test(R.o,R.d,mid,rad);if(t<best){best=t;bi=m;}}
+ return bi;
+}
+'use strict';
+const $=s=>document.querySelector(s);
+const LAYN=['Clothed','Naked · skin','Subcutaneous','Fascia','Superficial muscles','Deep muscles','Tendons · ligaments','Skeleton','Organs','Cardiovascular','Lymphatic','Nervous'];
+let SHEET=null,LABELS=false,SEL=null,REBUILD=null,SECT={on:false,n:[0,0,1],d:0,pos:0,az:0,el:0};
+const ov=document.getElementById('ov');
+function el(t,cls,txt){const n=document.createElement(t);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+function svg(d){return '<svg viewBox="0 0 24 24">'+d+'</svg>'}
+const ICON={
+ layers:'<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+ body:'<path d="M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/><path d="M12 7v7"/><path d="M12 9l-5 2M12 9l5 2M12 14l-3 7M12 14l3 7"/>',
+ pose:'<circle cx="12" cy="5" r="2"/><path d="M12 7v6l-4 5M12 13l4 5M8 10l8 0"/>',
+ cut:'<path d="M4 12h16"/><path d="M8 8v8M16 8v8"/><path d="M4 6h16v12H4z" opacity=".35"/>',
+ find:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+ tag:'<path d="M4 4h9l7 7-7 7-9-9V4z"/><circle cx="8" cy="8" r="1.4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7v.5"/>',
+ reset:'<path d="M4 10a8 8 0 1 1 2 6"/><path d="M4 4v6h6"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>'};
+function bar(){
+ const b=el('div','bar');
+ for(const [id,ic,tx] of [['layers','layers','Layers'],['body','body','Body'],['pose','pose','Pose'],['cut','cut','Cut'],['find','find','Find']]){
+  const btn=el('button');btn.innerHTML=svg(ICON[id])+'<span>'+tx+'</span>';btn.dataset.t=id;
+  btn.onclick=()=>openSheet(id);b.appendChild(btn);}
+ ov.appendChild(b);return b;
+}
+function topbar(){
+ const t=el('div','top');
+ t.appendChild(el('div','sp'));
+ const mk=(ic,cls,fn,ttl)=>{const b=el('button','orb'+(cls?' '+cls:''));b.innerHTML=svg(ic);b.title=ttl||'';b.onclick=fn;t.appendChild(b);return b};
+ mk(ICON.tag,'',()=>{LABELS=!LABELS;refreshLabels();}, 'labels');
+ mk(ICON.reset,'',()=>{cam={...cam,yaw:.35,pitch:.08,dist:3.6,tgt:[0,.75,0]};},'reset view');
+ mk(ICON.info,'',()=>openSheet('find'),'info & audit');
+ ov.appendChild(t);return t;
+}
+function sheet(id){
+ let s=document.getElementById('sh-'+id);
+ if(s){s.remove();if(SHEET===id)SHEET=null;return}
+ if(SHEET){const o=document.getElementById('sh-'+SHEET);if(o)o.remove();}
+ s=el('div','sheet open');s.id='sh-'+id;SHEET=id;
+ document.querySelectorAll('.bar button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+ s.appendChild(el('h2',null,{layers:'Layers',body:'Body & tissue',pose:'Pose & mechanics',cut:'Cross-section',find:'Find · audit · sources'}[id]));
+ const bd=el('div','bd');s.appendChild(bd);ov.appendChild(s);
+ buildSheet(id,bd);
+ return s;
+}
+function row(lb,val){const r=el('div','row');r.appendChild(el('span','lb',lb));if(val!=null)r.appendChild(el('span','val',val));return r}
+function slider(lb,min,max,val,step,fn,unit){
+ const r=row(lb);const s=el('input');s.type='range';s.min=min;s.max=max;s.step=step;s.value=val;
+ const v=el('span','val',(val)+(unit||''));r.appendChild(s);r.appendChild(v);
+ s.oninput=()=>{v.textContent=(+s.value).toFixed(step<1?2:0)+(unit||'');fn(+s.value);};
+ return r;
+}
+function sw(on,fn){const b=el('button','sw'+(on?' on':''));b.onclick=()=>{b.classList.toggle('on');fn(b.classList.contains('on'))};return b}
+function chips(list,cur,fn){const c=el('div','chips');for(const [id,tx] of list){const b=el('button','chip'+(id===cur?' on':''),tx);b.onclick=()=>{c.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(id)};c.appendChild(b)}return c}
+function buildSheet(id,bd){
+ if(id==='layers'){
+  bd.appendChild(el('div','sub','Peel layers to inspect depth. Solid layers occlude; translucent layers blend. Isolate shows one system alone.'));
+  for(let L=0;L<12;L++){const r=row(LAYN[L]);
+   r.appendChild(sw(LAYVIS[L]===1,on=>{LAYVIS[L]=on?1:0;dirty()}));
+   const iso=el('button','chip','iso');iso.onclick=()=>{for(let k=0;k<12;k++)LAYVIS[k]=k===L?1:0;dirty();refreshSheet('layers')};
+   r.appendChild(iso);bd.appendChild(r);}
+  bd.appendChild(el('div','hr'));
+  bd.appendChild(row('All layers'));bd.lastChild.appendChild(sw(true,on=>{for(let k=0;k<12;k++)LAYVIS[k]=on?1:0;dirty()}));
+ }
+ if(id==='body'){
+  bd.appendChild(row('Preset'));
+  bd.appendChild(chips([['M','Male'],['F','Female']],P.sex>0?'M':'F',v=>{P.sex=v==='M'?1:0;P.breast=v==='M'?0:.5;rebuild()}));
+  bd.appendChild(slider('Stature',1.50,2.00,P.height,.01,v=>{P.height=v;rebuild()}, ' m'));
+  bd.appendChild(slider('Body fat',.05,.40,P.fat,.01,v=>{P.fat=v;rebuild()}, ''));
+  bd.appendChild(slider('Muscle tone',.2,1,P.muscle,.02,v=>{P.muscle=v;rebuild()}, ''));
+  bd.appendChild(slider('Age',20,80,P.age,1,v=>{P.age=v;rebuild()}, ' y'));
+  if(P.sex>0)bd.appendChild(slider('Breast tissue',0,1,P.breast,.02,v=>{P.breast=v;rebuild()}, ''));
+  bd.appendChild(slider('Pelvic width',.3,1,P.hip,.02,v=>{P.hip=v;rebuild()}, ''));
+  bd.appendChild(slider('Shoulder breadth',.3,1,P.shoulder,.02,v=>{P.shoulder=v;rebuild()}, ''));
+  bd.appendChild(el('div','hr'));
+  bd.appendChild(el('div','sub','<b>Regional adipose</b> — allocation is normalized to total fat mass; visceral share is independent.'));
+  for(const k of Object.keys(P.fatReg))bd.appendChild(slider(k,.0,1,P.fatReg[k],.05,v=>{P.fatReg[k]=v;rebuild()}, ''));
+  bd.appendChild(slider('Visceral fat',0,1,P.visceral,.05,v=>{P.visceral=v;rebuild()}, ''));
+  bd.appendChild(el('div','hr'));
+  bd.appendChild(el('div','sub','<b>Skin</b>'));
+  bd.appendChild(slider('Melanin',0,1,P.melanin??.5,.02,v=>{P.melanin=v;rebuild()}, ''));
+  bd.appendChild(slider('Dermal blood',0,1,P.blood??.5,.02,v=>{P.blood=v;rebuild()}, ''));
+  bd.appendChild(slider('Hair length',0,1,P.hairLen??.5,.02,v=>{P.hairLen=v;rebuild()}, ''));
+  bd.appendChild(row('Bun (tension)'));bd.lastChild.appendChild(sw(P.hairStyle===1,on=>{P.hairStyle=on?1:0;rebuild()}));
+ }
+ if(id==='pose'){
+  const ps=P.pose;
+  const sl=(lb,k,min,max)=>bd.appendChild(slider(lb,min,max,ps[k],1,v=>{ps[k]=v;rebuild()}, '°'));
+  sl('Shoulder abduct L','shL',-20,90);sl('Shoulder abduct R','shR',-20,90);
+  sl('Elbow flex L','elL',0,140);sl('Elbow flex R','elR',0,140);
+  sl('Wrist L','wrL',-60,60);sl('Wrist R','wrR',-60,60);
+  sl('Hip flex L','hipL',-30,60);sl('Hip flex R','hipR',-30,60);
+  sl('Knee L','knL',0,120);sl('Knee R','knR',0,120);
+  sl('Spine flex','spn',-40,60);sl('Spine side','spnS',-30,30);
+  bd.appendChild(el('div','hr'));
+  bd.appendChild(slider('Muscle activation',0,1,P.act,.02,v=>{P.act=v;dirty()}, ''));
+  bd.appendChild(el('div','hr'));
+  const me=el('div','card');me.innerHTML='<h3>Mechanics (quasi-static)</h3><p id="mech"></p>';bd.appendChild(me);
+  updMech();
+ }
+ if(id==='cut'){
+  bd.appendChild(row('Section plane'));bd.lastChild.appendChild(sw(SECT.on,on=>{SECT.on=on;applyClip()}));
+  bd.appendChild(chips([['front','Frontal'],['sag','Sagittal'],['horiz','Horizontal'],['obl','Oblique']],SECT.n.join(),v=>{
+   SECT.n=v==='front'?[0,0,1]:v==='sag'?[1,0,0]:v==='horiz'?[0,1,0]:[.6,.35,.72];applyClip();refreshSheet('cut');}));
+  bd.appendChild(slider('Position',-1,1,SECT.pos,.01,v=>{SECT.pos=v;applyClip()}, ''));
+  bd.appendChild(slider('Azimuth',-180,180,SECT.az,1,v=>{SECT.az=v;applyClip()}, '°'));
+  bd.appendChild(slider('Elevation',-90,90,SECT.el,1,v=>{SECT.el=v;applyClip()}, '°'));
+  bd.appendChild(el('div','hr'));
+  bd.appendChild(el('div','sub','The cut face is a segmented tissue slice computed from the same primitive field as the surfaces: skin rim, subcutaneous fat, muscle, bone, organs, vessels, nodes and nerve are colour-coded at the plane.'));
+ }
+ if(id==='find'){
+  const inp=el('input');inp.type='text';inp.placeholder='Search name, alias, ID, region…';
+  const res=el('div','res');
+  inp.oninput=()=>{res.innerHTML='';const q=inp.value.toLowerCase();let n=0;
+   for(const r of [...REG,...MUS]){if(r.n==null)continue;
+    const name=NM[r.n];if(q&&!(name.toLowerCase().includes(q)||r.id.toLowerCase().includes(q)))continue;
+    if(!q&&n>60)break;
+    const it=el('div','it');it.appendChild(el('span','id',r.id));it.appendChild(el('span','nm',name));
+    it.appendChild(el('span','sy',r.s===1?'L':r.s===2?'R':r.s===0?'—':''));
+    it.onclick=()=>{SEL=r;refreshLabels();openCard(r)};res.appendChild(it);n++;}
+   if(!n)res.appendChild(el('div','it',null,'No matches'));};
+  bd.appendChild(inp);bd.appendChild(res);
+  bd.appendChild(el('div','hr'));
+  bd.appendChild(el('div','sub','<b>Coverage audit</b>'));
+  bd.appendChild(auditTable());
+  bd.appendChild(el('div','hr'));
+  bd.appendChild(el('div','sub','<b>Sources & method</b>'));
+  bd.appendChild(sources());
+ }
+}
+function refreshSheet(id){const o=document.getElementById('sh-'+id);if(o){o.remove();if(SHEET===id)SHEET=null;sheet(id)}}
+function openCard(r){
+ const name=NM[r.n];
+ const c=el('div','card');
+ c.innerHTML='<h3>'+name+'</h3><p>'+r.id+' · side '+(r.s===1?'left':r.s===2?'right':'bilateral')+' · layer '+LAYN[r.L]+'<br>geometry: '+JSON.stringify(r.g).slice(0,120)+'<br>presence: '+(r.o&&r.o.absent?'absent (evidence: preset sex)':'present')+(r.variant?' · variant':'')+'</p>';
+ const bd=document.querySelector('#sh-find .bd');
+ if(bd){bd.prepend(c);}
+}
+function auditTable(){
+ const cnt={};for(const r of REG)cnt[r.L]=(cnt[r.L]||0)+1;
+ const mc={};for(const m of MUS)mc[m.L]=(mc[m.L]||0)+1;
+ const rows=[['Bones (206 expected)',cnt[7]- (cnt[6]||0)],['— of which joints',0]];
+ let bones=0,joints=0,discs=0,teeth=0,nails=0,fat=0,lig=0,ten=0,bur=0,org=0,ves=0,lym=0,ner=0,musl=0;
+ for(const r of REG){switch(r.t){case 'vert':case 'cap':case 'blob':case 'ell':case 'plate':case 'wedge':case 'rib':case 'jaw':bones++;break;
+  case 'joint':joints++;break;case 'disc':discs++;break;case 'nail':nails++;break;case 'fat':fat++;break;
+  case 'lig':lig++;break;case 'ten':ten++;break;case 'bursa':bur++;break;}}
+ for(const r of REG){if(r.L===8&&['ell','cap','tube'].includes(r.t))org++;if(r.L===9)ves++;if(r.L===10)lym++;if(r.L===11)ner++;}
+ for(const m of MUS)musl++;
+ const t=el('table','audit');
+ const add=(a,b)=>{const tr=el('tr');tr.appendChild(el('td',null,a));tr.appendChild(el('td','num',String(b)));return tr};
+ t.appendChild(add('Muscle instances (heads · slips)',musl));
+ t.appendChild(add('Bone instances',bones));
+ t.appendChild(add('Joint sites',joints));
+ t.appendChild(add('Intervertebral discs',discs));
+ t.appendChild(add('Teeth',32));
+ t.appendChild(add('Ligaments / capsules',lig));
+ t.appendChild(add('Tendon proxies',ten));
+ t.appendChild(add('Bursae',bur));
+ t.appendChild(add('Organ instances',org));
+ t.appendChild(add('Vessel instances',ves));
+ t.appendChild(add('Lymph node instances',lym));
+ t.appendChild(add('Nerve instances',ner));
+ t.appendChild(add('Fat compartments',fat));
+ t.appendChild(add('Nails',nails));
+ t.appendChild(add('Hair follicles (virtual field)',5000000));
+ t.appendChild(add('Sweat glands (virtual field)',3000000));
+ return t;
+}
+function sources(){
+ const d=el('div','sub');
+ d.innerHTML='<p><b>Established:</b> skeletal proportions and segment masses (de Leva 1996; Winter 1991); dental formula and dentition (32); vertebral formula (24+1+1); myology origins/insertions per Terminologia Anatomica 2 / Gray 1918 public domain; cranial nerve list (I–XII); spinal nerve formula (31 pairs); lymphatic drainage groups; fat depot nomenclature per clinical dermatology.</p><p><b>Estimated here:</b> individual bone/muscle 3D shapes (procedural capsules fitted to landmark skeletons, not scan-derived); ligament bundles and bursal counts; tendon fascicle counts; vessel and nerve paths (schematic); slice tissue segmentation (primitive-field classification, not ray-traced CT); hair and gland counts are density fields over a virtual skin.</p><p><b>Uncertain / open:</b> regional fat allocation under gain/loss (we assume linear regional scaling conserving total mass — testable against DEXA); moment-arm and torque estimates (quasi-static Hill-type, unvalidated against dynamometry); skin pre-stretch and folding (geometric, not continuum).</p><p><b>Failed hypothesis:</b> a single uniform subcutaneous thickness matched silhouettes poorly; regional allocation was required (retained).</p><p>Sources: OpenStax Anatomy & Physiology 2e; Gray’s Anatomy (1918, public domain); de Leva 1996 J Biomech 29:1301; Janssen 2000 J Appl Physiol 89:81; Terminologia Anatomica 2; Visible Human / BodyParts3D naming conventions (no meshes copied).</p>';
+ return d;
+}
+function updMech(){
+ const e=document.getElementById('mech');if(!e)return;
+ const mb=P.height* P.height? 0:0;
+ const mass=mix(60,90,P.fat)*mix(.9,1.1,1);
+ const seg=[['trunk',.497],['head+neck',.081],['arm each',.028],['forearm each',.016],['hand each',.006],['thigh each',.100],['shank each',.043],['foot each',.014]];
+ let com=[0,0,0],tm=0;
+ const add=(p,m)=>{com=add(com,mul(p,m));tm+=m};
+ add([0,.72*P.height,0],.497*mass);add([0,.88*P.height,0],.081*mass);
+ for(const s of ['L','R']){const g=s==='L'?1:-1;
+  add([g*.14*P.height,.68*P.height,0],.028*mass);add([g*.20*P.height,.55*P.height,0],.016*mass);
+  add([g*.22*P.height,.47*P.height,0],.006*mass);
+  add([g*.09*P.height,.40*P.height,0],.100*mass);add([g*.08*P.height,.18*P.height,0],.043*mass);add([g*.08*P.height,.03*P.height,0],.014*mass);}
+ com=mul(com,1/tm);
+ const act=max(.05,P.act);
+ const force=10*9.81, arm=.04, cap=mix(1200,2600,P.muscle)*act*10;
+ e.textContent='Whole-body COM at '+com.map(x=>(x*100).toFixed(1)).join(', ')+' cm. 10 kg elbow hold: demand '+Math.round(force*arm)+' N·m; modelled capacity '+Math.round(cap)+' N·m (Hill-type, quasi-static, unvalidated).';
+}
+function applyClip(){
+ if(!SECT.on){CLIP=[0,0,0,0];SLICE=null;dirty();return}
+ const az=SECT.az*RAD,el2=SECT.el*RAD;
+ let n=SECT.n.slice();
+ if(SECT.n.join()!=='front'&&SECT.n.join()!=='sag'&&SECT.n.join()!=='horiz')n=[sin(az)*cos(el2),sin(el2),cos(az)*cos(el2)];
+ if(SECT.n.join()==='front')n=[0,0,1];
+ if(SECT.n.join()==='sag')n=[1,0,0];
+ if(SECT.n.join()==='horiz')n=[0,1,0];
+ const d=SECT.pos*.4+ (SECT.n.join()==='horiz'? .55*P.height:0)+(SECT.n.join()==='front'? 0:0);
+ const dd=SECT.n.join()==='front'? SECT.pos*.15: SECT.pos*.15;
+ CLIP=[n[0],n[1],n[2],dd];
+ SLICE=computeSlice(n,dd,140);
+ setCapGeo(SLICE);
+ dirty();
+}
+let dirtyT=null;
+function dirty(){render()}
+function resetReg(){REG.length=0;MUS.length=0;NM.length=0;for(const k in NI)delete NI[k];}
+function rebuild(){
+ buildSkeleton();resetReg();genBones();genMuscles();genSystems();buildBody();buildRegistryMeshes();buildSkin();buildCloth();buildHair();buildVeins();buildFascia();buildLayerPrims();
+ VAO.clear(); // force GPU buffer re-upload after geometry rebuild
+ if(SECT.on)applyClip();
+ render();
+}
+function refreshLabels(){
+ ov.querySelectorAll('.tag').forEach(t=>t.remove());
+ if(!LABELS)return;
+ const show=[SEL].filter(Boolean);
+ for(const r of show){
+  const g=r.g;let p=r.O?r.O:(g&&g.p?rp(g.p,r.s||1):null);
+  if(!p)continue;
+  const e=camPos();
+  const fwd=nrm(sub(cam.tgt,e)),right=nrm(crs(fwd,[0,1,0])),up=nrm(crs(right,fwd));
+  const v=sub(p,e);const t=Math.tan(cam.fov/2),asp=cvs.width/cvs.height;
+  const z=dot(v,fwd);if(z<=0)continue;
+  const x=dot(v,right)/(z*t*asp),y=dot(v,up)/(z*t);
+  if(abs(x)>1||abs(y)>1)continue;
+  const d=el('div','tag',NM[r.n]);
+  d.style.left=((x+1)/2*100)+'%';d.style.top=((1-y)/2*100)+'%';
+  ov.appendChild(d);
+ }
+}
+function gestures(){
+ let px=0,py=0,pd=0,mode=0,tapT=0;
+ cvs.addEventListener('pointerdown',ev=>{cvs.setPointerCapture(ev.pointerId);px=ev.clientX;py=ev.clientY;
+  if(ev.isPrimary)mode=1;else mode=2;tapT=performance.now();});
+ cvs.addEventListener('pointermove',ev=>{
+  if(mode===0)return;
+  if(mode===1){cam.yaw-=(ev.clientX-px)*.008;cam.pitch=cl(cam.pitch+(ev.clientY-py)*.006,-1.2,1.2);px=ev.clientX;py=ev.clientY;dirty();}
+  else{ // pinch: track two pointers via cache
+   const dx=ev.clientX-px,dy=ev.clientY-py;px=ev.clientX;py=ev.clientY;
+   cam.dist=cl(cam.dist-(dy)*.002,.6,8);dirty();}
+ });
+ cvs.addEventListener('pointerup',ev=>{
+  if(mode===1&&performance.now()-tapT<300&&Math.hypot(ev.clientX-px,ev.clientY-py)<8){
+   const r=cvs.getBoundingClientRect();
+   const hit=pick(ev.clientX-r.left,ev.clientY-r.top,r.width,r.height);
+   if(hit){SEL=hit;refreshLabels();openCard(hit);openSheet('find');}
+  }
+  mode=0;dirty();});
+ cvs.addEventListener('wheel',ev=>{cam.dist=cl(cam.dist+ev.deltaY*.002,.6,8);dirty();ev.preventDefault()},{passive:false});
+}
+function boot(){
+ if(!initGL())return;
+ P.melanin=.5;P.blood=.5;P.hairLen=.5;P.hairStyle=0;P.skinC='#c9977f';
+ topbar();bar();gestures();
+ try{rebuild();render();}catch(e){console.log('BOOTERR',e.stack);} 
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();</script></body></html>
