@@ -1,5 +1,25 @@
 [
   {
+    "id": "9b0c6383e8c8caeb65f7cafc",
+    "title": "Corpus64 · Parametric whole-body anatomy",
+    "preview": "preview.png",
+    "htmlBytes": 294494,
+    "gzipBytes": 65856,
+    "model": "qwen4-35b-iq3-xxs",
+    "provider": "zryzen",
+    "thinking": "xhigh",
+    "costUsd": 0,
+    "costSource": "estimated",
+    "endedAt": "2026-12-16T15:18:40.789Z",
+    "durationMs": 15822654,
+    "inputTokens": 533651,
+    "outputTokens": 598576,
+    "cacheRead": 35493035,
+    "cacheWrite": 0,
+    "events": 668,
+    "turns": 313
+  },
+  {
     "id": "50caf2735d8f6da31c225072",
     "title": "Parametric raymarched human anatomy, 12 removable layers, 206 bones to 5M follicles in 49 KB gzip",
     "preview": "preview.png",

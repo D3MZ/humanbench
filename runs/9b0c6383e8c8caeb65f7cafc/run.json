@@ -1,0 +1,15 @@
+{
+  "id": "9b0c6383e8c8caeb65f7cafc",
+  "title": "Corpus64 · Parametric whole-body anatomy",
+  "description": "A self-contained, mobile-first parametric human: 206 bones, 628 muscle instances, ~350 joints, derived ligament/bursa/tendon instances, 23 discs, 32 teeth, 82 organs, 24 cranial + 62 spinal nerves, 600 lymph nodes, 20 nails and procedural hair/sweat fields, plus 30 named fat depots. Twelve removable layers (clothed → nervous), arbitrary clip-plane cross-sections, male/female presets with continuous sex-characteristic, height, BMI, muscle and regional-fat control, selectable labelled structures with a per-structure mechanics readout, and an audit panel reporting expected-vs-modelled counts. The body surface is an SDF union meshed by surface nets; internal structures are compact instance data over a Clauser/Dempster/Winter parametric rig. Approximations: musculature and skeleton are stylised low-poly instances (not CT-derived meshes), hair/sweat are statistical fields rather than individual fibres, and ligament/tendon counts are derived per-joint/per-muscle rather than every named fascicle.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "qwen4-35b-iq3-xxs",
+    "thinking": "xhigh",
+    "costUsd": 0.14159421,
+    "endedAt": "2026-12-16T15:18:40.789Z"
+  }
+}
