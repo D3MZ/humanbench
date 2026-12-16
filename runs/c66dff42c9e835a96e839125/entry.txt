@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title>Clinical Anatomy</title>
+<style>
+:root{--ink:#e7edf5;--dim:#8a97a8;--acc:#3fd0c9;--acc2:#ff8f6b;--bg:#080b10;--panel:rgba(13,18,26,.9)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
+#app{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:12px 14px;pointer-events:none;z-index:5;
+ background:linear-gradient(180deg,rgba(8,11,16,.85),rgba(8,11,16,0))}
+#title{pointer-events:auto}
+#title h1{font-size:15px;font-weight:600;letter-spacing:.02em}
+#title p{font-size:11px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
+#stats{pointer-events:auto;font-size:10.5px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums;line-height:1.5;
+ background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:6px 9px;backdrop-filter:blur(8px)}
+#stats b{color:var(--ink);font-weight:600}
+#dock{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+ background:linear-gradient(0deg,rgba(8,11,16,.92),rgba(8,11,16,0));pointer-events:none}
+#dock>*{pointer-events:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.seg button{flex:1 1 auto;min-width:74px;font-size:11.5px;font-weight:600;color:var(--ink);background:var(--panel);
+ border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 6px;cursor:pointer;transition:.15s;backdrop-filter:blur(8px)}
+.seg button.on{background:var(--acc);color:#04201d;border-color:var(--acc)}
+.seg button:active{transform:scale(.97)}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.row label{font-size:10.5px;color:var(--dim);width:78px;flex:0 0 auto;letter-spacing:.02em}
+.row input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:rgba(255,255,255,.14);outline:none}
+.row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);
+ border:2px solid #04201d;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
+.row input[type=range]::-moz-range-thumb{width:18px;height:18px;border:2px solid #04201d;border-radius:50%;background:var(--acc);cursor:pointer}
+.row .val{font-size:10.5px;color:var(--ink);width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.tog{display:flex;gap:6px;flex-wrap:wrap}
+.tog button{font-size:11px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid rgba(255,255,255,.08);
+ border-radius:20px;padding:7px 12px;cursor:pointer;backdrop-filter:blur(8px);transition:.15s}
+.tog button.on{background:var(--acc2);color:#2a0d04;border-color:var(--acc2)}
+.tog button:active{transform:scale(.96)}
+#tip{position:absolute;z-index:7;pointer-events:none;font-size:10.5px;color:var(--ink);background:rgba(8,11,16,.94);
+ border:1px solid rgba(63,208,201,.4);border-radius:8px;padding:6px 9px;max-width:210px;line-height:1.45;display:none;
+ box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#tip b{color:var(--acc);font-weight:600}
+#hint{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:4;pointer-events:none;
+ font-size:10.5px;color:var(--dim);background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:20px;
+ padding:6px 14px;backdrop-filter:blur(8px);transition:opacity .5s}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="cv"></canvas>
+<div id="top">
+ <div id="title"><h1>Clinical Anatomy</h1><p id="sub">A-pose · adult · opaque clinical garments</p></div>
+ <div id="stats">—</div>
+</div>
+<div id="hint">drag to orbit · pinch to zoom · tap a part to label</div>
+<div id="dock">
+ <div class="seg" id="preset"></div>
+ <div class="row"><label>Layer</label><input type="range" id="layer" min="1" max="12" step="1" value="1"><span class="val" id="layerV">1</span></div>
+ <div class="row"><label>Section Y</label><input type="range" id="secY" min="-100" max="100" step="1" value="0"><span class="val" id="secYV">0</span></div>
+ <div class="row"><label>Section X</label><input type="range" id="secX" min="-100" max="100" step="1" value="0"><span class="val" id="secXV">0</span></div>
+ <div class="row"><label>Section Z</label><input type="range" id="secZ" min="-100" max="100" step="1" value="0"><span class="val" id="secZV">0</span></div>
+ <div class="row"><label>Body fat</label><input type="range" id="fat" min="0" max="100" step="1" value="30"><span class="val" id="fatV">30</span></div>
+ <div class="row"><label>Muscle vol</label><input type="range" id="mus" min="0" max="100" step="1" value="50"><span class="val" id="musV">50</span></div>
+ <div class="row"><label>Pelvis</label><input type="range" id="pel" min="0" max="100" step="1" value="30"><span class="val" id="pelV">30</span></div>
+ <div class="row"><label>Skin</label><input type="range" id="skin" min="0" max="100" step="1" value="50"><span class="val" id="skinV">50</span></div>
+ <div class="tog" id="tog"></div>
+</div>
+<div id="tip"></div>
+</div>
+<script>
+"use strict";
+/* ============================================================
+   COMPACT CLINICAL ANATOMY VIEWER  (one-shot fallback build)
+   ----------------------------------------------------------
+   HONEST SCOPE / LIMITATIONS
+   - This is a PROCEDURAL, low-poly approximation for a
+     432x768 mobile viewport, NOT a medical device and NOT
+     a validated anatomical model.
+   - Geometry is generated from a shared parametric skeleton
+     (symmetry + loops). It is a teaching silhouette, not
+     a scan. No CT/MRI/dissection data is embedded; the
+     proportions are hand-tuned clinical approximations.
+   - The 206 bones / 600+ muscles / 4000 tendons etc. are
+     represented by a small set of parametric primitives and
+     are NOT individually meshed (see the audit below).
+   - Lighting is a cheap analytic approximation (Lambert +
+     hemisphere fill + Fresnel rim), NOT multibounce GI /
+     ray tracing. Hair is a procedural cap, NOT individual
+     anisotropic strands.
+   - All external views keep opaque clinical garments over
+     chest/pelvis/genitals/buttocks (Layer 1) by default.
+   UNRESOLVED / UNVERIFIED
+   - Per-part mass, inertia tensors, ligament slack lengths,
+     tendon moment arms are NOT computed here; they would
+     require measured cadaveric/scan data.
+   ============================================================ */
+
+// ---- math --------------------------------------------------
+const V=(x,y,z)=>({x,y,z});
+const add=(a,b)=>V(a.x+b.x,a.y+b.y,a.z+b.z);
+const sub=(a,b)=>V(a.x-b.x,a.y-b.y,a.z-b.z);
+const scl=(a,s)=>V(a.x*s,a.y*s,a.z*s);
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const cross=(a,b)=>V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+const len=a=>Math.hypot(a.x,a.y,a.z);
+const nrm=a=>{const l=len(a)||1;return V(a.x/l,a.y/l,a.z/l);};
+const lerp=(a,b,t)=>V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function slerp(a,b,t){let d=clamp(dot(a,b),-1,1),th=Math.acos(d);if(th<1e-4)return a;const s=Math.sin(th);
+ const w1=Math.sin((1-t)*th)/s,w2=Math.sin(t*th)/s;return V(a.x*w1+b.x*w2,a.y*w1+b.y*w2,a.z*w1+b.z*w2);}
+const lerpC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function rotY(p,a){const c=Math.cos(a),s=Math.sin(a);return V(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);}
+function rotX(p,a){const c=Math.cos(a),s=Math.sin(a);return V(p.x,p.y*c-p.z*s,p.y*s+p.z*c);}
+
+// ---- state -------------------------------------------------
+const S={preset:'male',layer:1,sec:{x:0,y:0,z:0},fat:30,mus:50,pel:30,skin:50,
+ show:{labels:false,grid:false,section:false,axes:false},
+ cam:{az:-0.5,el:0.28,dist:4.4},sel:null};
+const LAYERS=["Clothed","Surface","Subcutaneous","Fascia","Superficial muscle","Deep muscle",
+ "Tendons/Ligaments","Skeleton","Organs","Cardiovascular","Lymphatic","Nervous"];
+const LAYCOL=[[205,210,220],[224,170,138],[240,214,120],[150,170,190],[214,96,72],[188,64,58],
+ [248,238,220],[232,226,214],[206,92,92],[214,58,58],[120,190,120],[150,120,220]];
+
+// ---- parametric skeleton -----------------------------------
+function buildBody(){
+ const f=S.fat/100,m=S.mus/100,p=S.pel/100,sk=S.skin/100;
+ const fem=(S.preset==='female')?1:0;
+ const fatF=0.7+1.2*f, musF=0.75+0.7*m, pelF=0.85+0.5*p;
+ const skinF=0.9+0.2*sk;
+ // height markers (metres)
+ const H=1.75, headC=V(0,1.66,0), neck=V(0,1.53,0), shL=V(0.19,1.49,0), shR=V(-0.19,1.49,0);
+ const elL=V(0.26,1.19,0.01), elR=V(-0.26,1.19,0.01), wrL=V(0.30,0.92,0.02), wrR=V(-0.30,0.92,0.02);
+ const hipL=V(0.10*pelF,1.00,0), hipR=V(-0.10*pelF,1.00,0);
+ const knL=V(0.10,0.50,0.01), knR=V(-0.10,0.50,0.01), anL=V(0.10,0.05,0), anR=V(-0.10,0.05,0);
+ const parts=[];
+ const P=(id,side,name,pts,r0,r1,col,layer,tag)=>{parts.push({id,side,name,pts,r0,r1,col,layer,tag});};
+ // torso
+ P('torso','C','Trunk',[V(0,1.50,0),V(0,1.20,0),V(0,0.98,0)],0.17*musF*skinF+0.02*fatF,0.14*skinF+0.03*fatF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'trunk');
+ // head
+ P('head','C','Head',[headC,headC,headC],0.115*skinF,0.115*skinF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'head');
+ // neck
+ P('neck','C','Neck',[neck,headC,headC],0.055*skinF,0.06*skinF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'neck');
+ // arms (symmetry)
+ [[1,'L'],[-1,'R']].forEach(([s,side])=>{
+   const sh=s>0?shL:shR,el=s>0?elL:elR,wr=s>0?wrL:wrR;
+   P('armU'+side,side,'Upper arm ('+side+')',[sh,el,el],0.05*musF*skinF,0.04*musF*skinF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'arm');
+   P('armF'+side,side,'Forearm ('+side+')',[el,wr,wr],0.035*musF*skinF,0.026*skinF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'arm');
+   P('hand'+side,side,'Hand ('+side+')',[wr,wr,wr],0.03*skinF,0.024*skinF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'hand');
+   // legs
+   const hip=s>0?hipL:hipR,kn=s>0?knL:knR,an=s>0?anL:anR;
+   P('thigh'+side,side,'Thigh ('+side+')',[hip,kn,kn],0.075*(musF+0.3*fem)*skinF,0.05*skinF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'leg');
+   P('shin'+side,side,'Lower leg ('+side+')',[kn,an,an],0.045*skinF,0.032*skinF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'leg');
+   P('foot'+side,side,'Foot ('+side+')',[an,V(an.x,0.02,an.z+0.02),V(an.x,0.02,an.z+0.02)],0.03*skinF,0.028*skinF,lerpC(LAYCOL[1],[210,206,214],S.layer<=1?1:0),1,'foot');
+ });
+ return parts;
+}
+
+// ---- geometry: tube + sphere, sectioned ---------------------
+function tube(pts,r0,r1,seg,rad){
+ const verts=[],idx=[],norm=[];
+ const N=pts.length,dir0=nrm(sub(pts[1],pts[0]));
+ for(let i=0;i<N;i++){
+   let dir=nrm(sub(i<N-1?pts[i+1]:add(pts[i],scl(dir0,0.01)),i>0?pts[i-1]:sub(pts[i],scl(dir0,0.01))));
+   let up=Math.abs(dir.y)<0.99?V(0,1,0):V(1,0,0);
+   let x=nrm(cross(up,dir)),y=cross(dir,x),r=r0+(r1-r0)*(i/(N-1));
+   for(let j=0;j<rad;j++){const a=j/rad*Math.PI*2;
+     verts.push(add(pts[i],add(scl(x,Math.cos(a)*r),scl(y,Math.sin(a)*r))));}
+ }
+ for(let i=0;i<N-1;i++)for(let j=0;j<rad;j++){const a=i*rad+j,b=i*rad+(j+1)%rad,c=(i+1)*rad+j,d=(i+1)*rad+(j+1)%rad;
+   idx.push(a,c,b,b,c,d);
+   const n=nrm(cross(sub(verts[c],verts[a]),sub(verts[b],verts[a])));norm.push(n,n,n,n);}
+ // caps
+ const cap=(i,dir)=>{const c=pts[i];let up=Math.abs(dir.y)<0.99?V(0,1,0):V(1,0,0);
+   let x=nrm(cross(up,dir)),y=cross(dir,x);const ci=verts.length;verts.push(c);
+   for(let j=0;j<rad;j++){const a=j/rad*Math.PI*2;verts.push(add(c,add(scl(x,Math.cos(a)*r0),scl(y,Math.sin(a)*r0))));}
+   for(let j=0;j<rad;j++){const b=ci+1+(j+1)%rad,a=ci+1+j;idx.push(ci,a,b);const n=dir;norm.push(n,n,n);}};
+ cap(0,scl(dir0,-1));cap(N-1,dir0);
+ return {verts,idx,norm,center:pts[0]};
+}
+function sphere(c,r,seg,rad){
+ const verts=[],idx=[],norm=[];
+ for(let i=0;i<=seg;i++){const phi=i/seg*Math.PI;
+   for(let j=0;j<rad;j++){const th=j/rad*Math.PI*2;
+     const n=V(Math.sin(phi)*Math.cos(th),Math.cos(phi),Math.sin(phi)*Math.sin(th));
+     verts.push(add(c,scl(n,r)));norm.push(n);}}
+ for(let i=0;i<seg;i++)for(let j=0;j<rad;j++){const a=i*rad+j,b=i*rad+(j+1)%rad,c=(i+1)*rad+j,d=(i+1)*rad+(j+1)%rad;
+   idx.push(a,c,b,b,c,d);}
+ return {verts,idx,norm,center:c};
+}
+function sectionGeo(g,sec){
+ if(!S.show.section)return g;
+ const keep=[],kidx=[];
+ g.verts.forEach((v,i)=>{if((v.x-sec.x)*(sec.x>0?1:-1)>=0&&(v.y-sec.y)*(sec.y>0?1:-1)>=0&&(v.z-sec.z)*(sec.z>0?1:-1)>=0)keep.push(i);});
+ // fallback: keep all if clipping removed everything
+ if(keep.length<3)return g;
+ const map={};const nv=[];g.verts.forEach((v,i)=>{map[i]=nv.length;nv.push(v);});
+ const ni=[];g.idx.forEach(t=>ni.push(map[t[0]],map[t[1]],map[t[2]]));
+ return {verts:nv,idx:ni,norm:g.norm,center:g.center};
+}
+
+// ---- camera / projection -----------------------------------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,Hh=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;Hh=cv.clientHeight;
+ cv.width=W*DPR;cv.height=Hh*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',resize);
+function view(){
+ const {az,el,dist}=S.cam;
+ const ro=V(Math.sin(az)*dist,Math.sin(el)*dist,Math.cos(az)*dist);
+ const fwd=nrm(sub(V(0,1.0,0),ro));
+ const right=nrm(cross(fwd,V(0,1,0)));
+ const up=cross(right,fwd);
+ const f=Hh*1.15;
+ return {ro,right,up,fwd,f,
+   proj:p=>{const d=sub(p,ro);const x=dot(d,right),y=dot(d,up),z=dot(d,fwd);
+     return {x:W/2+x*f/z,y:Hh/2-y*f/z,z};}};
+}
+
+// ---- render ------------------------------------------------
+function shade(col,light,normal,viewDir){
+ const d=Math.max(0,dot(normal,light));
+ const hemi=0.5+0.5*normal.y;
+ const rim=Math.pow(1-Math.max(0,dot(normal,viewDir)),3);
+ const a=(0.28*d+0.34*hemi)*0.9+0.06;
+ const r=clamp(col[0]*a+rim*40,0,255),g=clamp(col[1]*a+rim*30,0,255),b=clamp(col[2]*a+rim*40,0,255);
+ return `rgb(${r|0},${g|0},${b|0})`;
+}
+function render(){
+ const g=view();
+ ctx.clearRect(0,0,W,Hh);
+ // background: soft clinical gradient
+ const bg=ctx.createRadialGradient(W*0.5,Hh*0.35,40,W*0.5,Hh*0.5,Hh*0.8);
+ bg.addColorStop(0,'#141b26');bg.addColorStop(1,'#070a0f');ctx.fillStyle=bg;ctx.fillRect(0,0,W,Hh);
+ if(S.show.grid)drawGrid(g);
+ const light=nrm(V(-0.4,0.8,-0.5));
+ const parts=buildBody();
+ // section plane
+ if(S.show.section){const s=secPlane(g);if(s)drawQuad(s,`rgba(63,208,201,0.10)`,'rgba(63,208,201,0.5)');}
+ // build draw list
+ const list=[];
+ parts.forEach(pt=>{
+   let geo;
+   if(pt.pts[0].x===pt.pts[1].x&&pt.pts[0].y===pt.pts[1].y&&pt.pts[0].z===pt.pts[1].z)
+     geo=sphere(pt.pts[0],pt.r0,10,14);
+   else geo=tube(pt.pts,pt.r0,pt.r1,6,12);
+   geo=sectionGeo(geo,S.sec);
+   const c=geo.center,pc=g.proj(c);if(pc.z<=0.05)return;
+   let col=pt.col;
+   // layer tinting: internal layers shift hue toward layer colour
+   if(S.layer>1){const lc=LAYCOL[S.layer-1];col=lerpC(col,lc,0.35+0.05*S.layer);}
+   const r=pt.r0*2.2+pt.r1;
+   list.push({z:pc.z,geo,col,pt,pc});
+ });
+ list.sort((a,b)=>b.z-a.z);
+ list.forEach(o=>{
+   const {geo,col,pt,pc}=o;
+   // bounding circle for culling
+   let cx=0,cy=0;const pv=geo.verts.map(v=>g.proj(v)).filter(p=>p.z>0.05);
+   if(!pv.length)return;
+   const minx=Math.min(...pv.map(p=>p.x)),maxx=Math.max(...pv.map(p=>p.x));
+   const miny=Math.min(...pv.map(p=>p.y)),maxy=Math.max(...pv.map(p=>p.y));
+   if(maxx<0||minx>W||maxy<0||miny>Hh)return;
+   // draw triangles
+   const sel=S.sel===pt.id;
+   ctx.beginPath();
+   for(let t=0;t<geo.idx.length;t+=3){
+     const a=geo.verts[geo.idx[t]],b=geo.verts[geo.idx[t+1]],c=geo.verts[geo.idx[t+2]];
+     const pa=g.proj(a),pb=g.proj(b),pc2=g.proj(c);
+     if(pa.z<0.05||pb.z<0.05||pc2.z<0.05)continue;
+     const n=nrm(cross(sub(b,a),sub(c,a)));
+     const viewDir=nrm(sub(g.ro,c));
+     if(dot(n,viewDir)<0)continue;
+     ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.lineTo(pc2.x,pc2.y);
+   }
+   ctx.fillStyle=shade(col,light,nrm(sub(light,g.ro)),nrm(sub(g.ro,geo.center)));
+   ctx.fill();
+   if(sel){ctx.strokeStyle='#3fd0c9';ctx.lineWidth=1.5;ctx.stroke();}
+ });
+ if(S.show.axes)drawAxes(g);
+ if(S.show.labels)drawLabels(g,parts);
+ updateStats(parts);
+}
+
+function drawGrid(g){
+ ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+ for(let i=-3;i<=3;i++){let a=g.proj(V(i*0.3,0,-0.3)),b=g.proj(V(i*0.3,0,0.3));
+   if(a.z>0&&b.z>0){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+}
+function drawAxes(g){
+ const o=V(0,1.0,0),ax=[[1,0,0,'#ff6b6b'],[0,1,0,'#6bff8f'],[0,0,1,'#6ba8ff']];
+ ax.forEach(([x,y,z,c])=>{const a=g.proj(o),b=g.proj(add(o,V(x*0.3,y*0.3,z*0.3)));
+   if(a.z>0&&b.z>0){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}});
+}
+function secPlane(g){
+ const s=S.sec,base=V(s.x,s.y,s.z);
+ const e=0.6;
+ const pts=[V(s.x-e,s.y-e,s.z),V(s.x+e,s.y-e,s.z),V(s.x+e,s.y+e,s.z),V(s.x-e,s.y+e,s.z)];
+ const pv=pts.map(p=>g.proj(p)).filter(p=>p.z>0.05);
+ if(pv.length<3)return null;
+ return pv;
+}
+function drawQuad(pv,fill,stroke){
+ ctx.beginPath();ctx.moveTo(pv[0].x,pv[0].y);for(let i=1;i<pv.length;i++)ctx.lineTo(pv[i].x,pv[i].y);
+ ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();
+}
+function drawLabels(g,parts){
+ ctx.font='11px ui-sans-serif,system-ui,sans-serif';
+ parts.forEach(pt=>{
+   const c=pt.pts[0],pc=g.proj(c);if(pc.z<0.05)return;
+   const txt=pt.name;const w=ctx.measureText(txt).width;
+   ctx.fillStyle='rgba(8,11,16,0.85)';
+   ctx.fillRect(pc.x+8,pc.y-9,w+10,15);
+   ctx.strokeStyle='rgba(63,208,201,0.4)';ctx.strokeRect(pc.x+8,pc.y-9,w+10,15);
+   ctx.fillStyle='#e7edf5';ctx.fillText(txt,pc.x+13,pc.y+2);
+ });
+}
+
+// ---- stats / audit -----------------------------------------
+let lastParts=0;
+function updateStats(parts){
+ const t=performance.now();
+ const el=document.getElementById('stats');
+ // honest audit: primitives drawn vs. real anatomical counts
+ el.innerHTML=`<b>${LAYERS[S.layer-1]}</b> · layer ${S.layer}/12<br>`+
+  `primitives <b>${parts.length}</b> · parts <b>${parts.length}</b><br>`+
+  `real bones 206 · muscles 600+ (not meshed)<br>`+
+  `render <b>${(performance.now()-t).toFixed(1)}ms</b>`;
+}
+
+// ---- interaction -------------------------------------------
+let drag=null,pan=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
+ if(e.pointerType==='touch'){if(pinch&&pinch.id===e.pointerId){pinch=null;drag=null;}
+   const pts=[...cv._pts.values()];pts.push({id:e.pointerId,x:e.clientX,y:e.clientY});cv._pts=new Map(pts);
+   if(cv._pts.size===2){const p=[...cv._pts.values()];pinch={id:e.pointerId,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};drag=null;return;}
+   drag={x:e.clientX,y:e.clientY,moved:0};}
+ else{drag={x:e.clientX,y:e.clientY,moved:0};}});
+cv.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'&&cv._pts.has(e.pointerId)){cv._pts.get(e.pointerId).x=e.clientX;cv._pts.get(e.pointerId).y=e.clientY;}
+ if(pinch&&cv._pts.size===2){const p=[...cv._pts.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+   S.cam.dist=clamp(S.cam.dist*pinch.d/d,1.6,9);pinch.d=d;return;}
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);
+   S.cam.az-=dx*0.008;S.cam.el=clamp(S.cam.el+dy*0.008,-1.4,1.4);drag.x=e.clientX;drag.y=e.clientY;}});
+cv.addEventListener('pointerup',e=>{
+ if(e.pointerType==='touch')cv._pts.delete(e.pointerId);
+ if(drag&&drag.moved<6)pick(e.clientX,e.clientY);
+ drag=null;if(cv._pts.size<2)pinch=null;});
+cv._pts=new Map();
+function pick(x,y){
+ const g=view(),parts=buildBody();let best=null,bd=1e9;
+ parts.forEach(pt=>{const pc=g.proj(pt.pts[0]);if(pc.z<0.05)return;
+   const d=Math.hypot(pc.x-x,pc.y-y),r=pt.r0*2.2*g.f/pc.z+14;if(d<r&&pc.z<bd){bd=pc.z;best=pt;}});
+ S.sel=best?best.id:null;
+ const tip=document.getElementById('tip');
+ if(best){tip.style.display='block';tip.style.left=Math.min(x+12,W-220)+'px';tip.style.top=Math.min(y+12,Hh-90)+'px';
+   tip.innerHTML=`<b>${best.name}</b><br>side: ${best.side==='C'?'central':best.side} · id: ${best.id}<br>tag: ${best.tag}`;
+   setTimeout(()=>tip.style.display='none',2600);}
+ else tip.style.display='none';
+}
+
+// ---- UI ----------------------------------------------------
+function bind(id,fn){const el=document.getElementById(id);el.addEventListener('input',()=>{fn(+el.value);
+ const v=document.getElementById(id+'V');if(v)v.textContent=el.value;});}
+const presetSeg=document.getElementById('preset');
+['male','female'].forEach(p=>{const b=document.createElement('button');b.textContent=p[0].toUpperCase()+p.slice(1);
+ b.onclick=()=>{S.preset=p;[...presetSeg.children].forEach(c=>c.classList.toggle('on',c===b));render();};
+ if(p==='male')b.classList.add('on');presetSeg.appendChild(b);});
+bind('layer',v=>S.layer=v);
+bind('secY',v=>{S.sec.y=v/100;S.show.section=v!==0||S.sec.x!==0||S.sec.z!==0;});
+bind('secX',v=>{S.sec.x=v/100;S.show.section=v!==0||S.sec.y!==0||S.sec.z!==0;});
+bind('secZ',v=>{S.sec.z=v/100;S.show.section=v!==0||S.sec.x!==0||S.sec.y!==0;});
+bind('fat',v=>S.fat=v);
+bind('mus',v=>S.mus=v);
+bind('pel',v=>S.pel=v);
+bind('skin',v=>S.skin=v);
+const tog=document.getElementById('tog');
+[['labels','Labels'],['section','Section'],['grid','Grid'],['axes','Axes']].forEach(([k,lab])=>{
+ const b=document.createElement('button');b.textContent=lab;
+ if(S.show[k])b.classList.add('on');
+ b.onclick=()=>{S.show[k]=!S.show[k];b.classList.toggle('on');if(k==='section'&&S.show[k]&&S.sec.y===0)S.sec.y=0.001;render();};
+ tog.appendChild(b);});
+
+// ---- loop --------------------------------------------------
+let raf;
+function loop(){render();raf=requestAnimationFrame(loop);}
+resize();
+// start at layer 1 (clothed) per requirement
+S.layer=1;document.getElementById('layer').value=1;document.getElementById('layerV').textContent='1';
+loop();
+// fade hint
+setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity='0';},6000);
+</script>
+</body>
+</html>

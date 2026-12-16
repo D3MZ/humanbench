@@ -1,0 +1,18 @@
+{
+  "id": "c66dff42c9e835a96e8391254e58c3cb21cbeae73834c44f3a346b9c3d88a6e2",
+  "title": "Qwen3.8-27B Unsloth UD-Q8_K_XL · clinical trial",
+  "description": "A 15-part figure rotates on touch. The controls overlap its legs. The skeleton setting tints those same shapes rather than drawing bones. Turning on Section triggers a JavaScript error.\n\nThe first response hit the token limit. A fresh compact retry was continued once. The continuation returned the full document, including the prefix. Local RTX 3090 inference, no tools or manual edits. The file and initial rendering passed automated checks; anatomical accuracy was not assessed.\n\nWe priced all three requests, including the failed first attempt, at OpenRouter’s qwen/qwen3.8-27b rates on 2026-12-15 ($0.035 input / $1.5 output per million tokens, no cache discounts). Actual API charge: $0.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "Qwen3.8-27B Unsloth UD-Q8_K_XL",
+    "provider": "llama.cpp b13045 + DFlash2",
+    "thinking": "off",
+    "costUsd": 0.03209384,
+    "endedAt": "2026-12-15T20:16:43.269Z",
+    "inputTokens": 16024,
+    "outputTokens": 21022
+  }
+}

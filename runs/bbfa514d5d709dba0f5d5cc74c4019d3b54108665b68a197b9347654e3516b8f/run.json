@@ -1,0 +1,12 @@
+{
+  "id": "bbfa514d5d709dba0f5d5cc74c4019d3b54108665b68a197b9347654e3516b8f",
+  "title": "Layered human anatomy",
+  "description": "An offline, editable 3D human with male and female presets, twelve removable layers and solid cross-sections at any position and angle.\n\nDrag to orbit, pinch to zoom and pan, tap any structure to name it, hold to press the skin, double tap to reset. Layers peels or combines tissue. Body edits proportions, 37 fat compartments, 30 of them the requested named ones, skin, hair and eyes. Motion poses 21 joint movements, adds a hand load and shows which muscles hold it. Section cuts the body. Find searches every structure. About reports counts and checks for the current body.\n\nModelled against requested: bones 206 of 206, teeth 32 of 32, discs 23 of 23, nails 20 of 20, cranial nerves 12 of 12 pairs, joints 456 of ~350, lymph nodes 657 of ~600, organs and parts 112 of ~78, muscles 710 of 600+ with heads and slips counted separately.\n\nShort of the request: ligaments and capsules 736 of 900+, bursae 104 of 150+, tendons as 1,416 muscle attachments of ~4,000, spinal nerve levels labelled for 21 of 31 pairs (C2 to L2), hair follicles 0.7 M of ~5 M and sweat glands 2.6 M of ~3 M. Follicles and glands are densities over the skin, not individual records.\n\nKnown errors. All seven maximum joint torques tested fall below the expected ranges, worst at elbow extension and knee extension. Moment arms fall in range for 20 of 23 checks. Psoas and brachialis are too long and supraspinatus too short. Simplified meshes lose muscle volume, so one factor per body restores total muscle mass, and gluteus maximus and medius stay too weak. The trunk is too heavy and the thighs too light against de Leva 1996. The female upper-back bend reports too little muscle capacity. Ligaments, cartilage and fascia are shown but carry no load. Global illumination is screen-space. Speed was measured only on a desktop Mac, not on an iPhone.\n\nEstimated rather than scanned: small pharyngeal, perineal and tongue muscles, the female reproductive tract, the abducens nerve, some bursae, all lymph vessels and fat thickness.\n\nAnatomy adapted from Z-Anatomy and BodyParts3D, © The Database Center for Life Science, CC BY-SA. Skin from MakeHuman, CC0.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "thinking": "xhigh"
+  }
+}

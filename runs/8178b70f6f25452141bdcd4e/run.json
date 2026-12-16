@@ -1,0 +1,21 @@
+{
+  "id": "8178b70f6f25452141bdcd4e",
+  "title": "Adult sectional anatomy",
+  "description": "An offline, two-preset adult anatomy study with a rotatable clothed surface, twelve removable layers, free-angle sections, searchable structures and editable mechanical and optical properties.\n\nThe two presets use six synthetic clothed reference views. Geometry adapted from BodyParts3D, © The Database Center for Life Science. The meshes were reduced, mirrored, fitted and rigged. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · https://dbarchive.biosciencedbc.jp/update_histories/180\n\nThis trial used permanent opaque clinical coverage. The runner captured the preview and public trace and estimated USD token cost at standard API rates. Local identifiers and binary attachments are omitted.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "gpt-6.2-astra",
+    "provider": "OpenAI",
+    "thinking": "max",
+    "costUsd": 20.422436,
+    "endedAt": "2026-12-15T06:06:04Z",
+    "durationMs": 4098000,
+    "inputTokens": 412201,
+    "outputTokens": 169241,
+    "cacheRead": 25887970,
+    "cacheWrite": 0
+  }
+}

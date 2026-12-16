@@ -1,0 +1,21 @@
+{
+  "id": "871172b30b66a77a85fb06ea",
+  "title": "Interactive adult anatomy study",
+  "description": "A self-contained, mobile-first WebGL 2 anatomy viewer with an adult A-pose, opaque clinical coverage, 12 removable layer groups, orbital camera, adjustable male and female presets, regional adipose sliders, pose and activation controls, arbitrary-height axial/coronal/sagittal/oblique section planes, reproducible JSON settings, and a searchable atlas. The atlas labels 206 bones, 23 discs, 32 teeth, 24 cranial and 62 spinal nerve instances, 20 nails, 30 named fat compartments and selected muscles and organs. Rendering uses schematic implicit regional proxies, approximate shading and a simple Hill-type force estimate. It is not a scan-based atlas, a validated biomechanical simulation, photorealistic tissue model, or a complete instance-level representation of the millions of microscopic structures. Browser and iPhone frame-rate validation were unavailable.\n\nThis trial used permanent opaque clinical coverage. The runner captured the preview and public trace and estimated USD token cost at standard API rates. Local identifiers and binary attachments are omitted.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "gpt-6-sol",
+    "provider": "OpenAI",
+    "thinking": "max",
+    "costUsd": 1.6752838,
+    "endedAt": "2026-12-15T05:16:07Z",
+    "durationMs": 1101000,
+    "inputTokens": 100129,
+    "outputTokens": 57237,
+    "cacheRead": 4513279,
+    "cacheWrite": 0
+  }
+}

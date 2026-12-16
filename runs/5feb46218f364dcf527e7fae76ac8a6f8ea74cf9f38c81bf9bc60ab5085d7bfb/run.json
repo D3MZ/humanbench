@@ -1,0 +1,21 @@
+{
+  "id": "5feb46218f364dcf527e7fae76ac8a6f8ea74cf9f38c81bf9bc60ab5085d7bfb",
+  "title": "Parametric adult anatomy",
+  "description": "An offline 3D study with two adult presets, fixed opaque clinical coverage, 12 layer controls, arbitrary section planes and local JSON configurations. Drag to orbit, pinch to pan and zoom, double-tap to focus, or tap a structure and its label to inspect it. In Layers, tap a name to isolate or an eye to combine. Body edits morphology and tissue distribution. Pose includes motion and load estimates. More contains methods, sources and an exportable audit.\n\nThe geometry is procedural and approximate. It was not fitted directly to individual scans or dissections. The inventory includes 206 bones, 359 joint sites, segmental muscle paths, inferred ligament bundles, sampled lymph nodes and 1,416 male or 1,424 female tendon attachment proxies. Follicles and sweat glands use virtual coordinates. Covered external anatomy uses internal locators. Some paths and cut surfaces intersect. Motion is prescribed, force estimates are simplified, and lighting uses screen-space approximations with a software fallback. Geometry checks do not establish clinical accuracy. A18 frame time and bandwidth are unmeasured.\n\nThis trial used permanent opaque clinical coverage. The runner captured the preview and public trace and estimated USD token cost at standard API rates. Local identifiers and binary attachments are omitted.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "gpt-6.3-astra",
+    "provider": "OpenAI",
+    "thinking": "max",
+    "costUsd": 8.152024,
+    "endedAt": "2026-12-15T05:32:12Z",
+    "durationMs": 2076000,
+    "inputTokens": 157651,
+    "outputTokens": 87923,
+    "cacheRead": 8434740,
+    "cacheWrite": 0
+  }
+}

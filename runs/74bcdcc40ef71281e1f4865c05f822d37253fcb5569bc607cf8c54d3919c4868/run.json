@@ -1,0 +1,21 @@
+{
+  "id": "74bcdcc40ef71281e1f4865c05f822d37253fcb5569bc607cf8c54d3919c4868",
+  "title": "Human anatomy study",
+  "description": "A self-contained, offline WebGL anatomy study with an opaque clinical top and shorts. Drag to rotate, pinch or scroll to zoom, use the view buttons, and enable labels on request. Layers can be combined; presets and sliders adjust a procedural adult shape and pose. The section tool clips non-garment geometry with adjustable position and tilt. Configurations can be saved and loaded locally. This is a schematic, non-photorealistic approximation, not a scan or clinical model: only selected structures are shown, organ shapes are overlaid for visibility; presets include only a few pelvic proxies, and the requested full anatomical inventory, individual fat depots, most reproductive anatomy, biomechanics, realistic tissue, eye and hair simulations, global illumination and quantitative validation are not implemented. Garments remain opaque and are never clipped.\n\nThis trial used permanent opaque clinical coverage. The runner captured the preview and public trace and estimated USD token cost at standard API rates. Local identifiers and binary attachments are omitted.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "gpt-6.1-terra",
+    "provider": "OpenAI",
+    "thinking": "max",
+    "costUsd": 0.61480705,
+    "endedAt": "2026-12-15T05:16:18Z",
+    "durationMs": 1112000,
+    "inputTokens": 127632,
+    "outputTokens": 56101,
+    "cacheRead": 4133401,
+    "cacheWrite": 0
+  }
+}
