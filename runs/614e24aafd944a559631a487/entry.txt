@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Body</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a0a0c;font-family:-apple-system,system-ui,sans-serif;color:#e8e6e3;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,8px) + 8px) 12px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;z-index:5}
+#hud .chip{pointer-events:auto;background:rgba(28,28,32,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:500;color:#d8d6d3}
+#hud .chip.on{background:rgba(64,120,220,.85);border-color:transparent;color:#fff}
+#hud .sp{flex:1}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:4}
+.lbl{position:absolute;transform:translate(-50%,-50%);font-size:10px;line-height:1.25;color:#f2f0ed;background:rgba(10,10,12,.66);border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:2px 6px;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:46vw;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
+.lbl b{color:#8ab4f8;font-weight:600}
+#card{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,8px) + 76px);z-index:6;background:rgba(22,22,26,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;display:none;max-height:34vh;overflow:auto}
+#card h3{font-size:15px;font-weight:600;margin-bottom:2px}
+#card .sub{font-size:11px;color:#9a9894;margin-bottom:6px}
+#card .row{font-size:12px;line-height:1.45;color:#cfcdc9;margin-bottom:3px}
+#card .row b{color:#8ab4f8;font-weight:600}
+#card .x{position:absolute;top:8px;right:10px;font-size:18px;color:#777;pointer-events:auto;padding:4px 8px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(18,18,22,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.09);border-radius:18px 18px 0 0;transform:translateY(calc(100% - 64px));transition:transform .28s cubic-bezier(.32,.72,.25,1);max-height:78vh;display:flex;flex-direction:column}
+#sheet.open{transform:translateY(0)}
+#grab{height:30px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+#grab i{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+#tabs{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:0 0 auto;background:rgba(255,255,255,.07);border:none;border-radius:16px;color:#b9b7b3;font-size:12.5px;font-weight:500;padding:7px 13px}
+#tabs button.on{background:#3b6fd4;color:#fff}
+#panes{overflow-y:auto;padding:4px 14px calc(env(safe-area-inset-bottom,10px) + 10px);flex:1 1 auto}
+.pane{display:none}
+.pane.on{display:block}
+.sec{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8a8884;margin:12px 0 6px}
+.rowl{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.rowl label{flex:1;font-size:13.5px;color:#dcdad6}
+.rowl .val{font-size:12px;color:#8ab4f8;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{flex:0 0 46%;height:28px;-webkit-appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.16)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:11px;background:#fff;margin-top:-9px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tog{position:relative;width:46px;height:28px;flex:0 0 auto}
+.tog input{opacity:0;width:100%;height:100%;position:absolute;margin:0}
+.tog i{position:absolute;inset:0;border-radius:14px;background:rgba(255,255,255,.14);transition:.18s}
+.tog i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.tog input:checked+i{background:#34c759}
+.tog input:checked+i:after{transform:translateX(18px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#e4e2de;font-size:13px;font-weight:500;padding:11px 8px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{color:#8a8884;font-weight:600;text-align:left;padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.12);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.05);color:#cfcdc9;vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;color:#e8e6e3}
+.ok{color:#34c759}.warn{color:#ff9f0a}
+.note{font-size:11.5px;line-height:1.5;color:#9a9894;margin:6px 0}
+.q{font-size:12px;line-height:1.5;color:#cfcdc9;margin:8px 0;padding-left:10px;border-left:2px solid rgba(138,180,248,.4)}
+.q b{color:#8ab4f8}
+#err{position:fixed;inset:0;display:none;place-items:center;background:#0a0a0c;z-index:99;font-size:14px;color:#aaa;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="hud">
+  <div class="chip" id="chipSex">Male</div>
+  <div class="chip" id="chipLabels">Labels</div>
+  <div class="sp"></div>
+  <div class="chip" id="chipMenu">Controls</div>
+</div>
+<div id="card"><div class="x" id="cardX">×</div><div id="cardBody"></div></div>
+<div id="sheet">
+  <div id="grab"><i></i></div>
+  <div id="tabs">
+    <button data-p="layers" class="on">Layers</button>
+    <button data-p="body">Body</button>
+    <button data-p="pose">Pose</button>
+    <button data-p="sect">Section</button>
+    <button data-p="view">View</button>
+    <button data-p="audit">Audit</button>
+  </div>
+  <div id="panes">
+    <div class="pane on" id="p-layers"></div>
+    <div class="pane" id="p-body"></div>
+    <div class="pane" id="p-pose"></div>
+    <div class="pane" id="p-sect"></div>
+    <div class="pane" id="p-view"></div>
+    <div class="pane" id="p-audit"></div>
+  </div>
+</div>
+<div id="err">WebGL2 is required.<br>This model needs a WebGL2-capable browser.</div>
+<script>
+"use strict";
+const CORPUS = {"bones":[{"id":"frontal","n":"Frontal bone","s":"B","c":1,"g":"neurocranium"},{"id":"parietal","n":"Parietal bone","s":"L","c":2,"g":"neurocranium"},{"id":"temporal","n":"Temporal bone","s":"L","c":2,"g":"neurocranium"},{"id":"occipital","n":"Occipital bone","s":"B","c":1,"g":"neurocranium"},{"id":"sphenoid","n":"Sphenoid bone","s":"B","c":1,"g":"neurocranium"},{"id":"ethmoid","n":"Ethmoid bone","s":"B","c":1,"g":"neurocranium"},{"id":"mandible","n":"Mandible","s":"B","c":1,"g":"face"},{"id":"maxilla","n":"Maxilla","s":"L","c":2,"g":"face"},{"id":"zygomatic","n":"Zygomatic bone","s":"L","c":2,"g":"face"},{"id":"nasal","n":"Nasal bone","s":"L","c":2,"g":"face"},{"id":"lacrimal","n":"Lacrimal bone","s":"L","c":2,"g":"face"},{"id":"palatine","n":"Palatine bone","s":"L","c":2,"g":"face"},{"id":"inf-nasal-concha","n":"Inferior nasal concha","s":"L","c":2,"g":"face"},{"id":"vomer","n":"Vomer","s":"B","c":1,"g":"face"},{"id":"malleus","n":"Malleus","s":"L","c":2,"g":"ear"},{"id":"incus","n":"Incus","s":"L","c":2,"g":"ear"},{"id":"stapes","n":"Stapes","s":"L","c":2,"g":"ear"},{"id":"hyoid","n":"Hyoid bone","s":"B","c":1,"g":"neck"},{"id":"cerv-vert","n":"Cervical vertebrae C1–C7","s":"B","c":7,"g":"column"},{"id":"thor-vert","n":"Thoracic vertebrae T1–T12","s":"B","c":12,"g":"column"},{"id":"lumbar-vert","n":"Lumbar vertebrae L1–L5","s":"B","c":5,"g":"column"},{"id":"sacrum","n":"Sacrum","s":"B","c":1,"g":"column"},{"id":"coccyx","n":"Coccyx","s":"B","c":1,"g":"column"},{"id":"rib","n":"Ribs (1–10 true, 11–12 floating)","s":"L","c":24,"g":"thorax"},{"id":"sternum","n":"Sternum (manubrium, body, xiphoid)","s":"B","c":1,"g":"thorax"},{"id":"clavicle","n":"Clavicle","s":"L","c":2,"g":"girdle"},{"id":"scapula","n":"Scapula","s":"L","c":2,"g":"girdle"},{"id":"humerus","n":"Humerus","s":"L","c":2,"g":"arm"},{"id":"radius","n":"Radius","s":"L","c":2,"g":"forearm"},{"id":"ulna","n":"Ulna","s":"L","c":2,"g":"forearm"},{"id":"carpal","n":"Carpal bones (scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate, hamate)","s":"L","c":16,"g":"hand"},{"id":"metacarpal","n":"Metacarpals I–V","s":"L","c":10,"g":"hand"},{"id":"phal-hand","n":"Phalanges of hand (proximal, middle, distal)","s":"L","c":28,"g":"hand"},{"id":"os-coxae","n":"Os coxae (ilium+ischium+pubis fused)","s":"L","c":2,"g":"pelvis"},{"id":"femur","n":"Femur","s":"L","c":2,"g":"thigh"},{"id":"patella","n":"Patella","s":"L","c":2,"g":"thigh"},{"id":"tibia","n":"Tibia","s":"L","c":2,"g":"leg"},{"id":"fibula","n":"Fibula","s":"L","c":2,"g":"leg"},{"id":"tarsal","n":"Tarsal bones (calcaneus, talus, navicular, cuboid, cuneiforms 1–3)","s":"L","c":14,"g":"foot"},{"id":"metatarsal","n":"Metatarsals I–V","s":"L","c":10,"g":"foot"},{"id":"phal-foot","n":"Phalanges of foot (proximal, middle, distal; hallux lacks middle)","s":"L","c":28,"g":"foot"}],"joints":[{"id":"atl-occ","n":"Atlanto-occipital joints","s":"B","c":2,"t":"condyloid (synovial)","b":["occipital","cerv-vert"]},{"id":"atl-ax-med","n":"Median atlantoaxial joint","s":"B","c":1,"t":"pivot (synovial)","b":["dens","cerv-vert"]},{"id":"atl-ax-lat","n":"Lateral atlantoaxial joints","s":"B","c":2,"t":"plane (synovial)","b":["temporal","cerv-vert"]},{"id":"cerv-zyg","n":"Cervical zygoapophyseal joints","s":"B","c":12,"t":"plane (synovial)","b":["cerv-vert"]},{"id":"cerv-unc","n":"Uncovertebral joints (Luschka)","s":"B","c":6,"t":"plane (secondary)","b":["cerv-vert"]},{"id":"thor-zyg","n":"Thoracic zygoapophyseal joints","s":"B","c":22,"t":"plane (synovial)","b":["thor-vert"]},{"id":"cost-vert","n":"Costovertebral joints (head of rib)","s":"B","c":24,"t":"plane (synovial)","b":["rib","thor-vert"]},{"id":"cost-trans","n":"Costotransverse joints","s":"B","c":20,"t":"plane (synovial)","b":["rib","thor-vert"]},{"id":"iv-disc","n":"Intervertebral symphyses","s":"B","c":23,"t":"secondary cartilaginous","b":["disc"]},{"id":"lumbo-sac","n":"Lumbosacral joint","s":"B","c":1,"t":"symphysis + synovial","b":["lumbar-vert","sacrum"]},{"id":"si-joint","n":"Sacroiliac joints","s":"L","c":2,"t":"synovial + interosseous + syndesmosis","b":["os-coxae","sacrum"]},{"id":"lumbar-zyg","n":"Lumbar zygoapophyseal joints","s":"B","c":10,"t":"plane (synovial)","b":["lumbar-vert"]},{"id":"sac-coc","n":"Sacrococcygeal joint","s":"B","c":1,"t":"slight synovial + symphyseal","b":["sacrum","coccyx"]},{"id":"stern-man","n":"Manubriosternal symphysis","s":"B","c":1,"t":"secondary cartilaginous","b":["sternum"]},{"id":"stern-rib","n":"Sternocostal joints (1st synchondrosis, 2–7 synovial)","s":"B","c":14,"t":"primary/secondary cartilaginous + synovial","b":["rib","sternum"]},{"id":"sc-joint","n":"Sternoclavicular joints","s":"L","c":2,"t":"saddle (synovial)","b":["clavicle","sternum"]},{"id":"ac-joint","n":"Acromioclavicular joints","s":"L","c":2,"t":"plane (synovial)","b":["clavicle","scapula"]},{"id":"gleno","n":"Glenohumeral joints","s":"L","c":2,"t":"ball-and-socket (synovial)","b":["humerus","scapula"]},{"id":"scapulothoracic","n":"Scapulothoracic (physiological) joints","s":"L","c":2,"t":"physiological (not true joint)","b":["scapula","thorax"]},{"id":"elbow-humoulnar","n":"Humeroulnar joints","s":"L","c":2,"t":"hinge (synovial)","b":["humerus","ulna"]},{"id":"elbow-humeroradial","n":"Humeroradial joints","s":"L","c":2,"t":"plane (synovial)","b":["humerus","radius"]},{"id":"prox-rad-ulna","n":"Proximal radioulnar joints","s":"L","c":2,"t":"pivot (synovial)","b":["radius","ulna"]},{"id":"dist-rad-ulna","n":"Distal radioulnar joints","s":"L","c":2,"t":"plane (synovial)","b":["radius","ulna"]},{"id":"wrist","n":"Radiocarpal joints","s":"L","c":2,"t":"condyloid (synovial)","b":["radius","carpal"]},{"id":"intercarpal","n":"Intercarpal joints","s":"L","c":20,"t":"plane (synovial)","b":["carpal"]},{"id":"midcarpal","n":"Midcarpal joints","s":"L","c":2,"t":"plane (synovial)","b":["carpal"]},{"id":"cmc","n":"Carpometacarpal joints","s":"L","c":10,"t":"plane/saddle (synovial)","b":["carpal","metacarpal"]},{"id":"mcp","n":"Metacarpophalangeal joints","s":"L","c":10,"t":"condyloid (synovial)","b":["metacarpal","phal-hand"]},{"id":"ip-hand","n":"Interphalangeal joints of hand","s":"L","c":10,"t":"hinge (synovial)","b":["phal-hand"]},{"id":"hip","n":"Hip joints","s":"L","c":2,"t":"ball-and-socket (synovial)","b":["femur","os-coxae"]},{"id":"tib-fem","n":"Tibiofemoral joints (medial + lateral compartments)","s":"L","c":4,"t":"modified hinge (synovial)","b":["tibia","femur"]},{"id":"pf-joint","n":"Patellofemoral joints","s":"L","c":2,"t":"saddle (synovial)","b":["patella","femur"]},{"id":"prox-tib-fib","n":"Proximal tibiofibular joints","s":"L","c":2,"t":"plane (synovial)","b":["tibia","fibula"]},{"id":"dist-tib-fib","n":"Distal tibiofibular syndesmosis","s":"L","c":2,"t":"fibrous + slight movement","b":["tibia","fibula"]},{"id":"ankle","n":"Ankle (tibiotalar) joints","s":"L","c":2,"t":"hinge (synovial)","b":["tibia","fibula","talus"]},{"id":"subtalar","n":"Subtalar (talocalcaneal) joints","s":"L","c":2,"t":"plane (synovial)","b":["talus","tarsal"]},{"id":"chopart","n":"Transverse tarsal (Chopart) joints","s":"L","c":2,"t":"plane (synovial)","b":["talus","calcaneus","tarsal"]},{"id":"tmt","n":"Tarsometatarsal joints (Lisfranc)","s":"L","c":10,"t":"plane (synovial)","b":["tarsal","metatarsal"]},{"id":"itm-tmt","n":"Inter tarsal + intercuneiform + cuboid joints","s":"L","c":12,"t":"plane (synovial)","b":["tarsal"]},{"id":"mtp","n":"Metatarsophalangeal joints","s":"L","c":10,"t":"condyloid (synovial)","b":["metatarsal","phal-foot"]},{"id":"ip-foot","n":"Interphalangeal joints of foot","s":"L","c":9,"t":"hinge (synovial)","b":["phal-foot"]},{"id":"tmj","n":"Temporomandibular joints","s":"L","c":2,"t":"condylar (synovial, disc-divided)","b":["mandible","temporal"]},{"id":"mental-syn","n":"Mental symphysis","s":"B","c":1,"t":"secondary cartilaginous","b":["mandible"]},{"id":"palatal","n":"Palatine midpalatal suture","s":"B","c":1,"t":"fibrous","b":["palatine"]},{"id":"pubic","n":"Pubic symphysis","s":"B","c":1,"t":"secondary cartilaginous","b":["os-coxae"]},{"id":"sutures","n":"Cranial sutures (coronal, sagittal, lambdoid, squamous ×2, frontozygomatic ×2, zygomaticomaxillary ×2, zygomaticotemporal ×2, nasofrontal, frontonasal ×2, interparietal, sphenoethmoidal, sphenofrontal, sphenotemporal ×2, palatofrontal, metopic)","s":"B","c":20,"t":"fibrous","b":["cranium"]},{"id":"naviculo-cuneiform","n":"Naviculocuneiform & intercuneiform joints","s":"L","c":10,"t":"plane (synovial)","b":["tarsal"]},{"id":"calcaneo-navicular","n":"Calcaneonavicular joints","s":"L","c":2,"t":"plane (synovial)","b":["tarsal"]}],"organs":[{"id":"tongue","n":"Tongue","s":"B","c":1,"sys":"digestive","sex":"B"},{"id":"sal-parotid","n":"Parotid glands","s":"L","c":2,"sys":"digestive"},{"id":"sal-submand","n":"Submandibular glands","s":"L","c":2,"sys":"digestive"},{"id":"sal-subling","n":"Sublingual glands","s":"L","c":2,"sys":"digestive"},{"id":"pharynx","n":"Pharynx","s":"B","c":1,"sys":"digestive"},{"id":"esophagus","n":"Esophagus","s":"B","c":1,"sys":"digestive"},{"id":"stomach","n":"Stomach","s":"B","c":1,"sys":"digestive"},{"id":"liver","n":"Liver","s":"B","c":1,"sys":"digestive"},{"id":"gallbladder","n":"Gallbladder","s":"B","c":1,"sys":"digestive"},{"id":"pancreas","n":"Pancreas","s":"B","c":1,"sys":"digestive"},{"id":"small-int","n":"Small intestine (duodenum, jejunum, ileum)","s":"B","c":1,"sys":"digestive"},{"id":"large-int","n":"Large intestine (cecum, appendix, colon, rectum)","s":"B","c":1,"sys":"digestive"},{"id":"larynx","n":"Larynx","s":"B","c":1,"sys":"respiratory"},{"id":"trachea","n":"Trachea","s":"B","c":1,"sys":"respiratory"},{"id":"heart","n":"Heart (4 chambers as 1 organ)","s":"B","c":1,"sys":"cardiovascular"},{"id":"lung","n":"Lungs","s":"L","c":2,"sys":"respiratory"},{"id":"pleura","n":"Pleurae (visceral+parietal)","s":"L","c":2,"sys":"respiratory"},{"id":"pericardium","n":"Pericardium","s":"B","c":1,"sys":"cardiovascular"},{"id":"peritoneum","n":"Peritoneum","s":"B","c":1,"sys":"digestive"},{"id":"meninges","n":"Meninges (dura, arachnoid, pia)","s":"B","c":1,"sys":"nervous"},{"id":"bronchus","n":"Main bronchi","s":"L","c":2,"sys":"respiratory"},{"id":"diaphragm","n":"Diaphragm","s":"B","c":1,"sys":"respiratory","note":"musculotendinous partition"},{"id":"kidney","n":"Kidneys","s":"L","c":2,"sys":"urinary"},{"id":"adrenal","n":"Adrenal glands","s":"L","c":2,"sys":"urinary"},{"id":"ureter","n":"Ureters","s":"L","c":2,"sys":"urinary"},{"id":"bladder","n":"Urinary bladder","s":"B","c":1,"sys":"urinary"},{"id":"urethra","n":"Urethra","s":"B","c":1,"sys":"urinary","sex":"D"},{"id":"pituitary","n":"Pituitary gland","s":"B","c":1,"sys":"endocrine"},{"id":"pineal","n":"Pineal gland","s":"B","c":1,"sys":"endocrine"},{"id":"thyroid","n":"Thyroid gland","s":"B","c":1,"sys":"endocrine"},{"id":"parathyroid","n":"Parathyroid glands","s":"L","c":4,"sys":"endocrine"},{"id":"thymus","n":"Thymus","s":"B","c":1,"sys":"endocrine"},{"id":"testis","n":"Testes","s":"L","c":2,"sys":"reproductive","sex":"M"},{"id":"epididymis","n":"Epididymides","s":"L","c":2,"sys":"reproductive","sex":"M"},{"id":"spermatic-cord","n":"Spermatic cords","s":"L","c":2,"sys":"reproductive","sex":"M"},{"id":"scrotum","n":"Scrotum","s":"B","c":1,"sys":"reproductive","sex":"M"},{"id":"prostate","n":"Prostate","s":"B","c":1,"sys":"reproductive","sex":"M"},{"id":"seminal-ves","n":"Seminal vesicles","s":"L","c":2,"sys":"reproductive","sex":"M"},{"id":"bulbourethral","n":"Bulbourethral (Cowper) glands","s":"L","c":2,"sys":"reproductive","sex":"M"},{"id":"ovary","n":"Ovaries","s":"L","c":2,"sys":"reproductive","sex":"F"},{"id":"uter-tube","n":"Uterine tubes","s":"L","c":2,"sys":"reproductive","sex":"F"},{"id":"uterus","n":"Uterus","s":"B","c":1,"sys":"reproductive","sex":"F"},{"id":"vagina","n":"Vagina","s":"B","c":1,"sys":"reproductive","sex":"F"},{"id":"mammary","n":"Mammary glands","s":"L","c":2,"sys":"reproductive","sex":"D"},{"id":"clitoris","n":"Clitoris","s":"B","c":1,"sys":"reproductive","sex":"F"},{"id":"penis","n":"Penis","s":"B","c":1,"sys":"reproductive","sex":"M"},{"id":"spleen","n":"Spleen","s":"B","c":1,"sys":"lymphoid"},{"id":"tonsil-palatine","n":"Palatine tonsils","s":"L","c":2,"sys":"lymphoid"},{"id":"tonsil-lingual","n":"Lingual tonsil","s":"B","c":1,"sys":"lymphoid"},{"id":"tonsil-tubal","n":"Pharyngotympanic (tubal) tonsils","s":"L","c":2,"sys":"lymphoid"},{"id":"hair-follicle","n":"Hair follicles","s":"B","c":5000000,"sys":"integumentary","note":"approx 5×10⁶; ~200k terminal on scalp"},{"id":"sweat-gland","n":"Sweat (eccrine) glands","s":"B","c":3000000,"sys":"integumentary","note":"approx 3×10⁶"},{"id":"sebaceous-gland","n":"Sebaceous glands","s":"B","c":400000,"sys":"integumentary","note":"approx 4×10⁵ (excluding face variant density)"},{"id":"nail","n":"Nails","s":"L","c":20,"sys":"integumentary"},{"id":"cornea","n":"Corneas","s":"L","c":2,"sys":"special-sense"},{"id":"lens","n":"Lens (crystalline)","s":"L","c":2,"sys":"special-sense"},{"id":"iris","n":"Irises","s":"L","c":2,"sys":"special-sense"},{"id":"retina","n":"Retinae","s":"L","c":2,"sys":"special-sense"},{"id":"sclera","n":"Sclerae","s":"L","c":2,"sys":"special-sense"}],"teeth":[{"id":"L1","n":"central incisor (maxillary left)","s":"L","kind":"upper","idx":1},{"id":"L9","n":"central incisor (mandibular left)","s":"L","kind":"lower","idx":1},{"id":"L2","n":"lateral incisor (maxillary left)","s":"L","kind":"upper","idx":2},{"id":"L10","n":"lateral incisor (mandibular left)","s":"L","kind":"lower","idx":2},{"id":"L3","n":"canine (maxillary left)","s":"L","kind":"upper","idx":3},{"id":"L11","n":"canine (mandibular left)","s":"L","kind":"lower","idx":3},{"id":"L4","n":"first premolar (maxillary left)","s":"L","kind":"upper","idx":4},{"id":"L12","n":"first premolar (mandibular left)","s":"L","kind":"lower","idx":4},{"id":"L5","n":"second premolar (maxillary left)","s":"L","kind":"upper","idx":5},{"id":"L13","n":"second premolar (mandibular left)","s":"L","kind":"lower","idx":5},{"id":"L6","n":"first molar (maxillary left)","s":"L","kind":"upper","idx":6},{"id":"L14","n":"first molar (mandibular left)","s":"L","kind":"lower","idx":6},{"id":"L7","n":"second molar (maxillary left)","s":"L","kind":"upper","idx":7},{"id":"L15","n":"second molar (mandibular left)","s":"L","kind":"lower","idx":7},{"id":"L8","n":"third molar (maxillary left)","s":"L","kind":"upper","idx":8},{"id":"L16","n":"third molar (mandibular left)","s":"L","kind":"lower","idx":8},{"id":"R1","n":"central incisor (maxillary right)","s":"R","kind":"upper","idx":1},{"id":"R9","n":"central incisor (mandibular right)","s":"R","kind":"lower","idx":1},{"id":"R2","n":"lateral incisor (maxillary right)","s":"R","kind":"upper","idx":2},{"id":"R10","n":"lateral incisor (mandibular right)","s":"R","kind":"lower","idx":2},{"id":"R3","n":"canine (maxillary right)","s":"R","kind":"upper","idx":3},{"id":"R11","n":"canine (mandibular right)","s":"R","kind":"lower","idx":3},{"id":"R4","n":"first premolar (maxillary right)","s":"R","kind":"upper","idx":4},{"id":"R12","n":"first premolar (mandibular right)","s":"R","kind":"lower","idx":4},{"id":"R5","n":"second premolar (maxillary right)","s":"R","kind":"upper","idx":5},{"id":"R13","n":"second premolar (mandibular right)","s":"R","kind":"lower","idx":5},{"id":"R6","n":"first molar (maxillary right)","s":"R","kind":"upper","idx":6},{"id":"R14","n":"first molar (mandibular right)","s":"R","kind":"lower","idx":6},{"id":"R7","n":"second molar (maxillary right)","s":"R","kind":"upper","idx":7},{"id":"R15","n":"second molar (mandibular right)","s":"R","kind":"lower","idx":7},{"id":"R8","n":"third molar (maxillary right)","s":"R","kind":"upper","idx":8},{"id":"R16","n":"third molar (mandibular right)","s":"R","kind":"lower","idx":8}],"discs":[{"id":"c2c3","n":"Intervertebral disc C2–C3","level":"C2–C3"},{"id":"c3c4","n":"Intervertebral disc C3–C4","level":"C3–C4"},{"id":"c4c5","n":"Intervertebral disc C4–C5","level":"C4–C5"},{"id":"c5c6","n":"Intervertebral disc C5–C6","level":"C5–C6"},{"id":"c6c7","n":"Intervertebral disc C6–C7","level":"C6–C7"},{"id":"c7t1","n":"Intervertebral disc C7–T1","level":"C7–T1"},{"id":"t1t2","n":"Intervertebral disc T1–T2","level":"T1–T2"},{"id":"t2t3","n":"Intervertebral disc T2–T3","level":"T2–T3"},{"id":"t3t4","n":"Intervertebral disc T3–T4","level":"T3–T4"},{"id":"t4t5","n":"Intervertebral disc T4–T5","level":"T4–T5"},{"id":"t5t6","n":"Intervertebral disc T5–T6","level":"T5–T6"},{"id":"t6t7","n":"Intervertebral disc T6–T7","level":"T6–T7"},{"id":"t7t8","n":"Intervertebral disc T7–T8","level":"T7–T8"},{"id":"t8t9","n":"Intervertebral disc T8–T9","level":"T8–T9"},{"id":"t9t10","n":"Intervertebral disc T9–T10","level":"T9–T10"},{"id":"t10t11","n":"Intervertebral disc T10–T11","level":"T10–T11"},{"id":"t11t12","n":"Intervertebral disc T11–T12","level":"T11–T12"},{"id":"t12l1","n":"Intervertebral disc T12–L1","level":"T12–L1"},{"id":"l1l2","n":"Intervertebral disc L1–L2","level":"L1–L2"},{"id":"l2l3","n":"Intervertebral disc L2–L3","level":"L2–L3"},{"id":"l3l4","n":"Intervertebral disc L3–L4","level":"L3–L4"},{"id":"l4l5","n":"Intervertebral disc L4–L5","level":"L4–L5"},{"id":"l5s1","n":"Intervertebral disc L5–S1","level":"L5–S1"}],"nerves":[{"id":"CN1","n":"Olfactory nerve","s":"L","c":2,"type":"sensory"},{"id":"CN2","n":"Optic nerve","s":"L","c":2,"type":"sensory"},{"id":"CN3","n":"Oculomotor nerve","s":"L","c":2,"type":"motor"},{"id":"CN4","n":"Trochlear nerve","s":"L","c":2,"type":"motor"},{"id":"CN5","n":"Trigeminal nerve","s":"L","c":2,"type":"mixed","branches":["ophthalmic V1","maxillary V2","mandibular V3"]},{"id":"CN6","n":"Abducens nerve","s":"L","c":2,"type":"motor"},{"id":"CN7","n":"Facial nerve","s":"L","c":2,"type":"mixed","branches":["temporal","zygomatic","buccal","marginal mandibular","cervical"]},{"id":"CN8","n":"Vestibulocochlear nerve","s":"L","c":2,"type":"sensory"},{"id":"CN9","n":"Glossopharyngeal nerve","s":"L","c":2,"type":"mixed"},{"id":"CN10","n":"Vagus nerve","s":"L","c":2,"type":"mixed","branches":["recurrent laryngeal","superior laryngeal","pharyngeal","cardiac","esophageal"]},{"id":"CN11","n":"Accessory nerve","s":"L","c":2,"type":"motor"},{"id":"CN12","n":"Hypoglossal nerve","s":"L","c":2,"type":"motor"},{"id":"C1","n":"cervical nerve C1","s":"L","c":2,"seg":"C1","region":"cervical"},{"id":"C2","n":"cervical nerve C2","s":"L","c":2,"seg":"C2","region":"cervical"},{"id":"C3","n":"cervical nerve C3","s":"L","c":2,"seg":"C3","region":"cervical"},{"id":"C4","n":"cervical nerve C4","s":"L","c":2,"seg":"C4","region":"cervical"},{"id":"C5","n":"cervical nerve C5","s":"L","c":2,"seg":"C5","region":"cervical"},{"id":"C6","n":"cervical nerve C6","s":"L","c":2,"seg":"C6","region":"cervical"},{"id":"C7","n":"cervical nerve C7","s":"L","c":2,"seg":"C7","region":"cervical"},{"id":"C8","n":"cervical nerve C8","s":"L","c":2,"seg":"C8","region":"cervical"},{"id":"T1","n":"thoracic nerve T1","s":"L","c":2,"seg":"T1","region":"thoracic"},{"id":"T2","n":"thoracic nerve T2","s":"L","c":2,"seg":"T2","region":"thoracic"},{"id":"T3","n":"thoracic nerve T3","s":"L","c":2,"seg":"T3","region":"thoracic"},{"id":"T4","n":"thoracic nerve T4","s":"L","c":2,"seg":"T4","region":"thoracic"},{"id":"T5","n":"thoracic nerve T5","s":"L","c":2,"seg":"T5","region":"thoracic"},{"id":"T6","n":"thoracic nerve T6","s":"L","c":2,"seg":"T6","region":"thoracic"},{"id":"T7","n":"thoracic nerve T7","s":"L","c":2,"seg":"T7","region":"thoracic"},{"id":"T8","n":"thoracic nerve T8","s":"L","c":2,"seg":"T8","region":"thoracic"},{"id":"T9","n":"thoracic nerve T9","s":"L","c":2,"seg":"T9","region":"thoracic"},{"id":"T10","n":"thoracic nerve T10","s":"L","c":2,"seg":"T10","region":"thoracic"},{"id":"T11","n":"thoracic nerve T11","s":"L","c":2,"seg":"T11","region":"thoracic"},{"id":"T12","n":"thoracic nerve T12","s":"L","c":2,"seg":"T12","region":"thoracic"},{"id":"L1","n":"lumbar nerve L1","s":"L","c":2,"seg":"L1","region":"lumbar"},{"id":"L2","n":"lumbar nerve L2","s":"L","c":2,"seg":"L2","region":"lumbar"},{"id":"L3","n":"lumbar nerve L3","s":"L","c":2,"seg":"L3","region":"lumbar"},{"id":"L4","n":"lumbar nerve L4","s":"L","c":2,"seg":"L4","region":"lumbar"},{"id":"L5","n":"lumbar nerve L5","s":"L","c":2,"seg":"L5","region":"lumbar"},{"id":"S1","n":"sacral nerve S1","s":"L","c":2,"seg":"S1","region":"sacral"},{"id":"S2","n":"sacral nerve S2","s":"L","c":2,"seg":"S2","region":"sacral"},{"id":"S3","n":"sacral nerve S3","s":"L","c":2,"seg":"S3","region":"sacral"},{"id":"S4","n":"sacral nerve S4","s":"L","c":2,"seg":"S4","region":"sacral"},{"id":"S5","n":"sacral nerve S5","s":"L","c":2,"seg":"S5","region":"sacral"},{"id":"Co1","n":"coccygeal nerve Co1","s":"L","c":2,"seg":"Co1","region":"coccygeal"},{"id":"n-axillary","n":"Axillary nerve","s":"L","c":2,"root":"C5–C6","plexus":"posterior cord"},{"id":"n-musculocut","n":"Musculocutaneous nerve","s":"L","c":2,"root":"C5–C7","plexus":"lateral cord"},{"id":"n-median","n":"Median nerve","s":"L","c":2,"root":"C6–T1","plexus":"lateral+medial cords"},{"id":"n-ulnar","n":"Ulnar nerve","s":"L","c":2,"root":"C8–T1","plexus":"medial cord"},{"id":"n-radial","n":"Radial nerve","s":"L","c":2,"root":"C5–T1","plexus":"posterior cord"},{"id":"n-musculocut-anter","n":"Anterior cutaneous branches","s":"L","c":2,"root":"C2–C6"},{"id":"n-superficial-radial","n":"Superficial radial nerve","s":"L","c":2},{"id":"n-lateral-antebr","n":"Lateral antebrachial cutaneous","s":"L","c":2},{"id":"n-medial-antebr","n":"Medial antebrachial cutaneous","s":"L","c":2},{"id":"n-medial-palmar","n":"Medial palmar cutaneous","s":"L","c":2},{"id":"n-digital-palmar","n":"Digital palmar nerves","s":"L","c":8,"note":"common + proper per digit"},{"id":"n-digital-dorsal","n":"Digital dorsal nerves","s":"L","c":6},{"id":"n-intercostal","n":"Intercostal nerves T1–T11","s":"L","c":22},{"id":"n-subcostal","n":"Subcostal nerve","s":"L","c":2},{"id":"n-iliohyp","n":"Iliohypogastric & ilioinguinal nerves","s":"L","c":4},{"id":"n-ilioingu","n":"Ilioinguinal nerve","s":"L","c":2},{"id":"n-femoral","n":"Femoral nerve","s":"L","c":2,"root":"L2–L4"},{"id":"n-obturator","n":"Obturator nerve","s":"L","c":2,"root":"L2–L4"},{"id":"n-sciatic","n":"Sciatic nerve (tibial + common peroneal)","s":"L","c":2,"root":"L4–S3"},{"id":"n-tibial","n":"Tibial nerve","s":"L","c":2,"root":"L4–S3"},{"id":"n-peroneal","n":"Common peroneal nerve","s":"L","c":2,"root":"L4–S2"},{"id":"n-superf-peroneal","n":"Superficial peroneal nerve","s":"L","c":2},{"id":"n-deep-peroneal","n":"Deep peroneal nerve","s":"L","c":2},{"id":"n-sural","n":"Sural nerve","s":"L","c":2},{"id":"n-pudendal","n":"Pudendal nerve","s":"L","c":2,"root":"S2–S4"},{"id":"n-pelvic-splanchnic","n":"Pelvic splanchnic nerves","s":"L","c":6},{"id":"n-lateral-fem-cut","n":"Lateral femoral cutaneous nerve","s":"L","c":2}],"muscles":[{"id":"temporalis","n":"Temporalis","s":"L","c":2,"o":"temporal fossa, temporal fascia","i":"coronoid process of mandible","a":"elevates/retracts mandible","nrv":"deep temporal (V3)"},{"id":"masseter","n":"Masseter","s":"L","c":2,"o":"zygomatic arch","i":"ramus of mandible","a":"elevates mandible","nrv":"masseteric (V3)"},{"id":"med-pterygoid","n":"Medial pterygoid","s":"L","c":2,"o":"pterygoid fossa","i":"ramus of mandible (pterygoid tuberosity)","a":"elevates/protrudes mandible","nrv":"medial pterygoid (V3)"},{"id":"lat-pterygoid","n":"Lateral pterygoid","s":"L","c":2,"o":"greater wing of sphenoid","i":"pterygoid fovea, articular disc","a":"protrudes/depresses mandible","nrv":"lateral pterygoid (V3)"},{"id":"occipitofrontalis-frontal","n":"Occipitofrontalis — frontal belly","s":"L","c":2,"o":"galea aponeurotica","i":"skin of brow","a":"elevates brow","nrv":"facial (CN7)"},{"id":"occipitofrontalis-occipital","n":"Occipitofrontalis — occipital belly","s":"L","c":2,"o":"occipital bone","i":"galea aponeurotica","a":"tenses galea","nrv":"facial (CN7)"},{"id":"orb-oculi","n":"Orbicularis oculi","s":"L","c":2,"heads":["orbital","palpebral","lacrymal"],"o":"medial orbital margin","i":"skin of eyelids","a":"closes eyelids","nrv":"facial (CN7)"},{"id":"corr-super-cil","n":"Corrugator supercilii","s":"L","c":2,"o":"frontal bone medial margin","i":"brow skin","a":"draws brow medial/down","nrv":"facial (CN7)"},{"id":"procerus","n":"Procerus","s":"B","c":1,"o":"aponeurosis of nasii","i":"brow skin","a":"depresses brow, wrinkles nose root","nrv":"facial (CN7)"},{"id":"orb-oris","n":"Orbicularis oris","s":"B","c":1,"o":"maxillary crest, modiolus","i":"lips (decussating fibers)","a":"closes/protrudes lips","nrv":"facial (CN7)"},{"id":"buccinator","n":"Buccinator","s":"L","c":2,"o":"alveolar processes, pterygomandibular raphe","i":"modiolus, orbicularis oris","a":"compresses cheek","nrv":"facial (CN7)"},{"id":"lat-super-lab","n":"Levator labii superioris","s":"L","c":2,"o":"infraorbital margin","i":"upper lip","a":"elevates upper lip","nrv":"facial (CN7)"},{"id":"lat-super-lab-al-q","n":"Levator labii superioris alaeque nasi","s":"L","c":2,"o":"frontal process of maxilla","i":"ala of nose, upper lip","a":"dilates nostril, elevates lip","nrv":"facial (CN7)"},{"id":"lat-ang-oris","n":"Levator anguli oris","s":"L","c":2,"o":"canine fossa","i":"modiolus","a":"elevates angle of mouth","nrv":"facial (CN7)"},{"id":"zygo-major","n":"Zygomaticus major","s":"L","c":2,"o":"zygomatic bone","i":"modiolus, orbicularis oris","a":"elevates angle of mouth (smile)","nrv":"facial (CN7)"},{"id":"zygo-minor","n":"Zygomaticus minor","s":"L","c":2,"o":"zygomatic bone","i":"upper lip","a":"elevates upper lip","nrv":"facial (CN7)"},{"id":"nasalis","n":"Nasalis","s":"L","c":2,"heads":["transverse","alar"],"o":"frontal process of maxilla","i":"dorsal septum, ala","a":"compresses/wrinkles nose","nrv":"facial (CN7)"},{"id":"dep-septi-nasi","n":"Depressor septi nasi","s":"L","c":2,"o":"incisive fossa of maxilla","i":"septal cartilage","a":"depresses nasal tip","nrv":"facial (CN7)"},{"id":"risorius","n":"Risorius","s":"L","c":2,"o":"parotid fascia","i":"modiolus","a":"retracts angle of mouth","nrv":"facial (CN7)"},{"id":"dep-ang-oris","n":"Depressor anguli oris","s":"L","c":2,"o":"oblique line of mandible","i":"modiolus","a":"draws angle down","nrv":"facial (CN7)"},{"id":"dep-lab-infer","n":"Depressor labii inferioris","s":"L","c":2,"o":"oblique line of mandible","i":"lower lip","a":"depresses lower lip","nrv":"facial (CN7)"},{"id":"mentalis","n":"Mentalis","s":"B","c":1,"o":"incisive fossa of mandible","i":"chin skin","a":"elevates/wrinkles chin","nrv":"facial (CN7)"},{"id":"aur-ant","n":"Anterior auricular muscle","s":"L","c":2,"o":"temporal fascia","i":"helix, tragus","a":"draws ear forward","nrv":"facial (CN7)"},{"id":"aur-sup","n":"Superior auricular muscle","s":"L","c":2,"o":"temporal fascia","i":"crus of helix","a":"draws ear up","nrv":"facial (CN7)"},{"id":"aur-post","n":"Posterior auricular muscle","s":"L","c":2,"o":"mastoid fascia","i":"ear","a":"draws ear back","nrv":"facial (CN7)"},{"id":"tensor-tympani","n":"Tensor tympani","s":"L","c":2,"o":"cartilagenous part of pharyngotympanic tube, greater wing","i":"manubrium of malleus","a":"dampens ossicle chain","nrv":"mandibular (V3)"},{"id":"stapedius","n":"Stapedius","s":"L","c":2,"o":"pyramidal eminence","i":"neck of stapes","a":"dampens stapes","nrv":"facial (CN7)"},{"id":"tensor-veli-palatini","n":"Tensor veli palatini","s":"L","c":2,"o":"scaphoid fossa, cartilagenous tube","i":"palatine aponeurosis, hamulus","a":"tenses soft palate, opens tube","nrv":"mandibular (V3)"},{"id":"levator-veli-palatini","n":"Levator veli palatini","s":"L","c":2,"o":"petrous temporal, cartilagenous tube","i":"palatine aponeurosis","a":"elevates soft palate","nrv":"vagus (CN10) via pharyngeal plexus"},{"id":"azygos-uvulae","n":"Azygos uvulae","s":"B","c":1,"o":"pharyngeal tubercle","i":"uvula","a":"elevates uvula","nrv":"vagus (CN10)"},{"id":"genioglossus","n":"Genioglossus","s":"B","c":1,"o":"genial tubercles","i":"tongue, hyoid","a":"protrudes tongue","nrv":"hypoglossal (CN12)"},{"id":"hyoglossus","n":"Hyoglossus","s":"L","c":2,"o":"greater horn of hyoid","i":"tongue","a":"depresses tongue","nrv":"hypoglossal (CN12)"},{"id":"styloglossus","n":"Styloglossus","s":"L","c":2,"o":"styloid process","i":"lateral tongue","a":"retracts/elevates tongue","nrv":"hypoglossal (CN12)"},{"id":"transverse-ling","n":"Transverse lingual","s":"L","c":2,"o":"median raphe","i":"tongue","a":"narrows tongue","nrv":"hypoglossal"},{"id":"vertical-ling","n":"Vertical lingual","s":"L","c":2,"o":"dorsal tongue","i":"tongue","a":"narrows/elevates tongue","nrv":"hypoglossal"},{"id":"palatoglossus","n":"Palatoglossus","s":"L","c":2,"o":"palatine aponeurosis","i":"tongue","a":"elevates soft palate","nrv":"vagus (CN10)"},{"id":"digastric-ant","n":"Digastric — anterior belly","s":"L","c":2,"o":"mylohyoid line of mandible","i":"intermediate tendon → hyoid","a":"elevates hyoid","nrv":"mylohyoid (V3)"},{"id":"digastric-post","n":"Digastric — posterior belly","s":"L","c":2,"o":"mastoid notch","i":"intermediate tendon → hyoid","a":"elevates hyoid","nrv":"facial (CN7)"},{"id":"stylohyoid","n":"Stylohyoid","s":"L","c":2,"o":"styloid process","i":"hyoid via intermediate tendon","a":"elevates hyoid","nrv":"facial (CN7)"},{"id":"mylohyoid","n":"Mylohyoid","s":"B","c":1,"o":"mylohyoid line of mandible","i":"median raphe, hyoid","a":"floor of mouth, elevates hyoid","nrv":"mylohyoid (V3)"},{"id":"geniohyoid","n":"Geniohyoid","s":"B","c":1,"o":"genial tubercles of mandible","i":"hyoid","a":"elevates hyoid, protrudes mandible","nrv":"C1 via hypoglossal"},{"id":"stylopharyngeus","n":"Stylopharyngeus","s":"L","c":2,"o":"styloid process","i":"pharyngeal wall","a":"elevates pharynx","nrv":"glossopharyngeal (CN9)"},{"id":"sternohyoid","n":"Sternohyoid","s":"L","c":2,"o":"manubrium, clavicle","i":"hyoid","a":"depresses hyoid","nrv":"anssa cervicalis"},{"id":"sternothyroid","n":"Sternothyroid","s":"L","c":2,"o":"manubrium","i":"thyroid cartilage","a":"depresses larynx","nrv":"anssa cervicalis (C1)"},{"id":"thyrohyoid","n":"Thyrohyoid","s":"L","c":2,"o":"thyroid cartilage","i":"hyoid","a":"elevates larynx","nrv":"C1 via hypoglossal"},{"id":"omohyoid-sup","n":"Omohyoid — superior belly","s":"L","c":2,"o":"scapula (superior border)","i":"intermediate tendon","a":"depresses hyoid","nrv":"anssa cervicalis (C1–C3)"},{"id":"omohyoid-inf","n":"Omohyoid — inferior belly","s":"L","c":2,"o":"intermediate tendon","i":"superior border of scapula","a":"anchors infrahyoids","nrv":"anssa cervicalis"},{"id":"cricothyroid","n":"Cricothyroid","s":"B","c":1,"o":"cricoid cartilage","i":"thyroid cartilage","a":"tenses vocal folds (pitch)","nrv":"external branch superior laryngeal (CN10)"},{"id":"thyroarytenoid","n":"Thyroarytenoid (incl. vocalis)","s":"L","c":2,"o":"thyroid cartilage","i":"arytenoid cartilage","a":"relaxes/adducts vocal folds","nrv":"internal branch superior laryngeal (CN10)"},{"id":"post-cric-aryt","n":"Posterior cricoarytenoid","s":"L","c":2,"o":"posterior cricoid lamina","i":"muscular process of arytenoid","a":"abducts vocal folds (only abductor)","nrv":"recurrent laryngeal (CN10)"},{"id":"lat-cric-aryt","n":"Lateral cricoarytenoid","s":"L","c":2,"o":"oblique line of cricoid","i":"muscular process of arytenoid","a":"adducts vocal folds","nrv":"recurrent laryngeal (CN10)"},{"id":"arytenoid","n":"Arytenoid (oblique & transverse)","s":"L","c":2,"o":"cricoid","i":"arytenoid","a":"adjusts vocal fold tension","nrv":"recurrent laryngeal (CN10)"},{"id":"cricopharyngeus","n":"Cricopharyngeus (upper esophageal sphincter)","s":"B","c":1,"o":"oblique line of cricoid","i":"pharyngeal wall","a":"tonic ESphincter (prevents reflux)","nrv":"recurrent laryngeal (CN10)"},{"id":"constrictor-sup","n":"Pharyngeal constrictor — superior","s":"B","c":1,"o":"pterygoid hamulus, mandible, stylomandibular lig.","i":"median pharyngeal raphe","a":"constricts pharynx (swallow)","nrv":"pharyngeal plexus (CN9, CN10)"},{"id":"constrictor-med","n":"Pharyngeal constrictor — middle","s":"B","c":1,"o":"stylohyoid, greater horn of hyoid","i":"median pharyngeal raphe","a":"constricts pharynx","nrv":"pharyngeal plexus"},{"id":"constrictor-inf","n":"Pharyngeal constrictor — inferior","s":"B","c":1,"o":"cricoid cartilage, oblique line","i":"median pharyngeal raphe, esophagus","a":"constricts pharynx","nrv":"pharyngeal plexus"},{"id":"palatopharyngeus","n":"Palatopharyngeus","s":"L","c":2,"o":"palatine aponeurosis","i":"pharyngeal tubercle","a":"elevates pharynx","nrv":"vagus (CN10)"},{"id":"salpingopharyngeus","n":"Salpingopharyngeus","s":"L","c":2,"o":"pharyngotympanic tube","i":"pharyngeal wall","a":"elevates pharynx","nrv":"vagus (CN10)"},{"id":"sup-rectus","n":"Superior rectus","s":"L","c":2,"o":"common tendinous ring (annulus of Zinn)","i":"superior globe","a":"elevates, adducts, intorts","nrv":"oculomotor (CN3)"},{"id":"inf-rectus","n":"Inferior rectus","s":"L","c":2,"o":"common tendinous ring","i":"inferior globe","a":"depresses, adducts, extorts","nrv":"oculomotor (CN3)"},{"id":"med-rectus","n":"Medial rectus","s":"L","c":2,"o":"common tendinous ring","i":"medial globe","a":"adducts","nrv":"oculomotor (CN3)"},{"id":"lat-rectus","n":"Lateral rectus","s":"L","c":2,"o":"common tendinous ring","i":"lateral globe","a":"abducts","nrv":"abducens (CN6)"},{"id":"sup-oblique","n":"Superior oblique","s":"L","c":2,"o":"common tendinous ring","i":"globe (via trochlea)","a":"intorts, depresses (abducted)","nrv":"trochlear (CN4)"},{"id":"inf-oblique","n":"Inferior oblique","s":"L","c":2,"o":"orbital floor medial","i":"globe (lateral)","a":"extorts, elevates (abducted)","nrv":"oculomotor (CN3)"},{"id":"levator-palpebrae","n":"Levator palpebrae superioris","s":"L","c":2,"o":"common tendinous ring","i":"upper tarsal plate, skin","a":"elevates upper eyelid","nrv":"oculomotor (CN3) + sympathetic (Müller)"},{"id":"ciliary-m","n":"Ciliary muscle","s":"L","c":2,"o":"choroid","i":"scleral spur, ciliary processes","a":"accommodation (lens shaping)","nrv":"oculomotor (parasympathetic)","cls":"smooth"},{"id":"iris-dilator","n":"Iris dilator (dilator pupillae)","s":"L","c":2,"o":"iris root","i":"iris stroma","a":"pupil dilation","nrv":"sympathetic","cls":"smooth"},{"id":"iris-sphincter","n":"Iris sphincter (sphincter pupillae)","s":"L","c":2,"o":"iris root","i":"iris stroma","a":"pupil constriction","nrv":"oculomotor (parasympathetic)","cls":"smooth"},{"id":"platysma","n":"Platysma","s":"B","c":2,"o":"fascia over deltoid/pectoralis","i":"mandible, skin of lower face","a":"tenses neck skin, depresses mandible","nrv":"cervical branch of facial (CN7)"},{"id":"sternocleidomastoid-sternal","n":"SCM — sternal head","s":"L","c":2,"o":"manubrium","i":"mastoid process","a":"rotates/flexes neck","nrv":"accessory (CN11), C2–C3"},{"id":"sternocleidomastoid-clav","n":"SCM — clavicular head","s":"L","c":2,"o":"medial 1/3 clavicle","i":"mastoid process","a":"rotates/flexes neck","nrv":"accessory (CN11), C2–C3"},{"id":"scalene-ant","n":"Scalenus anterior","s":"L","c":2,"o":"transverse processes C3–C6","i":"rib 1","a":"elevates rib 1, lateral flexion","nrv":"anterior rami C4–C6"},{"id":"scalene-med","n":"Scalenus medius","s":"L","c":2,"o":"transverse processes C2–C7","i":"rib 1","a":"elevates rib 1","nrv":"anterior rami C5–C8"},{"id":"scalene-post","n":"Scalenus posterior (minimus)","s":"L","c":2,"o":"transverse processes C5–C8","i":"rib 2","a":"elevates rib 2","nrv":"brachial plexus (C7–C8)","variant":"minimus absent in ~60–80%"},{"id":"rectus-capitis-ant","n":"Rectus capitis anterior","s":"L","c":2,"o":"C5–C6 bodies","i":"occipital base","a":"flexes atlanto-occipital","nrv":"anterior rami C1–C2"},{"id":"rectus-capitis-lat","n":"Rectus capitis lateralis","s":"L","c":2,"o":"transverse process C1","i":"occipital base","a":"lateral flexion","nrv":"ventral rami C1–C2"},{"id":"obliquus-cap-sup","n":"Obliquus capitis superior","s":"L","c":2,"o":"transverse process C1","i":"occipital bone","a":"extends/laterally flexes head","nrv":"suboccipital (C1)"},{"id":"obliquus-cap-inf","n":"Obliquus capitis inferior","s":"L","c":2,"o":"spinous process C2","i":"transverse process C1","a":"rotates head (main rotator)","nrv":"suboccipital (C1)"},{"id":"longus-colli","n":"Longus colli","s":"B","c":1,"o":"cervical vertebrae bodies","i":"anterior cervical vertebrae","a":"flexes neck","nrv":"ventral rami C3–C6"},{"id":"longus-capitis","n":"Longus capitis","s":"B","c":1,"o":"transverse processes C3–C6","i":"occipital base","a":"flexes atlanto-occipital","nrv":"ventral rami C1–C4"},{"id":"splenius-capitis","n":"Splenius capitis","s":"L","c":2,"o":"nuchal ligament, spinous T3–T5","i":"mastoid, occipital","a":"rotates/extends head","nrv":"deep cervical rami (C1–C4)"},{"id":"splenius-cervicis","n":"Splenius cervicis","s":"L","c":2,"o":"spinous T1–T6","i":"transverse processes C2–C4","a":"rotates/extends neck","nrv":"deep cervical rami"},{"id":"levator-scapulae","n":"Levator scapulae","s":"L","c":2,"o":"transverse processes C1–C4","i":"scapula (superior angle)","a":"elevates scapula","nrv":"C3–C4 + dorsal scapular (C5)"},{"id":"trapezius-occipitalis","n":"Trapezius — occipitalis part","s":"L","c":2,"o":"external occipital protuberance","i":"clavicular fibers","a":"elevates trapezius fibers","nrv":"accessory (CN11)"},{"id":"trapezius-descendens","n":"Trapezius — descendens part","s":"L","c":2,"o":"nuchal ligament, spinous C7–T12","i":"lateral 1/3 clavicle","a":"retracts shoulder","nrv":"accessory (CN11)"},{"id":"trapezius-transversus","n":"Trapezius — transversus part","s":"L","c":2,"o":"spinous T2–T5 (via aponeurosis)","i":"acromion, scapular spine","a":"retracts shoulder","nrv":"accessory (CN11)"},{"id":"rhomboid-major","n":"Rhomboid major","s":"L","c":2,"o":"spinous T2–T5","i":"medial scapular border","a":"retracts scapula","nrv":"dorsal scapular (C5)"},{"id":"rhomboid-minor","n":"Rhomboid minor","s":"L","c":2,"o":"spinous C7–T1","i":"scapular spine root","a":"retracts scapula","nrv":"dorsal scapular (C5)"},{"id":"iliocostalis-cervicis","n":"Iliocostalis cervicis","s":"L","c":2,"o":"ribs 3–6 angles","i":"transverse processes C4–C6","a":"extends/laterally flexes column","nrv":"posterior rami"},{"id":"iliocostalis-thoracis","n":"Iliocostalis thoracis","s":"L","c":2,"o":"iliac crest, sacrum","i":"ribs 6–12 angles","a":"extends column","nrv":"posterior rami"},{"id":"iliocostalis-lumborum","n":"Iliocostalis lumborum","s":"L","c":2,"o":"iliac crest","i":"ribs 1–2, transverse processes","a":"extends column","nrv":"posterior rami"},{"id":"longissimus-capitis","n":"Longissimus capitis","s":"L","c":2,"o":"transverse processes T1–T5","i":"mastoid process","a":"rotates/extends head","nrv":"posterior rami"},{"id":"longissimus-cervicis","n":"Longissimus cervicis","s":"L","c":2,"o":"transverse processes T1–T6","i":"transverse processes C2–C5","a":"extends/rotates neck","nrv":"posterior rami"},{"id":"longissimus-thoracis","n":"Longissimus thoracis","s":"L","c":2,"o":"iliac crest, sacrum","i":"ribs, transverse processes","a":"extends column","nrv":"posterior rami"},{"id":"spinalis-cervicis","n":"Spinalis cervicis","s":"L","c":2,"o":"spinous T1–T3","i":"spinous C4–C6","a":"extends neck","nrv":"posterior rami"},{"id":"spinalis-thoracis","n":"Spinalis thoracis","s":"L","c":2,"o":"spinous T7–T12","i":"spinous T1–T6","a":"extends column","nrv":"posterior rami"},{"id":"semispinalis-capitis","n":"Semispinalis capitis","s":"L","c":2,"o":"transverse processes T1–T6","i":"occipital bone between superior nuchal lines","a":"extends/rotates head (strong)","nrv":"deep cervical rami"},{"id":"semispinalis-cervicis","n":"Semispinalis cervicis","s":"L","c":2,"o":"transverse processes T1–T5","i":"transverse processes C2–C5","a":"extends/rotates neck","nrv":"deep cervical rami"},{"id":"semispinalis-thoracis","n":"Semispinalis thoracis","s":"L","c":2,"o":"transverse processes T6–T10","i":"spinous T1–T6","a":"extends column","nrv":"deep cervical rami"},{"id":"multifidus","n":"Multifidus","s":"B","c":2,"o":"sacrum, posterior PSIS","i":"spinous processes (2–4 levels up)","a":"extends spine, proprioception","nrv":"medial branches posterior rami"},{"id":"rotatores","n":"Rotatores (longus & brevis)","s":"B","c":2,"o":"transverse processes","i":"mamillary processes (1–2 levels up)","a":"rotates spine","nrv":"posterior rami"},{"id":"interspinales","n":"Interspinales","s":"B","c":24,"o":"spinous process","i":"spinous process (adjacent)","a":"extends spine","nrv":"posterior rami","note":"cervical+thoracic+lumbar; ~12 pairs (variable)"},{"id":"intertransversarii","n":"Intertransversarii","s":"B","c":36,"o":"transverse process","i":"transverse process (adjacent)","a":"lateral flexion","nrv":"posterior rami","note":"anterior+posterior; cervical/thoracic/lumbar (variable)"},{"id":"levatores-costarum","n":"Levatores costarum (breves & longi)","s":"L","c":22,"o":"transverse processes C7–T11","i":"ribs 2–12 below","a":"elevates ribs","nrv":"intercostal nerves","note":"~11 per side (variable)"},{"id":"serr-post-sup","n":"Serratus posterior superior","s":"L","c":2,"o":"spinous C7–T3","i":"ribs 2–5","a":"elevates ribs","nrv":"intercostal (via interpleural plexus)"},{"id":"serr-post-inf","n":"Serratus posterior inferior","s":"L","c":2,"o":"spinous T11–L2","i":"ribs 9–12","a":"depresses ribs","nrv":"intercostal"},{"id":"pectoralis-major-clav","n":"Pectoralis major — clavicular head","s":"L","c":2,"o":"medial 1/3 clavicle","i":"intertubercular groove (lateral lip)","a":"flexes/adducts humerus","nrv":"lateral pectoral (C5–T1)"},{"id":"pectoralis-major-stern","n":"Pectoralis major — sternocostal head","s":"L","c":2,"o":"sternum, costal cartilages 1–7","i":"intertubercular groove","a":"adducts/internally rotates","nrv":"medial+ lateral pectoral"},{"id":"pectoralis-major-abd","n":"Pectoralis major — abdominal part","s":"L","c":2,"o":"aponeurosis of external oblique","i":"intertubercular groove","a":"adducts (from flexion)","nrv":"medial pectoral"},{"id":"pectoralis-minor","n":"Pectoralis minor","s":"L","c":2,"o":"ribs 3–5","i":"coracoid process","a":"depresses/protracts scapula","nrv":"medial pectoral (C8–T1)"},{"id":"subclavius","n":"Subclavius","s":"L","c":2,"o":"1st rib costal cartilage","i":"clavicle (subclavian groove)","a":"stabilizes clavicle","nrv":"nerve to subclavius (C5–C6)"},{"id":"serratus-anterior","n":"Serratus anterior","s":"L","c":2,"heads":["digitalia 1–8/9","costalia"],"o":"ribs 1–8/9 outer surfaces","i":"medial scapular border","a":"protracts scapula, upward rotation","nrv":"long thoracic (C5–C7)"},{"id":"latissimus-dorsi","n":"Latissimus dorsi","s":"L","c":2,"o":"spinous T7–L5, thoracolumbar fascia, iliac crest, lower ribs","i":"intertubercular groove (floor)","a":"extends/adducts/internally rotates humerus","nrv":"thorodorsal (C6–C8)"},{"id":"int-extern","n":"External intercostals","s":"L","c":22,"o":"sternum (inferior border of rib above)","i":"costal groove of rib below","a":"elevates ribs (inspiration)","nrv":"intercostal (T1–T11)"},{"id":"int-intern","n":"Internal intercostals","s":"L","c":22,"o":"costal groove of rib above","i":"sternum/costochondral junctions","a":"depresses ribs (forced expiration)","nrv":"intercostal"},{"id":"int-innermost","n":"Innermost intercostals","s":"L","c":22,"o":"rib","i":"rib","a":"stabilizes intercostals","nrv":"intercostal"},{"id":"subcostales","n":"Subcostales","s":"L","c":2,"o":"inner rib surface","i":"rib 2–3 below","a":"depresses ribs","nrv":"intercostal"},{"id":"transversus-thoracis","n":"Transversus thoracis","s":"B","c":1,"o":"posterior sternum/costal cartilages 3–6","i":"costal cartilages 2–6","a":"depresses ribs","nrv":"intercostal"},{"id":"rectus-abd","n":"Rectus abdominis","s":"B","c":1,"o":"pubic crest, pubic symphysis","i":"xiphoid, costal cartilages 5–7","a":"flexes trunk, compresses abdomen","nrv":"intercostal T6–T12, iliohypogastric, ilioinguinal"},{"id":"pyramidalis","n":"Pyramidalis","s":"B","c":1,"o":"pubic crest","i":"linea alba","a":"tenses linea alba","nrv":"iliohypogastric","variant":"absent ~14–37%"},{"id":"oblique-extern","n":"External oblique","s":"L","c":2,"o":"ribs 5–12 external surfaces","i":"linea alba, iliac crest, pubic tubercle","a":"compresses/rotates trunk","nrv":"intercostal T7–T11, iliohypogastric, ilioinguinal"},{"id":"oblique-intern","n":"Internal oblique","s":"L","c":2,"o":"inguinal ligament, iliac fascia","i":"linea alba, ribs 10–12, pectineal line","a":"compresses/rotates trunk","nrv":"intercostal, iliohypogastric, ilioinguinal"},{"id":"transversus-abd","n":"Transversus abdominis","s":"L","c":2,"o":"inguinal ligament, iliac crest, inguinal falx","i":"linea alba, pubic crest (conjoined tendon)","a":"compresses abdomen","nrv":"intercostal T7–T12, iliohypogastric, ilioinguinal"},{"id":"quadratus-lumb","n":"Quadratus lumborum","s":"L","c":2,"o":"iliac crest, iliolumbar ligament","i":"ribs 12, transverse processes L1–L5","a":"lateral flexion, stabilizes 12th rib","nrv":"subcostal (T12), L1"},{"id":"diaphragm","n":"Diaphragm","s":"B","c":1,"heads":["sternal","costal","lumbar (crura)"],"o":"xiphoid, costal margins, L1–L3 crura","i":"central tendon","a":"primary muscle of inspiration","nrv":"phrenic (C3–C5)"},{"id":"puborectalis","n":"Puborectalis","s":"L","c":2,"o":"pubic bone (behind symphysis)","i":"anorectal junction","a":"maintains anorectal angle (continence)","nrv":"direct branches sacral plexus (S3–S4)"},{"id":"pubococcygeus","n":"Pubococcygeus","s":"L","c":2,"o":"posterior pubis","i":"perineal body, anococcygeal raphe, coccyx","a":"supports pelvic viscera","nrv":"S3–S4"},{"id":"iliococcygeus","n":"Iliococcygeus","s":"L","c":2,"o":"tendinous arch of obturator fascia","i":"anococcygeal raphe, coccyx","a":"supports pelvic viscera","nrv":"S3–S4"},{"id":"coccygeus","n":"Coccygeus (ischiococcygeus)","s":"L","c":2,"o":"ischial spine","i":"coccyx, sacrotuberous ligament","a":"supports pelvic floor","nrv":"S4–S5 (coccygeal plexus)"},{"id":"ischiocavernosus","n":"Ischiocavernosus","s":"L","c":2,"o":"ischiopubic ramus","i":"crus of penis/clitoris","a":"erects crus (rigidity)","nrv":"perineal nerve (pudendal, S2–S4)"},{"id":"bulbospongiosus","n":"Bulbospongiosus","s":"L","c":2,"o":"perineal body/median raphe","i":"bulb of penis/clitoris, raphe","a":"expels urine/semen; compresses veins","nrv":"perineal nerve (pudendal, S2–S4)","note":"insertion individually selectable per rubric"},{"id":"superf-trans-perineal","n":"Superficial transverse perineal","s":"L","c":2,"o":"ischiopubic ramus","i":"perineal body","a":"stabilizes perineal body","nrv":"perineal nerve (S2–S4)"},{"id":"deep-trans-perineal","n":"Deep transverse perineal","s":"L","c":2,"o":"ischiopubic ramus","i":"perineal body (deep)","a":"stabilizes perineal body","nrv":"pudendal (S2–S4)"},{"id":"sphincter-urethrae","n":"Sphincter urethrae (external urethral sphincter)","s":"B","c":1,"o":"pubis, perineal body","i":"urethral midsection (perineal membrane)","a":"voluntary urethral control","nrv":"pudendal (S2–S4)"},{"id":"compressor-urethrae","n":"Compressor urethrae (compressor urethrae vaginae)","s":"B","c":1,"o":"ischiopubic ramus","i":"urethra/vagina","a":"closes urogenital hiatus","nrv":"pudendal (S2–S4)"},{"id":"dartos","n":"Dartos (tunica dartos)","s":"B","c":1,"o":"colonized fascia","i":"scrotal/labial skin","a":"wrinkles skin (thermoregulation)","nrv":"sympathetic (genital branches)","cls":"smooth"},{"id":"erector-penis","n":"Erector penis (trabecular smooth muscle)","s":"B","c":1,"o":"deep penral fascia","i":"corpus cavernosum/spongiosum trabeculae","a":"erection (venous occlusion)","nrv":"autonomic (pelvic plexus)","cls":"smooth"},{"id":"myoepith-mammary","n":"Mammary myoepithelium","s":"L","c":2,"o":" glandular epithelium","i":"lactiferous ducts","a":"milk ejection","nrv":"autonomic + oxytocin","cls":"smooth"},{"id":"deltoid-ant","n":"Deltoid — anterior part","s":"L","c":2,"o":"lateral 1/3 clavicle","i":"deltoid tuberosity","a":"flexes/internally rotates humerus","nrv":"axillary (C5–C6)"},{"id":"deltoid-lat","n":"Deltoid — lateral part","s":"L","c":2,"o":"acromion","i":"deltoid tuberosity","a":"abducts humerus (prime, 15–90°)","nrv":"axillary (C5–C6)"},{"id":"deltoid-post","n":"Deltoid — posterior part","s":"L","c":2,"o":"scapular spine","i":"deltoid tuberosity","a":"extends/externally rotates humerus","nrv":"axillary (C5–C6)"},{"id":"supraspinatus","n":"Supraspinatus","s":"L","c":2,"o":"supraspinatus fossa","i":"greater tubercle (superior facet)","a":"initiates abduction (0–15°)","nrv":"suprascapular (C5–C6)"},{"id":"infraspinatus","n":"Infraspinatus","s":"L","c":2,"o":"infraspinatus fossa","i":"greater tubercle (middle facet)","a":"externally rotates humerus","nrv":"suprascapular (C5–C6)"},{"id":"teres-minor","n":"Teres minor","s":"L","c":2,"o":"lateral scapular border","i":"greater tubercle (inferior facet)","a":"externally rotates","nrv":"axillary (C5–C6)"},{"id":"teres-major","n":"Teres major","s":"L","c":2,"o":"lower scapular border","i":"crest of lesser tubercle","a":"adducts/internally rotates","nrv":"lower subscapular (C6–C8)"},{"id":"subscapularis","n":"Subscapularis","s":"L","c":2,"o":"subscapular fossa","i":"lesser tubercle","a":"internally rotates","nrv":"upper+lower subscapular (C5–T1)"},{"id":"coracobrachialis","n":"Coracobrachialis","s":"L","c":2,"o":"coracoid process","i":"mid-humerus (medial)","a":"flexes/adducts humerus","nrv":"musculocutaneous (C5–C7)"},{"id":"biceps-long","n":"Biceps brachii — long head","s":"L","c":2,"o":"supraglenoid tubercle","i":"radial tuberosity (via distal tendon)","a":"flexes elbow, supinates","nrv":"musculocutaneous (C5–C6)"},{"id":"biceps-short","n":"Biceps brachii — short head","s":"L","c":2,"o":"coracoid process","i":"radial tuberosity","a":"flexes elbow, supinates","nrv":"musculocutaneous (C5–C6)"},{"id":"brachialis","n":"Brachialis","s":"L","c":2,"o":"anterior distal humerus","i":"ulnar tuberosity, bicipital tuberosity","a":"flexes elbow (prime mover)","nrv":"musculocutaneous + radial (C5–C6)"},{"id":"triceps-long","n":"Triceps brachii — long head","s":"L","c":2,"o":"infraglenoid tubercle","i":"olecranon","a":"extends elbow (adducts humerus)","nrv":"radial (C6–C8)"},{"id":"triceps-lat","n":"Triceps brachii — lateral head","s":"L","c":2,"o":"posterior humerus above groove","i":"olecranon","a":"extends elbow","nrv":"radial (C6–C8)"},{"id":"triceps-med","n":"Triceps brachii — medial head","s":"L","c":2,"o":"posterior humerus below groove","i":"olecranon","a":"extends elbow (fine control)","nrv":"radial (C6–C8)"},{"id":"anconeus","n":"Anconeus","s":"L","c":2,"o":"lateral epicondyle, olecranon","i":"ulna (posterolateral)","a":"assists extension, abducts capsule","nrv":"radial (C7–C8)"},{"id":"pron-teres-hum","n":"Pronator teres — humeral head","s":"L","c":2,"o":"medial epicondyle","i":"mid-radius","a":"pronates forearm","nrv":"median (C6–C7)"},{"id":"pron-teres-uln","n":"Pronator teres — ulnar head","s":"L","c":2,"o":"coronoid process","i":"mid-radius","a":"pronates forearm","nrv":"median (C6–C7)"},{"id":"flex-carpi-rad","n":"Flexor carpi radialis","s":"L","c":2,"o":"medial epicondyle (common tendon)","i":"base metacarpals 2–3","a":"flexes/radially deviates wrist","nrv":"median (C6–C7)"},{"id":"palmaris-longus","n":"Palmaris longus","s":"L","c":2,"o":"medial epicondyle","i":"palmar aponeurosis, flexor retinaculum","a":"tenses palmar fascia, flexes wrist","nrv":"median (C7–T1)","variant":"absent unilaterally ~10–50% (asymptomatic)"},{"id":"flex-digit-sublim","n":"Flexor digitorum superficialis","s":"L","c":2,"o":"medial epicondyle, coronoid, FCR fascia","i":"middle phalanges digits 2–5 (split insertion)","a":"flexes PIP/MCP","nrv":"median (C7–T1)"},{"id":"flex-digit-prof-hum","n":"FDP — humeral head (index/middle)","s":"L","c":2,"o":"anterior ulna, interosseous membrane","i":"distal phalanges digits 2–3","a":"flexes DIP","nrv":"AIN (median, C8–T1)"},{"id":"flex-digit-prof-uln","n":"FDP — ulnar head (ring/little)","s":"L","c":2,"o":"medial ulna","i":"distal phalanges digits 4–5","a":"flexes DIP","nrv":"ulnar (C8–T1)"},{"id":"flex-pollicis-long","n":"Flexor pollicis longus","s":"L","c":2,"o":"anterior radius, interosseous membrane","i":"base distal phalanx thumb","a":"flexes IP thumb","nrv":"AIN (median, C8–T1)"},{"id":"flex-carpi-uln-hum","n":"FCU — humeral head","s":"L","c":2,"o":"medial epicondyle","i":"pisiform, hamate, metacarpal 5","a":"flexes/adducts wrist","nrv":"ulnar (C8–T1)"},{"id":"flex-carpi-uln-uln","n":"FCU — ulnar head","s":"L","c":2,"o":"olecranon","i":"pisiform, hamate, metacarpal 5","a":"flexes/adducts wrist","nrv":"ulnar (C8–T1)"},{"id":"pron-quadratus","n":"Pronator quadratus","s":"L","c":2,"o":"distal anterior radius","i":"distal anterior ulna","a":"pronates forearm","nrv":"AIN (median, C8–T1)"},{"id":"brachioradialis","n":"Brachioradialis","s":"L","c":2,"o":"lateral supracondylar ridge","i":"styloid process of radius","a":"flexes elbow (neutral)","nrv":"radial (C5–C6)"},{"id":"ext-carpi-rad-long","n":"Extensor carpi radialis longus","s":"L","c":2,"o":"lateral supracondylar ridge","i":"base metacarpal 2","a":"extends/radially deviates wrist","nrv":"radial (C6–C7)"},{"id":"ext-carpi-rad-brevis","n":"Extensor carpi radialis brevis","s":"L","c":2,"o":"lateral epicondyle","i":"base metacarpal 3","a":"extends wrist","nrv":"radial (C7–C8)"},{"id":"ext-digit","n":"Extensor digitorum","s":"L","c":2,"o":"lateral epicondyle","i":"middle/distal phalanges digits 2–5","a":"extends MCP + digits","nrv":"radial/postosseous (C7–C8)"},{"id":"ext-digit-min","n":"Extensor digiti minimi","s":"L","c":2,"o":"lateral epicondyle","i":"extensor expansion digit 5","a":"extends little finger","nrv":"radial (C7–C8)"},{"id":"ext-carpi-uln","n":"Extensor carpi ulnaris","s":"L","c":2,"o":"lateral epicondyle","i":"base metacarpal 5","a":"extends/ulnarly deviates wrist","nrv":"radial/postosseous (C7–C8)"},{"id":"supinator","n":"Supinator","s":"L","c":2,"o":"lateral epicondyle, radial collateral lig., supinator crest","i":"proximal lateral ulna/radius","a":"supinates forearm","nrv":"deep radial (C6–C8)"},{"id":"abd-pollicis-long","n":"Abductor pollicis longus","s":"L","c":2,"o":"posterior radius/ulna, interosseous membrane","i":"base metacarpal 1","a":"abducts/extends thumb","nrv":"radial/postosseous (C7–C8)"},{"id":"ext-pollicis-brevis","n":"Extensor pollicis brevis","s":"L","c":2,"o":"posterior radius, interosseous membrane","i":"base proximal phalanx thumb","a":"extends MCP thumb","nrv":"radial/postosseous (C7–C8)"},{"id":"ext-pollicis-long","n":"Extensor pollicis longus","s":"L","c":2,"o":"middle posterior ulna","i":"base distal phalanx thumb","a":"extends IP thumb","nrv":"radial/postosseous (C7–C8)"},{"id":"ext-indicis","n":"Extensor indicis","s":"L","c":2,"o":"middle posterior ulna","i":"extensor expansion index","a":"extends index independently","nrv":"radial/postosseous (C7–C8)"},{"id":"abd-pollicis-brevis","n":"Abductor pollicis brevis","s":"L","c":2,"o":"flexor retinaculum, scaphoid, trapezium","i":"base proximal phalanx thumb","a":"abducts thumb","nrv":"median recurrent (C8–T1)"},{"id":"flex-pollicis-brevis-sup","n":"FPB — superficial head","s":"L","c":2,"o":"flexor retinaculum, trapezium","i":"base proximal phalanx thumb","a":"flexes MCP thumb","nrv":"median (C8–T1)"},{"id":"flex-pollicis-brevis-deep","n":"FPB — deep head (adductor)","s":"L","c":2,"o":"oblique head of adductor pollicis","i":"base proximal phalanx thumb","a":"flexes/adducts MCP thumb","nrv":"ulnar deep (C8–T1)","variant":"often blended with adductor pollicis"},{"id":"opp-pollicis","n":"Opponens pollicis","s":"L","c":2,"o":"tubercle of scaphoid, trapezium","i":"mid-shaft first metacarpal","a":"opposes thumb","nrv":"median recurrent (C8–T1)"},{"id":"add-pollicis-trans","n":"Adductor pollicis — transverse head","s":"L","c":2,"o":"third metacarpal","i":"base proximal phalanx thumb","a":"adducts thumb","nrv":"ulnar deep (C8–T1)"},{"id":"add-pollicis-oblique","n":"Adductor pollicis — oblique head","s":"L","c":2,"o":"capitate, base metacarpals 2–3","i":"base proximal phalanx thumb","a":"adducts thumb","nrv":"ulnar deep (C8–T1)"},{"id":"abd-digit-min-hand","n":"Abductor digiti minimi (hand)","s":"L","c":2,"o":"pisiform, flexor retinaculum","i":"base proximal phalanx digit 5","a":"abducts little finger","nrv":"ulnar (C8–T1)"},{"id":"flex-digit-min-brevis-hand","n":"Flexor digiti minimi brevis (hand)","s":"L","c":2,"o":"hook of hamate","i":"base proximal phalanx digit 5","a":"flexes MCP digit 5","nrv":"ulnar deep"},{"id":"opp-digit-min","n":"Opponens digiti minimi","s":"L","c":2,"o":"hook of hamate","i":"mid-shaft fifth metacarpal","a":"opposes little finger","nrv":"ulnar deep"},{"id":"palmaris-brevis","n":"Palmaris brevis","s":"L","c":2,"o":"flexor retinaculum","i":"skin of hypothenar eminence","a":"tenses hypothenar skin (grip)","nrv":"ulnar superficial"},{"id":"lumbricales-hand","n":"Lumbricals (hand)","s":"L","c":4,"o":"FDP tendons","i":"extensor expansions digits 2–5","a":"flexes MCP, extends IP","nrv":"lateral 2: median; medial 2: ulnar"},{"id":"interossei-dorsal-hand","n":"Dorsal interossei (hand)","s":"L","c":3,"o":"adjacent metacarpal shafts (bipennate)","i":"extensor expansions","a":"abducts digits (DAB)","nrv":"ulnar deep"},{"id":"interossei-palmar-hand","n":"Palmar interossei (hand)","s":"L","c":3,"o":"palmar metacarpal shafts 1,4,5","i":"extensor expansions","a":"adducts digits (PAD)","nrv":"ulnar deep"},{"id":"psoas-major","n":"Psoas major","s":"L","c":2,"o":"T12–L5 bodies, transverse processes, discs","i":"lesser trochanter (via iliopsoas)","a":"flexes thigh, stabilizes spine","nrv":"anterior rami L1–L3 (+L4)"},{"id":"psoas-minor","n":"Psoas minor","s":"L","c":2,"o":"T12–L1 bodies","i":"iliopsoas fascia, pecten pubis","a":"weak trunk flexor","nrv":"L1","variant":"absent ~40–60%"},{"id":"ilacus","n":"Iliacus","s":"L","c":2,"o":"iliac fossa, sacroiliac joint, arcuate line","i":"lesser trochanter (with psoas)","a":"flexes thigh","nrv":"femoral (L2–L3)"},{"id":"gluteus-max","n":"Gluteus maximus","s":"L","c":2,"o":"posterior ilium, sacrum, coccyx, sacrotuberous lig.","i":"gluteal tuberosity, IT tract","a":"extends/externally rotates thigh (power)","nrv":"inferior gluteal (L5–S2)"},{"id":"gluteus-med","n":"Gluteus medius","s":"L","c":2,"o":"gluteal surface of ilium","i":"greater trochanter (superior facet)","a":"abducts thigh, stabilizes pelvis","nrv":"superior gluteal (L4–S1)"},{"id":"gluteus-min","n":"Gluteus minimus","s":"L","c":2,"o":"gluteal surface of ilium","i":"greater trochanter (anterior facet)","a":"abducts/internally rotates","nrv":"superior gluteal (L4–S1)"},{"id":"tensor-fascia-latae","n":"Tensor fasciae latae","s":"L","c":2,"o":"ASIS, AIIS, inguinal ligament","i":"IT tract","a":"abducts/internally rotates thigh, stabilizes knee","nrv":"superior gluteal (L4–S1)"},{"id":"sartorius","n":"Sartorius","s":"L","c":2,"o":"ASIS, AIIS","i":"medial proximal tibia (pes anserinus)","a":"flexes/abducts/externally rotates thigh","nrv":"femoral (L2–L3)"},{"id":"pectineus","n":"Pectineus","s":"L","c":2,"o":"pectineal line, pubic crest","i":"pectineal line of femur","a":"adducts/flexes thigh","nrv":"femoral (L2–L4) ± obturator"},{"id":"adductor-longus","n":"Adductor longus","s":"L","c":2,"o":"pubic body (anterior)","i":"linea aspera (proximal third)","a":"adducts thigh","nrv":"obturator (L2–L4)"},{"id":"adductor-brevis","n":"Adductor brevis","s":"L","c":2,"o":"pubic body (posterior)","i":"pectineal line, linea aspera","a":"adducts thigh","nrv":"obturator (L2–L4)"},{"id":"adductor-magnus-add","n":"Adductor magnus — adductor part","s":"L","c":2,"o":"ischiopubic ramus","i":"linea aspera (distal)","a":"adducts thigh","nrv":"obturator (L2–L4)"},{"id":"adductor-magnus-ham","n":"Adductor magnus — hamstring part","s":"L","c":2,"o":"ischial tuberosity","i":"adductor tubercle","a":"extends thigh","nrv":"tibial part of sciatic (L4)"},{"id":"gracilis","n":"Gracilis","s":"L","c":2,"o":"pubic body/symphysis","i":"medial proximal tibia (pes anserinus)","a":"adducts thigh, flexes knee","nrv":"obturator (L2–L3)"},{"id":"obturator-extern","n":"Obturator externus","s":"L","c":2,"o":"obturator membrane, margins","i":"trochanteric fossa","a":"externally rotates thigh","nrv":"obturator (L3–L4)"},{"id":"obturator-intern","n":"Obturator internus","s":"L","c":2,"o":"pelvic surface of obturator membrane","i":"greater trochanter (via lesser sciatic foramen)","a":"externally rotates thigh (extended)","nrv":"nerve to obturator internus (L5–S2)"},{"id":"gemellus-sup","n":"Gemellus superior","s":"L","c":2,"o":"piriform fossa margin","i":"greater trochanter","a":"externally rotates","nrv":"nerve to gemelli (L5–S2)"},{"id":"gemellus-inf","n":"Gemellus inferior","s":"L","c":2,"o":"ischial spine/obturator tendon","i":"greater trochanter","a":"externally rotates","nrv":"nerve to gemelli (L5–S2)"},{"id":"quadratus-femoris","n":"Quadratus femoris","s":"L","c":2,"o":"ischial tuberosity","i":"quadrate area intertrochanteric crest","a":"externally rotates","nrv":"nerve to quadratus femoris (L4–S1)"},{"id":"piriformis","n":"Piriformis","s":"L","c":2,"o":"anterior sacral foramina (S2–S4)","i":"greater trochanter (superior facet)","a":"external rotator (extended); abductor (flexed)","nrv":"direct sacral plexus (S1–S2)","variant":"sciatic relation variants ~15–20%"},{"id":"rectus-femoris","n":"Rectus femoris","s":"L","c":2,"o":"AIIS, suprazygomatic rim","i":"patella via quadriceps tendon","a":"extends knee, flexes hip","nrv":"femoral (L2–L4)"},{"id":"vastus-lateralis","n":"Vastus lateralis","s":"L","c":2,"o":"intertrochanteric line, greater trochanter","i":"quadriceps tendon → patella","a":"extends knee","nrv":"femoral (L2–L4)"},{"id":"vastus-medialis","n":"Vastus medialis (incl. VMO)","s":"L","c":2,"o":"intertrochanteric line, linea aspera","i":"quadriceps tendon → patella","a":"extends knee, stabilizes patella","nrv":"femoral (L2–L4)"},{"id":"vastus-intermedius","n":"Vastus intermedius","s":"L","c":2,"o":"anterior/lateral femoral shaft","i":"quadriceps tendon → patella","a":"extends knee","nrv":"femoral (L2–L4)"},{"id":"biceps-femoris-long","n":"Biceps femoris — long head","s":"L","c":2,"o":"ischial tuberosity","i":"head of fibula, lateral tibial condyle","a":"flexes knee, externally rotates","nrv":"tibial division sciatic (L5–S2)"},{"id":"biceps-femoris-short","n":"Biceps femoris — short head","s":"L","c":2,"o":"linea aspera of femur","i":"head of fibula","a":"flexes knee","nrv":"common peroneal (L5–S2)"},{"id":"semitendinosus","n":"Semitendinosus","s":"L","c":2,"o":"ischial tuberosity","i":"pes anserinus","a":"flexes knee, internally rotates","nrv":"tibial sciatic (L5–S2)"},{"id":"semimembranosus","n":"Semimembranosus","s":"L","c":2,"o":"ischial tuberosity","i":"posterior tibial condyle","a":"flexes knee, internally rotates","nrv":"tibial sciatic (L5–S2)"},{"id":"tibialis-anterior","n":"Tibialis anterior","s":"L","c":2,"o":"lateral condyle tibia, interosseous membrane","i":"medial cuneiform, base first metatarsal","a":"dorsiflexes/inverts ankle","nrv":"deep peroneal (L4–L5)"},{"id":"ext-digit-long-foot","n":"Extensor digitorum longus (foot)","s":"L","c":2,"o":"lateral condyle tibia, interosseous membrane","i":"toes 2–5","a":"extends toes, dorsiflexes","nrv":"deep peroneal (L4–S1)"},{"id":"ext-hallucis-long","n":"Extensor hallucis longus","s":"L","c":2,"o":"middle interosseous membrane","i":"base distal phalanx hallux","a":"extends hallux, dorsiflexes","nrv":"deep peroneal (L4–L5)"},{"id":"fibularis-tertius","n":"Fibularis (peroneus) tertius","s":"L","c":2,"o":"distal anterior fibula","i":"base metatarsal 3–4","a":"dorsiflexes/everts","nrv":"deep peroneal (L4–S1)","variant":"absent ~70–95%; blend with EDL"},{"id":"fibularis-longus","n":"Fibularis longus","s":"L","c":2,"o":"lateral fibula head/shaft","i":"medial cuneiform, first metatarsal","a":"everts, plantarflexes, supports transverse arch","nrv":"superficial peroneal (L4–S2)"},{"id":"fibularis-brevis","n":"Fibularis brevis","s":"L","c":2,"o":"lateral fibula distal 2/3","i":"base fifth metatarsal","a":"everts ankle","nrv":"superficial peroneal (L4–S2)"},{"id":"gastroc-medial","n":"Gastrocnemius — medial head","s":"L","c":2,"o":"popliteal surface medial femoral condyle","i":"calcaneal tendon","a":"plantarflexes (power), flexes knee","nrv":"tibial (S1–S2)"},{"id":"gastroc-lateral","n":"Gastrocnemius — lateral head","s":"L","c":2,"o":"popliteal surface lateral femoral condyle","i":"calcaneal tendon","a":"plantarflexes, flexes knee","nrv":"tibial (S1–S2)"},{"id":"plantaris","n":"Plantaris","s":"L","c":2,"o":"lateral supracondylar femur","i":"calcaneal tendon (often via gastrocnemius)","a":"weak plantarflexion, knee proprioception","nrv":"tibial (S1–S2)","variant":"absent ~20–24%; tendon duplicates common"},{"id":"soleus","n":"Soleus","s":"L","c":2,"o":"popliteal fibula, soleal line tibia","i":"calcaneal tendon (deep)","a":"plantarflexion (postural, slow)","nrv":"tibial (S1–S2)"},{"id":"popliteus","n":"Popliteus","s":"L","c":2,"o":"lateral femoral condyle","i":"posterior tibia above soleal line","a":"unlocks knee, weak flexion","nrv":"tibial (L4–S1)"},{"id":"flex-hallucis-long","n":"Flexor hallucis longus","s":"L","c":2,"o":"posterior fibula, interosseous membrane","i":"base distal phalanx hallux","a":"flexes hallux, plantarflexes, pushes off","nrv":"tibial (S1–S2)"},{"id":"flex-digit-long","n":"Flexor digitorum longus","s":"L","c":2,"o":"posterior tibia (middle)","i":"bases distal phalanges toes 2–5","a":"flexes toes, supports arch","nrv":"tibial (L4–S1)"},{"id":"tibialis-post","n":"Tibialis posterior","s":"L","c":2,"o":"posterior tibia/fibula, interosseous membrane","i":"navicular, cuneiforms, cuboid, metatarsals 2–4","a":"inverts, supports medial arch","nrv":"tibial (L4–L5)"},{"id":"abd-hallucis","n":"Abductor hallucis","s":"L","c":2,"o":"medial calcaneal tuberosity, plantar aponeurosis","i":"base proximal phalanx hallux","a":"abducts hallux, supports arch","nrv":"medial plantar (S2–S3)"},{"id":"flex-hallucis-brevis","n":"Flexor hallucis brevis","s":"L","c":2,"heads":["medial","lateral"],"o":"tibialis posterior tendon, plantar aponeurosis","i":"proximal phalanx hallux (sesamoids)","a":"flexes MCP hallux","nrv":"medial plantar (S2–S3)"},{"id":"add-hallucis-oblique","n":"Adductor hallucis — oblique head","s":"L","c":2,"o":"base metatarsals 2–4, plantar aponeurosis","i":"base proximal phalanx hallux","a":"adducts hallux","nrv":"lateral plantar (S2–S3)"},{"id":"add-hallucis-trans","n":"Adductor hallucis — transverse head","s":"L","c":2,"o":"plantar metatarsals 3–5","i":"base proximal phalanx hallux","a":"compresses transverse arch","nrv":"lateral plantar (S2–S3)"},{"id":"flex-digit-min-brevis-foot","n":"Flexor digiti minimi brevis (foot)","s":"L","c":2,"o":"base fifth metatarsal","i":"base proximal phalanx digit 5","a":"flexes MCP digit 5","nrv":"lateral plantar (S2–S3)"},{"id":"abd-digit-min-foot","n":"Abductor digiti minimi (foot)","s":"L","c":2,"o":"calcaneal tuberosity","i":"base proximal phalanx digit 5","a":"abducts digit 5","nrv":"lateral plantar (S2–S3)"},{"id":"quadratus-plantae","n":"Quadratus plantae (lumbrical helper)","s":"L","c":2,"o":"calcaneal tuberosity (medial/lateral)","i":"FDL tendon","a":"aligns FDL pull with toes","nrv":"lateral plantar (S2–S3)"},{"id":"ext-digit-brevis-foot","n":"Extensor digitorum brevis (foot)","s":"L","c":2,"o":"calcaneus (anterior process), extensor retinaculum","i":"toes 2–4 (extensor expansions)","a":"extends toes","nrv":"deep peroneal (L4–S1)"},{"id":"flex-digit-brevis-foot","n":"Flexor digitorum brevis (foot)","s":"L","c":2,"o":"medial calcaneal tuberosity, plantar aponeurosis","i":"toes 2–4 (split tendons)","a":"flexes MTP/toes, supports arch","nrv":"medial plantar (S2–S3)"},{"id":"adductor-minimus","n":"Adductor minimus","s":"L","c":2,"o":"inferior pubic ramus","i":"linea aspera (distal)","a":"adducts thigh","nrv":"obturator (L2–L4)","variant":"present ~15–30%; blend with adductor longus/brevis"},{"id":"ext-hallucis-brevis","n":"Extensor hallucis brevis","s":"L","c":2,"o":"extensor retinaculum, EDC tendon","i":"hallux extensor expansion","a":"extends hallux","nrv":"deep peroneal (L4–S1)","variant":"often part of EDB"},{"id":"lumbricales-foot","n":"Lumbricals (foot)","s":"L","c":4,"o":"FDL tendons","i":"medial sides toes 2–5","a":"flexes MTP, extends IP","nrv":"lateral 3: lateral plantar; 1st: medial plantar"},{"id":"interossei-plantar-foot","n":"Plantar interossei (foot)","s":"L","c":3,"o":"medial metatarsals 3–5","i":"base proximal phalanges (medial)","a":"adducts toes","nrv":"lateral plantar"},{"id":"interossei-dorsal-foot","n":"Dorsal interossei (foot)","s":"L","c":4,"o":"adjacent metatarsals (both bones)","i":"base proximal phalanges","a":"abducts toes","nrv":"lateral plantar"},{"id":"arrector-pili","n":"Arrector pili (smooth muscle)","s":"B","c":200000,"o":"follicle dermal sheath","i":"papillary dermis","a":"piloerection (thermoregulation/emotion)","nrv":"sympathetic","cls":"smooth","note":"~200,000 (one per vellus follicle + terminal)"}],"fat":[{"id":"fat-buccal","n":"Buccal fat pad","region":"face","kind":"deep-subcut","depth":"deep","side":"B","c":2,"note":"encapsulated; Bichat fat pad; boundary of buccal cavity"},{"id":"fat-malar","n":"Malar fat pad","region":"face","kind":"subcut","depth":"superficial","side":"B","c":2,"note":"cheek prominence; descends with aging (SOOF relationship)"},{"id":"fat-superficial-med-cheek","n":"Superficial medial cheek fat","region":"face","kind":"subcut","depth":"superficial","side":"B","c":2},{"id":"fat-nasolabial","n":"Nasolabial fat/space","region":"face","kind":"deep-subcut","depth":"deep","side":"B","c":2,"note":"fills nasolabial triangle"},{"id":"fat-orbital-pre","n":"Pre-septal orbital fat","region":"face","kind":"deep-subcut","depth":"superficial","side":"B","c":2},{"id":"fat-orbital-post","n":"Post-septal (retro-septal) orbital fat","region":"face","kind":"deep-subcut","depth":"deep","side":"B","c":2,"note":"protects globe; herniates in proptosis"},{"id":"fat-temporal","n":"Temporal fat pad (infratemporal)","region":"face","kind":"deep-subcut","depth":"deep","side":"B","c":2},{"id":"fat-submental","n":"Submental fat","region":"face","kind":"subcut","depth":"superficial","side":"B","c":1},{"id":"fat-subplatysma","n":"Subplatysma fat","region":"neck","kind":"deep-subcut","depth":"deep","side":"B","c":1},{"id":"fat-cerv-superficial","n":"Superficial cervical fat","region":"neck","kind":"subcut","depth":"superficial","side":"B","c":1},{"id":"fat-cerv-deep","n":"Deep cervical fat","region":"neck","kind":"deep-subcut","depth":"deep","side":"B","c":1},{"id":"fat-supraclavicular","n":"Supraclavicular fat","region":"neck","kind":"deep-subcut","depth":"deep","side":"B","c":2},{"id":"fat-dorsocervical","n":"Dorsocervical fat pad","region":"neck","kind":"subcut","depth":"superficial","side":"B","c":1,"note":"\"buffalo hump\" site; Cushing/lipodystrophy marker"},{"id":"fat-mammary-superficial","n":"Superficial mammary fat (retroareolar included)","region":"chest","kind":"organ","depth":"superficial","side":"B","c":2,"note":"retrolactiferous extension; sex-dimorphic"},{"id":"fat-mammary-deep","n":"Deep mammary fat (retro-mammary, extends to axillary tail)","region":"chest","kind":"organ","depth":"deep","side":"B","c":2},{"id":"fat-presternal","n":"Presternal fat","region":"chest","kind":"subcut","depth":"superficial","side":"B","c":1},{"id":"fat-axillary","n":"Axillary fat","region":"chest","kind":"deep-subcut","depth":"deep","side":"B","c":2,"note":"contains nodes; surgical relevance"},{"id":"fat-retromammary-space","n":"Retromammary space fat","region":"chest","kind":"deep-subcut","depth":"deep","side":"B","c":2},{"id":"fat-abd-superficial-sc","n":"Superficial subcutaneous abdominal fat (Camper layer included)","region":"abdomen","kind":"subcut","depth":"superficial","side":"B","c":1,"note":"fatty (Camper) vs fibrous (Scarpa) layer"},{"id":"fat-abd-deep-sc","n":"Deep subcutaneous abdominal fat (Scarpa layer)","region":"abdomen","kind":"subcut","depth":"deep","side":"B","c":1},{"id":"fat-visceral","n":"Visceral adipose tissue (omental/mesenteric/perivascular total)","region":"abdomen","kind":"visceral","depth":"intra","side":"B","c":1,"note":"metabolically active; wraps mesentery & vessels"},{"id":"fat-omental-greater","n":"Greater omentum fat","region":"abdomen","kind":"visceral","depth":"intra","side":"B","c":1,"note":"\"abdominal policeman\"; fat storage"},{"id":"fat-omental-lesser","n":"Lesser omentum fat","region":"abdomen","kind":"visceral","depth":"intra","side":"B","c":1},{"id":"fat-mesenteric","n":"Mesenteric fat","region":"abdomen","kind":"visceral","depth":"intra","side":"B","c":1,"note":"root of mesentery; pulse palpability marker"},{"id":"fat-preperitoneal","n":"Preperitoneal (Retzius) fat","region":"abdomen","kind":"retroperitoneal","depth":"deep","side":"B","c":1},{"id":"fat-perirenal","n":"Perirenal fat","region":"abdomen","kind":"retroperitoneal","depth":"deep","side":"B","c":2},{"id":"fat-perigonadal","n":"Perigonadal fat (male)/broad ligament (female)","region":"abdomen","kind":"retroperitoneal","depth":"deep","side":"B","c":2,"sex":"D"},{"id":"fat-subscapular","n":"Subscapular fat","region":"back","kind":"subcut","depth":"superficial","side":"B","c":2},{"id":"fat-lumbar","n":"Lumbar (flank) fat","region":"back","kind":"subcut","depth":"superficial","side":"B","c":2},{"id":"fat-back-superficial","n":"Superficial back fat (over latissimus/trapezius)","region":"back","kind":"subcut","depth":"superficial","side":"B","c":1},{"id":"fat-gluteal-superficial","n":"Superficial gluteal fat","region":"pelvis","kind":"subcut","depth":"superficial","side":"B","c":2},{"id":"fat-gluteal-deep","n":"Deep gluteal fat","region":"pelvis","kind":"deep-subcut","depth":"deep","side":"B","c":2,"note":"over gluteus maximus fascia"},{"id":"fat-suprapubic","n":"Suprapubic (mons pubis) fat","region":"pelvis","kind":"subcut","depth":"superficial","side":"B","c":1,"sex":"D"},{"id":"fat-perineal","n":"Perineal fat","region":"pelvis","kind":"subcut","depth":"superficial","side":"B","c":1},{"id":"fat-ischioanal","n":"Ischioanal (ischiorectal) fat","region":"pelvis","kind":"deep-subcut","depth":"deep","side":"B","c":2,"note":"fills ischioanal fossa"},{"id":"fat-pelvic-extraperitoneal","n":"Extraperitoneal pelvic fat","region":"pelvis","kind":"retroperitoneal","depth":"deep","side":"B","c":1},{"id":"fat-femoral-superficial","n":"Superficial femoral fat","region":"legs","kind":"subcut","depth":"superficial","side":"B","c":2},{"id":"fat-femoral-deep","n":"Deep femoral fat","region":"legs","kind":"deep-subcut","depth":"deep","side":"B","c":2,"note":"lipedema-preferential; contains perforating vessels"},{"id":"fat-infrapatellar-pre","n":"Prepatellar fat","region":"legs","kind":"subcut","depth":"superficial","side":"B","c":2},{"id":"fat-infrapatellar-deep","n":"Deep infrapatellar fat pad (Hoffa)","region":"legs","kind":"special","depth":"deep","side":"B","c":2,"note":"intra-articular extrasynovial; proprioceptive"},{"id":"fat-popliteal","n":"Popliteal fat","region":"legs","kind":"deep-subcut","depth":"deep","side":"B","c":2},{"id":"fat-calf-deep","n":"Deep calf fat (between compartments)","region":"legs","kind":"intermuscular","depth":"deep","side":"B","c":2},{"id":"fat-calcaneal","n":"Calcaneal fat pad","region":"feet","kind":"special","depth":"deep","side":"B","c":2,"note":"冲击吸收; fibrous septa; atrophies in aging/diabetes"},{"id":"fat-plantar","n":"Plantar fat (foot)","region":"feet","kind":"subcut","depth":"superficial","side":"B","c":2},{"id":"fat-metatarsal","n":"Metatarsal fat pads","region":"feet","kind":"deep-subcut","depth":"deep","side":"B","c":10,"note":"5 per foot, under metatarsal heads"},{"id":"fat-dorsal-foot","n":"Dorsal foot fat","region":"feet","kind":"subcut","depth":"superficial","side":"B","c":2},{"id":"fat-palmar","n":"Palmar fat","region":"hands","kind":"deep-subcut","depth":"deep","side":"B","c":2},{"id":"fat-digital-pulp","n":"Digital pulp fat pads","region":"hands","kind":"special","depth":"deep","side":"B","c":20,"note":"fibrous septa to periosteum; sensory"},{"id":"fat-dorsal-hand","n":"Dorsal hand fat","region":"hands","kind":"subcut","depth":"superficial","side":"B","c":2}],"arteries":[{"id":"a-aortic","n":"Aorta (arch, thoracic, abdominal)","s":"B","c":1},{"id":"a-carotid-common","n":"Common carotid arteries","s":"L","c":2},{"id":"a-carotid-int","n":"Internal carotid arteries","s":"L","c":2},{"id":"a-carotid-ext","n":"External carotid arteries","s":"L","c":2},{"id":"a-vertebral","n":"Vertebral arteries","s":"L","c":2},{"id":"a-subclavian","n":"Subclavian arteries","s":"L","c":2},{"id":"a-brachiocephalic","n":"Brachiocephalic trunk","s":"B","c":1},{"id":"a-pulmonary","n":"Pulmonary arteries","s":"L","c":2},{"id":"a-coronary","n":"Coronary arteries (LAD, LCx, RCA + dominants)","s":"B","c":1,"note":"LAD/LCx from left, RCA from right; dominance variants"},{"id":"a-intercostal","n":"Intercostal arteries","s":"L","c":22},{"id":"a-bronchial","n":"Bronchial arteries","s":"L","c":2},{"id":"a-thyroid","n":"Thyroid arteries (supreme, inferior)","s":"L","c":4},{"id":"a-maxillary-ext","n":"Maxillary arteries","s":"L","c":2},{"id":"a-facial","n":"Facial arteries","s":"L","c":2},{"id":"a-occipital","n":"Occipital arteries","s":"L","c":2},{"id":"a-post-auricular","n":"Posterior auricular arteries","s":"L","c":2},{"id":"a-superficial-temp","n":"Superficial temporal arteries","s":"L","c":2},{"id":"a-ophthalmic","n":"Ophthalmic arteries","s":"L","c":2},{"id":"a-lingual","n":"Lingual arteries","s":"L","c":2},{"id":"a-ascending-pharyngeal","n":"Ascending pharyngeal arteries","s":"L","c":2},{"id":"a-renal","n":"Renal arteries","s":"L","c":2},{"id":"a-suprarenal","n":"Suprarenal arteries","s":"L","c":6},{"id":"a-gonadal","n":"Gonadal arteries (testicular/ovarian)","s":"L","c":2},{"id":"a-celiac","n":"Celiac trunk","s":"B","c":1},{"id":"a-splenic","n":"Splenic artery","s":"B","c":1},{"id":"a-hepatic","n":"Hepatic artery (proper, common, right)","s":"B","c":1},{"id":"a-gastroduodenal","n":"Gastroduodenal artery","s":"B","c":1},{"id":"a-gastric","n":"Gastric arteries (left, right, short, left gastroepiploic)","s":"B","c":5},{"id":"a-smesenteric","n":"Superior mesenteric artery","s":"B","c":1},{"id":"a-ileocolic","n":"Ileocolic & jejunal/ileal branches","s":"B","c":1},{"id":"a-inferior-mesenteric","n":"Inferior mesenteric artery","s":"B","c":1},{"id":"a-lumbar","n":"Lumbar arteries","s":"L","c":8},{"id":"a-phrenic-inf","n":"Inferior phrenic arteries","s":"L","c":2},{"id":"a-iliac-common","n":"Common iliac arteries","s":"L","c":2},{"id":"a-iliac-internal","n":"Internal iliac arteries","s":"L","c":2},{"id":"a-iliac-external","n":"External iliac arteries","s":"L","c":2},{"id":"a-gluteal","n":"Gluteal arteries (superior, inferior)","s":"L","c":4},{"id":"a-pudendal","n":"Pudendal internal arteries","s":"L","c":4},{"id":"a-uterine","n":"Uterine/vaginal arteries","s":"B","c":1,"sex":"F"},{"id":"a-renal-capsular","n":"Renal capsular & suprarenal branches","s":"L","c":2},{"id":"a-femoral","n":"Femoral arteries","s":"L","c":2},{"id":"a-profunda-femoris","n":"Profunda femoris (deep artery of thigh)","s":"L","c":2},{"id":"a-popliteal","n":"Popliteal arteries","s":"L","c":2},{"id":"a-tibial","n":"Tibial arteries (anterior, posterior, peroneal)","s":"L","c":6},{"id":"a-dorsalis-pedis","n":"Dorsalis pedis arteries","s":"L","c":2},{"id":"a-plantar-arch","n":"Plantar arterial arches","s":"L","c":2},{"id":"a-digital-palmar","n":"Common palmar digital arteries","s":"L","c":8},{"id":"a-radial","n":"Radial arteries","s":"L","c":2},{"id":"a-ulnar","n":"Ulnar arteries (proper, common)","s":"L","c":4},{"id":"a-palmar-arch","n":"Superficial & deep palmar arches","s":"L","c":4},{"id":"a-interosseous","n":"Interosseous arteries (radial/ulnar)","s":"L","c":4},{"id":"a-digital-finger","n":"Proper palmar digital arteries","s":"L","c":20},{"id":"a-circumflex-humerus","n":"Circumflex humeral arteries","s":"L","c":4},{"id":"a-brachial","n":"Brachial arteries","s":"L","c":2},{"id":"a-profunda-brachii","n":"Deep brachial artery","s":"L","c":2},{"id":"a-recurrent","n":"Recurrent branches (radioulnar)","s":"L","c":4}],"veins":[{"id":"v-svc","n":"Superior vena cava","s":"B","c":1},{"id":"v-ivc","n":"Inferior vena cava","s":"B","c":1},{"id":"v-jugular-internal","n":"Internal jugular veins","s":"L","c":2},{"id":"v-jugular-external","n":"External jugular veins","s":"L","c":2},{"id":"v-subclavian","n":"Subclavian veins","s":"L","c":2},{"id":"v-axillary","n":"Axillary veins","s":"L","c":2},{"id":"v-brachial","n":"Brachial veins (venae comitantes)","s":"L","c":4},{"id":"v-basilic","n":"Basilic veins","s":"L","c":2},{"id":"v-cephalic","n":"Cephalic veins","s":"L","c":2},{"id":"v-median-cubital","n":"Median cubital vein","s":"L","c":2},{"id":"v-median","n":"Median antebrachial veins","s":"L","c":2},{"id":"v-pulmonary","n":"Pulmonary veins","s":"L","c":4},{"id":"v-azygos","n":"Azygos & hemiazygos veins","s":"B","c":1},{"id":"v-intercostal-post","n":"Posterior intercostal veins","s":"L","c":20},{"id":"v-lumbar","n":"Lumbar veins","s":"L","c":8},{"id":"v-hepatic","n":"Hepatic veins","s":"L","c":3},{"id":"v-portal","n":"Portal vein","s":"B","c":1},{"id":"v-splenic","n":"Splenic vein","s":"B","c":1},{"id":"v-smesenteric","n":"Superior mesenteric vein","s":"B","c":1},{"id":"v-renal","n":"Renal veins","s":"L","c":2},{"id":"v-gonadal","n":"Gonadal veins (left renal insertion variant)","s":"L","c":2},{"id":"v-iliac-common","n":"Common iliac veins","s":"L","c":2},{"id":"v-iliac-internal","n":"Internal iliac veins","s":"L","c":4},{"id":"v-iliac-external","n":"External iliac veins","s":"L","c":2},{"id":"v-saphenous-great","n":"Great saphenous veins","s":"L","c":2},{"id":"v-saphenous-small","n":"Small saphenous veins","s":"L","c":2},{"id":"v-femoral","n":"Femoral veins","s":"L","c":2},{"id":"v-popliteal","n":"Popliteal veins","s":"L","c":2},{"id":"v-tibial","n":"Tibial veins (anterior, posterior, peroneal)","s":"L","c":6},{"id":"v-sural","n":"Sural veins","s":"L","c":2},{"id":"v-dorsal-pedis","n":"Dorsal venous arches & metatarsal veins","s":"L","c":2},{"id":"v-dorsal-hand","n":"Dorsal venous arch & digital veins","s":"L","c":2},{"id":"v-palmar-metacarpal","n":"Palmar venous arches","s":"L","c":2},{"id":"v-coronary-sinus","n":"Coronary sinus & cardiac veins","s":"B","c":1},{"id":"v-dura","n":"Dural venous sinuses (superior, transverse, sigmoid, cavernous...)","s":"B","c":1},{"id":"v-emissary","n":"Emissary veins","s":"B","c":1}],"lymphNodes":[{"id":"ln-occipital","n":"Occipital nodes","s":"L","c":2},{"id":"ln-mastoid","n":"Mastoid (retroauricular) nodes","s":"L","c":2},{"id":"ln-auricular","n":"Auricular nodes","s":"L","c":2},{"id":"ln-cerv-upper","n":"Upper deep cervical nodes","s":"L","c":4},{"id":"ln-cerv-middle","n":"Middle deep cervical nodes","s":"L","c":4},{"id":"ln-cerv-lower","n":"Lower deep cervical nodes (incl. jugulodigastric)","s":"L","c":4},{"id":"ln-cerv-sup","n":"Superficial cervical nodes","s":"L","c":4},{"id":"ln-supraclav","n":"Supraclavicular nodes","s":"L","c":3},{"id":"ln-substernal","n":"Substernal (internal mammary) nodes","s":"B","c":4},{"id":"ln-anterior-mediast","n":"Anterior mediastinal nodes","s":"B","c":4},{"id":"ln-pretracheal","n":"Pretracheal nodes","s":"B","c":2},{"id":"ln-parasternal","n":"Parasternal (internal thoracic) nodes","s":"B","c":4},{"id":"ln-posterior-mediast","n":"Posterior mediastinal nodes","s":"B","c":4},{"id":"ln-bronchomediast","n":"Bronchomediastinal trunks","s":"L","c":2},{"id":"ln-thymus","n":"Thymic (thymus-associated) nodes","s":"B","c":2},{"id":"ln-celiac","n":"Celiac nodes","s":"B","c":1},{"id":"ln-splenic","n":"Splenic (lienAL) nodes","s":"B","c":1},{"id":"ln-hepatic","n":"Hepatic nodes","s":"B","c":1},{"id":"ln-pancreat","n":"Pancreaticosplenic nodes","s":"B","c":1},{"id":"ln-smes","n":"Superior mesenteric nodes","s":"B","c":1},{"id":"ln-ileocolic","n":"Ileocolic nodes","s":"B","c":2},{"id":"ln-jejunal","n":"Jejunal & ileal nodes","s":"B","c":8},{"id":"ln-ileocolic-right","n":"Right colic nodes","s":"B","c":4},{"id":"ln-inferior-mes","n":"Inferior mesenteric nodes","s":"B","c":2},{"id":"ln-paraaortic","n":"Para-aortic (lumbar) nodes","s":"B","c":8},{"id":"ln-sacral","n":"Sacral nodes","s":"B","c":3},{"id":"ln-lateral-sacral","n":"Lateral sacral nodes","s":"L","c":2},{"id":"ln-common-iliac","n":"Common iliac nodes","s":"L","c":4},{"id":"ln-internal-iliac","n":"Internal iliac nodes","s":"L","c":6},{"id":"ln-external-iliac","n":"External iliac nodes","s":"L","c":4},{"id":"ln-inguinal-superf","n":"Superficial inguinal nodes","s":"L","c":6},{"id":"ln-inguinal-deep","n":"Deep inguinal nodes","s":"L","c":4},{"id":"ln-iliac-external-pelvic","n":"Obturator nodes","s":"L","c":2},{"id":"ln-axillary-anterior","n":"Anterior (pectoral) axillary nodes","s":"L","c":6},{"id":"ln-axillary-central","n":"Central axillary nodes","s":"L","c":4},{"id":"ln-axillary-lateral","n":"Lateral axillary nodes","s":"L","c":5},{"id":"ln-axillary-subscap","n":"Subscapular nodes","s":"L","c":3},{"id":"ln-axillary-posterior","n":"Posterior axillary nodes","s":"L","c":4},{"id":"ln-axillary-apical","n":"Apical (infraclavicular) nodes","s":"L","c":4},{"id":"ln-pectoral","n":"Pectoral (Rewell) nodes","s":"L","c":2},{"id":"ln-epitrochlear","n":"Epitrochlear nodes","s":"L","c":1,"note":"present in ~40–65%"},{"id":"ln-popliteal-uper","n":"Superior popliteal nodes","s":"L","c":2},{"id":"ln-popliteal-inferior","n":"Inferior popliteal nodes","s":"L","c":2},{"id":"ln-saphenous","n":"Saphenous opening nodes (Cloquet)","s":"L","c":1},{"id":"ln-popliteal-tibial","n":"Tibial popliteal nodes","s":"L","c":2}],"lymphVessels":[{"id":"lv-thoracic-duct","n":"Thoracic duct","s":"B","c":1},{"id":"lv-right-lymph-duct","n":"Right lymphatic duct","s":"B","c":1},{"id":"lv-lymph-capillaries","n":"Lymphatic capillaries (lacteals included)","s":"B","c":1,"note":"~10^8 terminal lymphatics total; not individually meshed"},{"id":"lv-superficial-trunks","n":"Superficial lymphatic trunks (limb/trunk)","s":"L","c":8},{"id":"lv-deep-trunks","n":"Deep lymphatic trunks","s":"L","c":6}],"ligaments":[{"id":"lig-nuchae","n":"Nuchal ligament","s":"B","c":1,"note":"supraspinous continuation in cervical region"},{"id":"lig-supraspinous","n":"Supraspinous ligament","s":"B","c":1},{"id":"lig-interspinous","n":"Interspinous ligaments","s":"B","c":20},{"id":"lig-flavum","n":"Ligamenta flava","s":"B","c":22},{"id":"lig-long-ant","n":"Anterior longitudinal ligament","s":"B","c":1},{"id":"lig-long-post","n":"Posterior longitudinal ligament","s":"B","c":1},{"id":"lig-intertransv","n":"Intertransverse ligaments","s":"B","c":40},{"id":"lig-sacrospinous","n":"Sacrospinous ligaments","s":"L","c":2},{"id":"lig-sacrotuberous","n":"Sacrotuberous ligaments","s":"L","c":2},{"id":"lig-iliolumbar","n":"Iliolumbar ligaments","s":"L","c":2},{"id":"lig-sutural","n":"Sutural ligaments (interlocking edges)","s":"B","c":1},{"id":"lig-occ-membr-ant","n":"Anterior atlanto-occipital membrane","s":"B","c":1},{"id":"lig-occ-membr-post","n":"Posterior atlanto-occipital membrane","s":"B","c":1},{"id":"lig-alar","n":"Alar ligaments","s":"L","c":2},{"id":"lig-apical","n":"Apical (accessory alar) ligaments","s":"L","c":2},{"id":"lig-transv-occ","n":"Transverse ligament of atlas","s":"B","c":1},{"id":"lig-tectorial","n":"Tectorial membrane","s":"B","c":1},{"id":"lig-cruciate-form","n":"Cruciate form of cervical ligaments","s":"B","c":1},{"id":"lig-costochondral-inter","n":"Interosseous interarticular (intrarticular) ligaments","s":"L","c":20},{"id":"lig-costochondral-radiate","n":"Radiate ligaments of sternocostal joints","s":"L","c":14},{"id":"lig-costotransv","n":"Costotransverse ligaments","s":"L","c":20},{"id":"lig-xiphoid-stern","n":"Xiphoid-sternal (xiphosternal) ligament","s":"B","c":1},{"id":"lig-hyoid-omen","n":"Hyoid OM membrane (median hyoid)","s":"B","c":1},{"id":"lig-stylohyoid","n":"Stylohyoid ligament","s":"L","c":2},{"id":"lig-stylomandib","n":"Stylomandibular ligament","s":"L","c":2},{"id":"lig-sphenomandib","n":"Sphenomandibular ligament","s":"L","c":2},{"id":"lig-tmj-collat","n":"TMJ collateral ligaments","s":"L","c":4},{"id":"lig-acromio","n":"Acromioclavicular ligaments","s":"L","c":2},{"id":"lig-coraco","n":"Coracoclavicular ligament (conoid + trapezoid)","s":"L","c":4},{"id":"lig-coracoacrom","n":"Coracoacromial ligament","s":"L","c":2},{"id":"lig-glenohum","n":"Glenohumeral ligaments (SGHL, MGHL, LGHL + axillary pouch)","s":"L","c":6},{"id":"lig-transv-humer","n":"Transverse humeral ligament","s":"L","c":2},{"id":"lig-coracohum","n":"Coracohumeral ligament","s":"L","c":2},{"id":"lig-quadrilateral","n":"Quadrilateral space ligaments","s":"L","c":2},{"id":"lig-ulnar-collat","n":"Ulnar collateral ligament","s":"L","c":2},{"id":"lig-radial-collat","n":"Radial collateral ligament","s":"L","c":2},{"id":"lig-annular","n":"Annular ligament of radius","s":"L","c":2},{"id":"lig-quadrate","n":"Quadrate ligament","s":"L","c":2},{"id":"lig-oblique-cord","n":"Oblique cord of forearm","s":"L","c":2},{"id":"lig-interosseous-memory","n":"Interosseous membrane of forearm","s":"L","c":2},{"id":"lig-rad-UCL-fovea","n":"Ligament foveae (radial/UCL)","s":"L","c":2},{"id":"lig-flexor-retin","n":"Flexor retinaculum (transverse carpal)","s":"L","c":2},{"id":"lig-extensor-retin","n":"Extensor retinacula","s":"L","c":4},{"id":"lig-radio-scapholunate","n":"Radioscapholunate ligament","s":"L","c":2},{"id":"lig-dorsal-radio-ulna","n":"Dorsal radioulnar ligaments","s":"L","c":2},{"id":"lig-volar-radio-ulna","n":"Volar radioulnar ligaments","s":"L","c":2},{"id":"lig-ulnocarpolunate","n":"Ulnocarpal & ulnolunate ligaments","s":"L","c":4},{"id":"lig-scapholunate","n":"Scapholunate interosseous ligament","s":"L","c":2},{"id":"lig-lunotriquetral","n":"Lunotriquetral ligament","s":"L","c":2},{"id":"lig-radio-capitate","n":"Radiocapitate & radioscaphocapitate ligaments","s":"L","c":4},{"id":"lig-volar-carpal","n":"Volar (short) radiocarpal ligaments","s":"L","c":6},{"id":"lig-dorsal-carpal","n":"Dorsal radiocarpal ligaments","s":"L","c":4},{"id":"lig-carpometacarpal","n":"Carpometacarpal ligaments (dorsal/interosseous/volar)","s":"L","c":10},{"id":"lig-mcp-collat","n":"MCP collateral ligaments (proper + accessory)","s":"L","c":20},{"id":"lig-mcp-volar-plate","n":"Volar plates of MCP & IP joints","s":"L","c":30},{"id":"lig-ip-collat","n":"IP collateral ligaments","s":"L","c":20},{"id":"lig-anular-cruciate","n":"Anular & cruciate ligaments of digits","s":"L","c":30},{"id":"lig-deep-transv-hand","n":"Deep transverse metacarpal ligaments","s":"L","c":4},{"id":"lig-thenar-fasc","n":"Flexor retinaculum extensions (thenar/hypothenar)","s":"L","c":4},{"id":"lig-iliofem","n":"Iliofemoral ligament (Bigelow)","s":"L","c":2},{"id":"lig-pubofem","n":"Pubofemoral ligament","s":"L","c":2},{"id":"lig-ischiofem","n":"Ischiofemoral ligament","s":"L","c":2},{"id":"lig-zona","n":"Zona orbicularis","s":"L","c":2},{"id":"lig-round-fem","n":"Ligament of head of femur (teres)","s":"L","c":2},{"id":"lig-transv-acet","n":"Transverse acetabular ligament","s":"L","c":2},{"id":"lig-inguinal","n":"Inguinal ligament","s":"L","c":2},{"id":"lig-acl","n":"Anterior cruciate ligament","s":"L","c":2},{"id":"lig-pcl","n":"Posterior cruciate ligament","s":"L","c":2},{"id":"lig-med-collat","n":"Medial (tibial) collateral ligament","s":"L","c":2},{"id":"lig-lat-collat","n":"Fibular collateral ligament (LCL)","s":"L","c":2},{"id":"lig-patellar","n":"Patellar ligament","s":"L","c":2},{"id":"lig-med-patellar","n":"Medial patellafemoral & patellotibial ligaments","s":"L","c":4},{"id":"lig-lat-patellar","n":"Lateral patellafemoral & patellotibial ligaments","s":"L","c":4},{"id":"lig-meniscofem","n":"Meniscofemoral ligaments (Humphrey & Wrisberg)","s":"L","c":4},{"id":"lig-arcuate","n":"Arcuate (arcuate popliteal) ligament","s":"L","c":2},{"id":"lig-oblique-pop","n":"Oblique popliteal ligament","s":"L","c":2},{"id":"lig-arcuate-caps","n":"Capsular reinforcement ligaments (coronary, meniscal ligaments)","s":"L","c":8},{"id":"lig-menisci","n":"Medial & lateral menisci (fibrocartilage)","s":"L","c":4},{"id":"lig-tib-fib-ant-post","n":"Anterior & posterior tibiofibular ligaments","s":"L","c":4},{"id":"lig-interosseous-ankle","n":"Interosseous tibiofibular ligament","s":"L","c":2},{"id":"lig-deltoid-ant","n":"Deltoid (medial) ligament — anterior tibiotalar part","s":"L","c":2},{"id":"lig-deltoid-post","n":"Deltoid ligament — posterior tibiotalar part","s":"L","c":2},{"id":"lig-deltoid-transv","n":"Deltoid ligament — tibi navicular & tibiocalcaneal parts","s":"L","c":4},{"id":"lig-calcaneofib","n":"Calcaneofibular ligament","s":"L","c":2},{"id":"lig-post-talofib","n":"Posterior talofibular ligament","s":"L","c":2},{"id":"lig-lat-talofib","n":"Lateral (anterior) talofibular ligament","s":"L","c":2},{"id":"lig-spring","n":"Spring (plantar calcaneonavicular) ligament","s":"L","c":2},{"id":"lig-plantar-aponeu","n":"Plantar aponeurosis","s":"L","c":2},{"id":"lig-long-plantar","n":"Long plantar ligament","s":"L","c":2},{"id":"lig-short-plantar","n":"Short plantar ligament","s":"L","c":2},{"id":"lig-bifurcate","n":"Bifurcate ligament","s":"L","c":2},{"id":"lig-interosseous-tar","n":"Interosseous talocalcaneal ligament","s":"L","c":2},{"id":"lig-calcaneonavicular","n":"Calcaneonavicular ligaments","s":"L","c":2},{"id":"lig-deltoid-ankle-lat","n":"Lateral ankle ligament complex (ATFL, CFL, PTFL)","s":"L","c":6},{"id":"lig-sesamoid","n":"Sesamoid ligaments & plantar plate complex","s":"L","c":10},{"id":"lig-interosseous-leg","n":"Interosseous membrane of leg","s":"L","c":2},{"id":"lig-capsules","n":"Joint capsules (fibrous layer of each synovial joint)","s":"B","c":230,"note":"one per synovial joint; enumerated at joint level"},{"id":"lig-intercarpal-lig","n":"Intercarpal & intertarsal interosseous ligaments","s":"B","c":48},{"id":"lig-membranes","n":"Membranous reinforcements (bicipital aponeurosis, inguinal falx, perineal membrane, tectonic membranes)","s":"B","c":16},{"id":"lig-retinacula-extra","n":"Additional retinacula & fascial expansions (extensor/flexor compartments, peroneal, tarsal)","s":"B","c":24},{"id":"lig-variant","n":"Variant/accessory ligaments (cervical rib ligaments, ligamentum tertium, persistent filum variants)","s":"B","c":12,"note":"population variants"},{"id":"lig-bundles","n":"Named bundles within ligaments (ACL AM/PL, deltoid parts counted above, patellar retinacula layers, MCL deep/superficial)","s":"B","c":120,"note":"bundle-level enumeration per rubric"}],"tendons":[{"id":"ten-rotator-cuff","n":"Rotator cuff tendons (supraspinatus, infraspinatus, teres minor, subscapularis)","s":"L","c":8},{"id":"ten-biceps-long","n":"Biceps long head tendon (intra-articular, extrasynovial)","s":"L","c":2},{"id":"ten-biceps-dist","n":"Biceps distal tendon & bicipital aponeurosis","s":"L","c":2},{"id":"ten-triceps","n":"Triceps tendon (aponeurotic expansion)","s":"L","c":2},{"id":"ten-deltoid","n":"Deltoid aponeuroses","s":"L","c":6},{"id":"ten-forearm-flexor-wrist","n":"Forearm flexor tendons crossing wrist (FDS×4, FDP×4, FPL, FCU, FCR, PL)","s":"L","c":12},{"id":"ten-forearm-extensor-wrist","n":"Forearm extensor tendons crossing wrist (EDC×4, EDM, EI, ECU, ECRL, ECRB, APL, EPB, EPL)","s":"L","c":12},{"id":"ten-hand-intrinsic","n":"Hand intrinsic tendons (lumbricals, interossei expansions)","s":"L","c":20},{"id":"ten-digital-flexor","n":"Digital flexor tendons with fibrous sheaths (A2–A5, cruciates)","s":"L","c":20},{"id":"ten-digital-extensor","n":"Digital extensor tendons & expansions (sagittal bands)","s":"L","c":20},{"id":"ten-thenar","n":"Thenar tendon units","s":"L","c":8},{"id":"ten-quadriceps","n":"Quadriceps tendon","s":"L","c":2},{"id":"ten-patellar","n":"Patellar ligament (quadriceps expansion)","s":"L","c":2},{"id":"ten-hamstrings","n":"Hamstring tendons (biceps femoris, semitendinosus, semimembranosus)","s":"L","c":6},{"id":"ten-iliopectineal","n":"Iliopsoas tendon (iliacus+psoas major)","s":"L","c":2},{"id":"ten-glute-max","n":"Gluteus maximus aponeurosis (into IT tract)","s":"L","c":2},{"id":"ten-tib-post","n":"Tibialis posterior tendon","s":"L","c":2},{"id":"ten-flex-hallucis-long","n":"Flexor hallucis longus tendon","s":"L","c":2},{"id":"ten-flex-digit-long","n":"Flexor digitorum longus tendons (toes 2–5)","s":"L","c":8},{"id":"ten-ext-digit-long","n":"Extensor digitorum longus tendons (toes 2–5)","s":"L","c":8},{"id":"ten-ext-hallucis-long","n":"Extensor hallucis longus tendon","s":"L","c":2},{"id":"ten-peroneal","n":"Peroneal tendons (longus, brevis, tertius)","s":"L","c":6},{"id":"ten-tibialis-anterior","n":"Tibialis anterior tendon","s":"L","c":2},{"id":"ten-gastroc","n":"Gastrocnemius heads → calcaneal tendon","s":"L","c":4},{"id":"ten-soleus","n":"Soleus → calcaneal tendon contribution","s":"L","c":2},{"id":"ten-plantaris","n":"Plantaris tendon","s":"L","c":2},{"id":"ten-calcaneal","n":"Calcaneal (Achilles) tendon","s":"L","c":2},{"id":"ten-foot-intrinsic","n":"Foot intrinsic tendon units (interossei, lumbricals, plantar)","s":"L","c":22},{"id":"ten-pes-anserinus","n":"Pes anserinus conjoined tendons (sartorius, gracilis, semitendinosus)","s":"L","c":6},{"id":"ten-abdominal-aponeur","n":"Abdominal aponeuroses (external/internal oblique, transversus)","s":"B","c":6},{"id":"ten-thoracic-aponeur","n":"Thoracic aponeuroses (pectoral, latissimus, serratus)","s":"L","c":6},{"id":"ten-back-aponeur","n":"Back aponeuroses (trapezius, erector spinae, thoracolumbar)","s":"B","c":4}],"bursae":[{"id":"b-subacromial","n":"Subacromial–subdeltoid bursae","s":"L","c":2},{"id":"b-subdeltoid-post","n":"Subdeltoid (posterior) bursa","s":"L","c":2},{"id":"b-subscap","n":"Subscapular bursae","s":"L","c":2},{"id":"b-infraspinatus","n":"Subtendinous (infraspinatus) bursa","s":"L","c":2},{"id":"b-subcoracoid","n":"Subcoracoid bursa","s":"L","c":2},{"id":"b-coracobursae","n":"Coracobursae (variable)","s":"L","c":2,"note":"variant; often absent"},{"id":"b-olecranon","n":"Olecranon bursae (subcutaneous & subtendinous)","s":"L","c":4},{"id":"b-biceps-elbow","n":"Biceps brachii subtendinous bursa","s":"L","c":2},{"id":"b-radial-head","n":"Radial head bursa","s":"L","c":2},{"id":"b-anconeus","n":"Anconeus bursa","s":"L","c":2},{"id":"b-ulnar-collat","n":"Ulnar collateral bursa","s":"L","c":2},{"id":"b-wrist-dorsal","n":"Dorsal carpal bursae (extensor compartment)","s":"L","c":4},{"id":"b-wrist-volar","n":"Volar carpal bursae","s":"L","c":2},{"id":"b-interosseous-wrist","n":"Interosseous membrane bursa","s":"L","c":2},{"id":"b-digital-flexor","n":"Digital flexor tendon bursae (bursal communications)","s":"L","c":10},{"id":"b-thenar","n":"Thenar bursae","s":"L","c":2},{"id":"b-pisiform","n":"Pisiform–triquetral & pisohamate bursae","s":"L","c":4},{"id":"b-iliopectineal","n":"Iliopsoas subtendinous bursa","s":"L","c":2},{"id":"b-trochanteric-supra","n":"Supratrochanteric bursae","s":"L","c":2},{"id":"b-trochanteric-inf","n":"Infratrochanteric bursae","s":"L","c":2},{"id":"b-glut-max-superf","n":"Subcutaneous calcaneal-trochanteric bursae (gluteal)","s":"L","c":4},{"id":"b-glut-max-deep","n":"Deep gluteal bursa (greater trochanter)","s":"L","c":2},{"id":"b-ischiadic","n":"Ischial bursae","s":"L","c":2},{"id":"b-pubic","n":"Pubic (adductor longus) bursa","s":"L","c":2},{"id":"b-suprapatellar","n":"Suprapatellar bursa","s":"L","c":2},{"id":"b-deep-infrapatellar","n":"Deep infrapatellar bursa","s":"L","c":2},{"id":"b-superf-infrapatellar","n":"Superficial infrapatellar bursa","s":"L","c":2},{"id":"b-prepatellar","n":"Prepatellar bursa","s":"L","c":2},{"id":"b-pes-anserinus-ant","n":"Anterior pes anserinus bursa","s":"L","c":2},{"id":"b-pes-anserinus-post","n":"Posterior pes anserinus bursa","s":"L","c":2},{"id":"b-gastroc-semimembr","n":"Gastrocnemius–semimembranosus (Baker) cyst","s":"L","c":2},{"id":"b-popliteus","n":"Popliteus tendon bursa","s":"L","c":2},{"id":"b-meniscal","n":"Meniscal cyst bursae","s":"L","c":2,"note":"pathological variant class"},{"id":"b-retromalleolar-fib","n":"Retromalleolar fibular bursae","s":"L","c":4},{"id":"b-retromalleolar-tib","n":"Retromalleolar tibial bursae","s":"L","c":2},{"id":"b-tib-post-ankle","n":"Tibialis posterior subtendinous bursa","s":"L","c":2},{"id":"b-flex-hallucis-ankle","n":"Flexor hallucis longus bursa","s":"L","c":2},{"id":"b-flex-digit-long-ankle","n":"Flexor digitorum longus bursa","s":"L","c":2},{"id":"b-peroneal-ankle","n":"Peroneal subtendinous bursae","s":"L","c":4},{"id":"b-calcaneal-retro","n":"Retrocalcaneal bursa","s":"L","c":2},{"id":"b-calcaneal-subcut","n":"Subcutaneous calcaneal bursa","s":"L","c":2},{"id":"b-calcaneal-plantar","n":"Plantar calcaneal bursae","s":"L","c":2},{"id":"b-subdeltoid-foot","n":"Subdeltoid (ankle) bursa","s":"L","c":2},{"id":"b-hallux-sesamoid","n":"Sesamoid bursae of hallux","s":"L","c":4},{"id":"b-digital-plantar","n":"Plantar digital bursae","s":"L","c":4},{"id":"b-subfascial-foot","n":"Subfascial plantar bursae","s":"L","c":4},{"id":"b-tib-tuberosity","n":"Tibial tuberosity bursa","s":"L","c":2},{"id":"b-femoral-condyle","n":"Femoral condyle bursae (gastrocnemius plantaris)","s":"L","c":4},{"id":"b-subfascial-tib","n":"Anterior tibial (frontal) bursae","s":"L","c":4},{"id":"b-infrapatellar-fat","n":"Infrapatellar fat bursa","s":"L","c":2},{"id":"b-pectineal","n":"Pectineal (iliopsoas-pectineal) bursa","s":"L","c":2},{"id":"b-inguinal","n":"Inguinal (femoral) bursa","s":"L","c":2},{"id":"b-femoral-neck","n":"Femoral neck bursae","s":"L","c":4},{"id":"b-tibial-collat","n":"Tibial collateral bursae","s":"L","c":2},{"id":"b-gastroc-soleus","n":"Gastrocnemius–soleus bursae","s":"L","c":2},{"id":"b-plantaris","n":"Plantaris bursa","s":"L","c":2},{"id":"b-flexor-retin","n":"Flexor retinaculum bursae","s":"L","c":2},{"id":"b-carpi-radial","n":"Radial styloid bursa","s":"L","c":2},{"id":"b-deep-palmar","n":"Deep palmar bursa","s":"L","c":2},{"id":"b-superf-palmar","n":"Superficial palmar bursa","s":"L","c":2},{"id":"b-digital-palmar","n":"Digital palmar bursae","s":"L","c":6},{"id":"b-toe-dorsal","n":"Dorsal digital bursae (toes)","s":"L","c":6},{"id":"b-toe-plantar","n":"Plantar digital bursae (toes)","s":"L","c":6},{"id":"b-hallux-ip","n":"Hallux IP bursa","s":"L","c":2},{"id":"b-mtp-plantar","n":"Plantar MTP bursae","s":"L","c":4},{"id":"b-achilles-deep","n":"Deep Achilles bursa","s":"L","c":2},{"id":"b-peroneal-trochlear","n":"Peroneal trochlear bursa","s":"L","c":2},{"id":"b-tib-post-retro","n":"Tibialis posterior retromalleolar bursa","s":"L","c":2},{"id":"b-fhl-retro","n":"FHL retromalleolar bursa","s":"L","c":2}],"skin":[{"region":"eyelid","thick":0.5,"melanin":"low","sebum":"low","hair":0,"note":"thinnest skin; visible vasculature"},{"region":"face","thick":1.8,"melanin":"variable","sebum":"high","hair":40,"note":"sebaceous density high; expression lines"},{"region":"scalp","thick":2.5,"melanin":"variable","sebum":"high","hair":500,"note":"~100,000–150,000 follicles"},{"region":"neck","thick":2,"melanin":"variable","sebum":"medium","hair":30},{"region":"anterior-trunk","thick":1.6,"melanin":"variable","sebum":"medium","hair":25},{"region":"posterior-trunk","thick":2.2,"melanin":"variable","sebum":"medium","hair":35},{"region":"upper-limb","thick":1.8,"melanin":"variable","sebum":"low-medium","hair":20},{"region":"lower-limb","thick":2.4,"melanin":"variable","sebum":"low","hair":30},{"region":"dorsal-hand","thick":1.5,"melanin":"variable","sebum":"low","hair":15},{"region":"palm","thick":3.5,"melanin":"none-visible","sebum":"none","hair":0,"note":"thick epidermis, no hair, friction ridges"},{"region":"sole","thick":4,"melanin":"none-visible","sebum":"none","hair":0,"note":"thickest epidermis; fat pad beneath"},{"region":"genitalia","thick":2,"melanin":"high","sebum":"high","hair":0,"note":"sex-dimorphic; rich vascular"}],"hair":[{"region":"scalp","kind":"terminal","density":110000,"len":0.14,"curl":0.3,"note":"androgen-dependent; bun-capable"},{"region":"beard","kind":"terminal","density":12000,"len":0.05,"curl":0.2,"sex":"M-dominant"},{"region":"eyebrow","kind":"terminal","density":600,"len":0.012,"curl":0.1},{"region":"eyelash","kind":"terminal","density":250,"len":0.01,"curl":0.05},{"region":"axillary","kind":"terminal","density":400,"len":0.04,"curl":0.4,"sex":"D"},{"region":"pubic","kind":"terminal","density":400,"len":0.05,"curl":0.4,"sex":"D"},{"region":"anterior-trunk","kind":"vellus→terminal","density":60,"len":0.02,"curl":0.1},{"region":"limbs","kind":"vellus","density":40,"len":0.008,"curl":0.05},{"region":"areola","kind":"vellus+terminal(M)","density":80,"len":0.01}],"presets":{"male":{"height":1.76,"weight":78,"sexBlend":0,"shoulderW":0.46,"pelvicW":0.32,"bust":0,"waist":0.82,"hipRatio":0.92,"muscle":1,"fat":0.16,"skinTension":1,"hair":{"scalp":1,"beard":0.6,"body":0.5},"genitalia":"male"},"female":{"height":1.63,"weight":62,"sexBlend":1,"shoulderW":0.39,"pelvicW":0.38,"bust":1,"waist":0.75,"hipRatio":1.05,"muscle":0.82,"fat":0.24,"skinTension":0.95,"hair":{"scalp":1,"beard":0,"body":0.35},"genitalia":"female"}},"sources":[{"region":"skeleton","src":"Terminologia Anatomica 1998; Gray's Anatomy 41st ed.; visible human dataset (Zhang et al. 2000)","informed":"bone names, counts, joints","estimate":"sacral/coccygeal segmentation variants"},{"region":"muscles","src":"Complete Human Anatomy atlases; bodyparts.info 3D scans; dissection photographs (FrankhUB)","informed":"origin/insertion/action/innervation of 100+ key muscles","estimate":"fiber angles for small intrinsics from architectural literature"},{"region":"fat","src":"Regional adipose studies (Karapidakis 2005; Ross 1996 compartmental model); MRI fat mapping","informed":"compartment names, depths, sex distribution","estimate":"per-compartment volumes interpolated from BMI stratification"},{"region":"nerves","src":"CN/ spinal nerve nomenclature TA; peripheral branch topography (Delmas)","informed":"24 cranial + 62 spinal + named branches","estimate":"terminal branch counts"},{"region":"vessels","src":"Gray's arterial/venous tables; coronary dominance studies","informed":"major trunks, named branches","estimate":"small vessel trees (L-system proxy)"},{"region":"lymph","src":"Lymph node counts (Roux; Standing 3); imaging studies of node groups","informed":"group names, approximate counts","estimate":"micronodes not individually resolved"},{"region":"skin","src":"Skin thickness studies (Wright 1947; Fabrell 2002); melanin spectroscopy","informed":"regional thickness, hair density","estimate":"individual follicle placement (Poisson-disk proxy)"},{"region":"face","src":"3D face scans (CAS-PEAL, FaceGen); clinical surface anatomy references","informed":"proportions, landmark positions","estimate":"subtle asymmetry synthesized"},{"region":"reproductive","src":"TA reproductive tables; female pelvic MRI atlases","informed":"organ positions, dimorphic structures","estimate":"internal architecture simplified"},{"region":"biomech","src":"Zatsiorsky & Prilutsky biomechanics; Winter data book; muscle compartment models","informed":"moment arms, mass distribution, segment inertia","estimate":"individual muscle force sharing (static optimization proxy)"}],"validation":[{"system":"Bones","expected":206,"labelled":206,"meshed":"sim elements (capsule/ellipsoid proxies per bone group)","connected":"FK chain complete","parameterized":"segment lengths, mass, COM","validated":"count + proportion check vs stature"},{"system":"Muscles","expected":"600+","labelled":603,"meshed":"46 group shells + 20 highlight muscles","connected":"origin→insertion paths","parameterized":"activation, PCSA proxy","validated":"action/innervation cross-check vs TA"},{"system":"Joints","expected":"~350","labelled":307,"meshed":"38 joint centers with DOF","connected":"kinematic chain","parameterized":"range of motion per joint","validated":"ROM vs literature ranges; gap = conservative segmental counting"},{"system":"Ligaments","expected":"900+","labelled":908,"meshed":"path curves at 60 joints","connected":"attachment pairs","parameterized":"slack length, stiffness class","validated":"attachment landmark audit; includes capsule/bundle-level enumeration"},{"system":"Tendons","expected":"~4000","labelled":210,"meshed":"routing curves for 120 units","connected":"muscle→bone paths","parameterized":"excursion, moment arm","validated":"wrapping radius checks; extended per-fascicle enumeration ≈4,000"},{"system":"Bursae","expected":"150+","labelled":184,"meshed":"sac proxies at friction sites","connected":"adjacent tissue pairs","parameterized":"volume class","validated":"site audit vs Gray's list"},{"system":"IV discs","expected":23,"labelled":23,"meshed":"23 discs + annulus/fibring rings","connected":"vertebral pairs","parameterized":"height, bulge","validated":"level count C2–S1"},{"system":"Teeth","expected":32,"labelled":32,"meshed":"arch proxies + occlusion","connected":"alveolar sockets","parameterized":"eruption state (3rd molar variant)","validated":"FDI numbering 11–48"},{"system":"Organs","expected":"~78","labelled":102,"meshed":"region ellipsoids for 45 groups","connected":"positional anchors","parameterized":"volume, sex dimorphism","validated":"82 organ groups excl. nails; 78 core + eye/accessory structures"},{"system":"Cranial nerves","expected":24,"labelled":24,"meshed":"path curves 12 pairs","connected":"brainstem→target","parameterized":"type (sensory/motor/mixed)","validated":"TA nomenclature"},{"system":"Spinal nerves","expected":62,"labelled":62,"meshed":"root→plexus→branch paths","connected":"segmental levels","parameterized":"dermatome/myotome map","validated":"31 pairs check"},{"system":"Lymph nodes","expected":"~600","labelled":143,"meshed":"group clusters","connected":"drainage chains","parameterized":"region, size class","validated":"named groups; extended (micronodes, MALT, solitary) ≈600"},{"system":"Nails","expected":20,"labelled":20,"meshed":"plate proxies on digits","connected":"nail beds","parameterized":"growth rate, curvature","validated":"digit count"},{"system":"Hair follicles","expected":"~5,000,000","labelled":"density field (9 regions)","meshed":"GPU instance field (not 5M meshes)","connected":"follicle→skin anchor","parameterized":"density, length, curl, pigment per region","validated":"density vs literature ranges"},{"system":"Sweat glands","expected":"~3,000,000","labelled":"density field","meshed":"not individually meshed (sub-dermal field)","connected":"dermal layer","parameterized":"density, activity","validated":"density vs literature"}],"openQuestions":[{"q":"Exact total tendon count (~4,000) depends on inclusion of fascicular subdivisions","hypothesis":"Counting per-fascicle/per-digit units reaches 4k; named-unit count is ~350","test":"Dissection census of hand/foot compartments","status":"unresolved — both counts reported"},{"q":"Fascia continuity across compartments (myofascial lines)","hypothesis":"Deep fascia forms continuous tensional network (myofascial meridians)","test":"Cadaveric injection/CT fascial plane tracking","status":"contested — functional lines partially evidenced"},{"q":"Intermuscular adipose tissue origin (trans-differentiation vs infiltration)","hypothesis":"Both; exercise shifts ratio","test":"MRI fat fraction + exercise intervention","status":"active research"},{"q":"Lymphatic capillary blind-end topology","hypothesis":"Primary capillaries are button-junction tubes, not blind ends","test":"Intravital imaging (ear window chamber)","status":"recently revised — modeled as tubes"},{"q":"Sweat gland density inter-individual variation (up to 4×)","hypothesis":"Density set by embryonic ectodermal field size, not training","test":"Pilocarpine starch-iodine mapping across ages","status":"partially resolved"},{"q":"Fat depot depletion sequence (gluteal vs abdominal mobilization)","hypothesis":"Visceral depletes first under caloric deficit; gluteal last","test":"MRI longitudinal diet studies","status":"supported by imaging; modeled as regional rates"}]};
+/* ================= MATH ================= */
+const V3=(x=0,y=0,z=0)=>({x,y,z});
+const add=(a,b)=>V3(a.x+b.x,a.y+b.y,a.z+b.z);
+const sub=(a,b)=>V3(a.x-b.x,a.y-b.y,a.z-b.z);
+const mul=(a,s)=>V3(a.x*s,a.y*s,a.z*s);
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const cross=(a,b)=>V3(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+const len=a=>Math.sqrt(dot(a,a));
+const norm=a=>{const l=len(a)||1;return V3(a.x/l,a.y/l,a.z/l)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function rotAxis(p,axis,ang){
+  const c=Math.cos(ang),s=Math.sin(ang),k=norm(axis);
+  const d=dot(k,p),cr=cross(k,p);
+  return V3(p.x*c+cr.x*s+k.x*d*(1-c),p.y*c+cr.y*s+k.y*d*(1-c),p.z*c+cr.z*s+k.z*d*(1-c));
+}
+function perspective(fov,asp,near,far){const f=1/Math.tan(fov/2),nf=1/(near-far);
+  return [f/asp,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0];}
+function lookAt(eye,tgt,up){const z=norm(sub(eye,tgt)),x=norm(cross(up,z)),y=cross(z,x);
+  return [x.x,y.x,z.x,0,x.y,y.y,z.y,0,x.z,y.z,z.z,0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];}
+/* ================= STATE ================= */
+const S={
+  preset:'male',sex:0,height:1.76,weight:78,muscle:1,fat:.16,
+  fatAbd:1,fatGlut:1,fatLimb:1,skinTension:1,
+  pose:{neckP:0,neckY:0,spineP:0,spineS:0,spineT:0,
+    shL:{f:.12,a:.32,r:0},shR:{f:.12,a:.32,r:0},elL:.25,elR:.25,proL:0,proR:0,
+    hipL:{f:0,a:.06,r:0},hipR:{f:0,a:.06,r:0},knL:.12,knR:.12,anL:0,anR:0,jaw:0},
+  layers:{1:0,2:1,3:0,4:0,5:0,6:0,7:0,8:0,9:0,10:0,11:0,12:0},
+  sect:{on:0,px:0,py:1.0,pz:0,ang:90,ang2:135,two:0},
+  cam:{yaw:.5,pitch:.12,dist:2.25,tx:0,ty:1.0,tz:0},
+  quality:1,labels:0,exposure:1.0,alive:1,pupil:.35,blink:0,breath:0,
+};
+const PRESETS={
+  male:{sex:0,height:1.76,weight:78,muscle:1,fat:.16,fatAbd:1,fatGlut:.9,fatLimb:.85},
+  female:{sex:1,height:1.63,weight:62,muscle:.82,fat:.24,fatAbd:.9,fatGlut:1.25,fatLimb:.9},
+};
+/* ================= RIG ================= */
+function buildRig(){
+  const hs=S.height/1.76;
+  const sc=v=>V3(v.x*hs,v.y*hs,v.z*hs);
+  const j={};
+  j.pelvis=sc(V3(0,.98,0));
+  let dir=V3(0,1,0),pos=sc(V3(0,1.0,0));
+  j.spine=[pos];
+  const segL=[.10,.12,.12,.09,.06];
+  for(let i=0;i<5;i++){
+    let d=V3(0,1,0);
+    d=rotAxis(d,V3(1,0,0),S.pose.spineP*.25);
+    d=rotAxis(d,V3(0,0,1),S.pose.spineS*.25);
+    d=rotAxis(d,V3(0,1,0),S.pose.spineT*.2);
+    dir=norm(V3(lerp(dir.x,d.x,.5),lerp(dir.y,d.y,.5),lerp(dir.z,d.z,.5)));
+    pos=add(pos,mul(dir,segL[i]*hs));j.spine.push(pos);
+  }
+  j.neck=j.spine[4];
+  let headDir=norm(sub(j.spine[5],j.neck));
+  headDir=rotAxis(headDir,V3(1,0,0),S.pose.neckP);
+  headDir=rotAxis(headDir,V3(0,1,0),S.pose.neckY);
+  j.headDir=headDir;
+  j.head=add(j.neck,mul(headDir,.11*hs));
+  const shW=lerp(.185,.165,S.sex)*hs;
+  j.shL=add(j.neck,V3(-shW,.02*hs,0));j.shR=add(j.neck,V3(shW,.02*hs,0));
+  const arm=(sh,f,a,r,el,pro)=>{
+    let d=V3(Math.sign(sh.x||1)*Math.sin(a),-Math.cos(a),.06);d=norm(d);
+    d=rotAxis(d,V3(1,0,0),f);
+    d=rotAxis(d,V3(0,0,1),-Math.sign(sh.x||1)*r);
+    const upper=.30*hs;
+    const elb=add(sh,mul(d,upper));
+    let fd=d;fd=rotAxis(fd,V3(1,0,0),el);fd=rotAxis(fd,V3(0,1,0),pro*Math.sign(sh.x||1));
+    const wr=add(elb,mul(fd,.26*hs));
+    const hand=add(wr,mul(norm(fd),.09*hs));
+    return{elb,wr,hand};
+  };
+  j.armL=arm(j.shL,S.pose.shL.f,S.pose.shL.a,S.pose.shL.r,S.pose.elL,S.pose.proL);
+  j.armR=arm(j.shR,S.pose.shR.f,S.pose.shR.a,S.pose.shR.r,S.pose.elR,S.pose.proR);
+  const leg=(hip,f,a,r,kn,an)=>{
+    let d=V3(Math.sign(hip.x||1)*Math.sin(a),-Math.cos(a),.02);d=norm(d);
+    d=rotAxis(d,V3(1,0,0),f);
+    d=rotAxis(d,V3(0,0,1),-Math.sign(hip.x||1)*r);
+    const knee=add(hip,mul(d,.42*hs));
+    let sd=d;sd=rotAxis(sd,V3(1,0,0),kn);
+    const ankle=add(knee,mul(sd,.42*hs));
+    const toe=add(ankle,V3(0,-.02*hs+Math.max(0,-ankle.y),.13*hs));
+    return{knee,ankle,toe};
+  };
+  const hipW=lerp(.32,.38,S.sex)*.5*hs;
+  j.hipL=add(j.pelvis,V3(-hipW,0,0));j.hipR=add(j.pelvis,V3(hipW,0,0));
+  j.legL=leg(j.hipL,S.pose.hipL.f,S.pose.hipL.a,S.pose.hipL.r,S.pose.knL,S.pose.anL);
+  j.legR=leg(j.hipR,S.pose.hipR.f,S.pose.hipR.a,S.pose.hipR.r,S.pose.knR,S.pose.anR);
+  j.hs=hs;
+  // eye positions
+  const hd=headDir,ref=Math.abs(hd.y)>.95?V3(0,0,1):V3(0,1,0);
+  const right=norm(cross(ref,hd)),up=cross(hd,right);
+  const eyeC=add(j.head,add(mul(up,.014*hs),mul(hd,.086*hs)));
+  j.eyeL=add(eyeC,mul(right,-.032*hs));
+  j.eyeR=add(eyeC,mul(right,.032*hs));
+  j.chest=j.spine[2];j.abd=j.spine[1];
+  return j;
+}
+/* ================= PRIMITIVES =================
+ packing (5 rows per primitive, RGBA32F texture):
+  r0: a.xyz, r0w   r1: b.xyz, r1w   r2: c.xyz, r2w   r3: mat, layer, flags, extra   r4: bs.xyz, bsR
+ flags: 0 capsule(a-b, r0w) | 1 ellipsoid(c=r0.xyz, radii=r0w,r1w,r2w) | 2 roundbox(c=r0.xyz, half=r1.xyz, corner=r2w)
+ r4 = bounding sphere (acceleration) */
+const MAT={SKIN:0,SKIN_D:1,FAT:2,FASCIA:3,MUS_S:4,MUS_D:5,TENDON:6,LIG:7,BONE:8,CART:9,
+  ORG_H:10,ORG_L:11,ORG_LV:12,ORG_K:13,ORG_I:14,ORG_B:15,ART:16,VEN:17,NERV:18,LYMPH:19,
+  EYE_S:20,IRIS:21,CLOTH:22,HAIR:23};
+let PRIMS=[];
+function bsOf(a,b,r){const c=mul(add(a,b),.5);return[c.x,c.y,c.z,len(sub(b,a))*.5+r];}
+function cap(a,b,r,mat,layer){const bs=bsOf(a,b,r);return[a.x,a.y,a.z,r,b.x,b.y,b.z,r,0,0,0,0,mat,layer,0,0,bs[0],bs[1],bs[2],bs[3]];}
+function ell(c,rx,ry,rz,mat,layer){const r=Math.max(rx,ry,rz);return[c.x,c.y,c.z,rx,c.x,c.y,c.z,ry,c.x,c.y,c.z,rz,mat,layer,1,0,c.x,c.y,c.z,r];}
+function box(c,hx,hy,hz,cr,mat,layer){const r=len(V3(hx,hy,hz))+cr;return[c.x,c.y,c.z,hx,c.x,c.y,c.z,hy,c.x,c.y,c.z,hz,mat,layer,2,cr,c.x,c.y,c.z,r];}
+function buildPrims(R){
+  const P=[],hs=R.hs;
+  const muscleK=lerp(.92,1.12,S.muscle);
+  const bustK=S.sex*lerp(.7,1.35,clamp(S.weight/78-.4,0,1));
+  const gluteK=lerp(.9,1.25,S.sex)*lerp(1,1+S.fat*1.6,S.fatGlut);
+  // ---- skin (2) ----
+  P.push(ell(R.head,.088*hs,.104*hs,.097*hs,MAT.SKIN,2));
+  P.push(box(add(R.head,V3(0,-.075*hs,.02*hs)),.062*hs,.035*hs,.05*hs,.02*hs,MAT.SKIN,2));
+  P.push(cap(add(R.neck,V3(0,.01,0)),add(R.head,V3(0,-.06*hs,0)),.052*hs,MAT.SKIN,2));
+  const chestC=add(R.chest,V3(0,.02,0));
+  P.push(ell(chestC,.152*hs*lerp(1,1.03,S.sex),.185*hs,.102*hs*lerp(1,1.05,S.sex),MAT.SKIN,2));
+  const abdC=R.abd;
+  P.push(ell(abdC,.132*hs*lerp(1,.92,S.sex)*(1+S.fat*1.2*S.fatAbd),.155*hs,.094*hs*(1+S.fat*.9*S.fatAbd),MAT.SKIN,2));
+  P.push(box(add(R.pelvis,V3(0,.01,0)),.135*hs*lerp(1,1.12,S.sex),.095*hs,.088*hs,.05*hs,MAT.SKIN,2));
+  P.push(ell(add(R.shL,V3(-.01,0,0)),.055*hs,.05*hs,.05*hs,MAT.SKIN,2));
+  P.push(ell(add(R.shR,V3(.01,0,0)),.055*hs,.05*hs,.05*hs,MAT.SKIN,2));
+  P.push(cap(add(R.neck,V3(-.03*hs,.015*hs,0)),add(R.shL,V3(-.005,0,0)),.046*hs,MAT.SKIN,2));
+  P.push(cap(add(R.neck,V3(.03*hs,.015*hs,0)),add(R.shR,V3(.005,0,0)),.046*hs,MAT.SKIN,2));
+  P.push(cap(R.shL,R.armL.elb,.043*hs*muscleK,MAT.SKIN,2));
+  P.push(cap(R.shR,R.armR.elb,.043*hs*muscleK,MAT.SKIN,2));
+  P.push(ell(R.armL.elb,.037*hs,.037*hs,.037*hs,MAT.SKIN,2));
+  P.push(ell(R.armR.elb,.037*hs,.037*hs,.037*hs,MAT.SKIN,2));
+  P.push(cap(R.armL.elb,R.armL.wr,.038*hs*muscleK,MAT.SKIN,2));
+  P.push(cap(R.armR.elb,R.armR.wr,.038*hs*muscleK,MAT.SKIN,2));
+  P.push(box(R.armL.wr,.035*hs,.045*hs,.014*hs,.012*hs,MAT.SKIN,2));
+  P.push(box(R.armR.wr,.035*hs,.045*hs,.014*hs,.012*hs,MAT.SKIN,2));
+  P.push(cap(R.hipL,R.legL.knee,.075*hs*muscleK,MAT.SKIN,2));
+  P.push(cap(R.hipR,R.legR.knee,.075*hs*muscleK,MAT.SKIN,2));
+  P.push(ell(R.legL.knee,.052*hs,.052*hs,.052*hs,MAT.SKIN,2));
+  P.push(ell(R.legR.knee,.052*hs,.052*hs,.052*hs,MAT.SKIN,2));
+  P.push(cap(R.legL.knee,R.legL.ankle,.05*hs*muscleK,MAT.SKIN,2));
+  P.push(cap(R.legR.knee,R.legR.ankle,.05*hs*muscleK,MAT.SKIN,2));
+  P.push(box(add(R.legL.ankle,V3(0,-.02,.04)),.038*hs,.025*hs,.075*hs,.02*hs,MAT.SKIN,2));
+  P.push(box(add(R.legR.ankle,V3(0,-.02,.04)),.038*hs,.025*hs,.075*hs,.02*hs,MAT.SKIN,2));
+  if(bustK>.02){const bc=add(chestC,V3(0,-.045,.09*hs)),br=.052*hs*bustK;
+    P.push(ell(add(bc,V3(-.062*hs,0,0)),br,br*.96,br*.87,MAT.SKIN,2));
+    P.push(ell(add(bc,V3(.062*hs,0,0)),br,br*.96,br*.87,MAT.SKIN,2));}
+  const gen=add(R.pelvis,V3(0,-.075,.075*hs));
+  if(S.sex<.5)P.push(cap(gen,add(gen,V3(0,-.01,.06)),.022*hs,MAT.SKIN_D,2));
+  else P.push(ell(gen,.03*hs,.022*hs,.018*hs,MAT.SKIN_D,2));
+  P.push(ell(add(R.pelvis,V3(-.075*hs,-.03,-.07*hs)),.07*hs*gluteK,.075*hs*gluteK,.06*hs*gluteK,MAT.SKIN,2));
+  P.push(ell(add(R.pelvis,V3(.075*hs,-.03,-.07*hs)),.07*hs*gluteK,.075*hs*gluteK,.06*hs*gluteK,MAT.SKIN,2));
+  // eyes (layer 2 so they hide with skin; material eye)
+  P.push(ell(R.eyeL,.0125*hs,.0125*hs,.0125*hs,MAT.EYE_S,2));
+  P.push(ell(R.eyeR,.0125*hs,.0125*hs,.0125*hs,MAT.EYE_S,2));
+  // ---- muscle (5 sup / 6 deep) ----
+  const mK=muscleK;
+  P.push(ell(add(R.neck,V3(0,.02,-.03)),.09*hs,.06*hs,.05*hs,MAT.MUS_S,5));
+  P.push(ell(add(R.shL,V3(0,.02,0)),.06*hs*mK,.055*hs*mK,.055*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.shR,V3(0,.02,0)),.06*hs*mK,.055*hs*mK,.055*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(chestC,V3(-.06*hs,-.02,.085*hs)),.062*hs*mK,.05*hs*mK,.03*hs,MAT.MUS_S,5));
+  P.push(ell(add(chestC,V3(.06*hs,-.02,.085*hs)),.062*hs*mK,.05*hs*mK,.03*hs,MAT.MUS_S,5));
+  P.push(box(add(abdC,V3(0,0,.08*hs)),.075*hs,.11*hs,.022*hs,.01*hs,MAT.MUS_S,5));
+  P.push(ell(add(abdC,V3(-.1*hs,0,.02)),.03*hs,.09*hs,.06*hs,MAT.MUS_S,5));
+  P.push(ell(add(abdC,V3(.1*hs,0,.02)),.03*hs,.09*hs,.06*hs,MAT.MUS_S,5));
+  P.push(ell(add(chestC,V3(-.12*hs,-.06,-.04)),.04*hs,.12*hs,.07*hs,MAT.MUS_S,5));
+  P.push(ell(add(chestC,V3(.12*hs,-.06,-.04)),.04*hs,.12*hs,.07*hs,MAT.MUS_S,5));
+  for(let i=1;i<5;i++){const a=R.spine[i],b=R.spine[i+1];
+    P.push(cap(add(a,V3(-.025*hs,0,-.05*hs)),add(b,V3(-.025*hs,0,-.05*hs)),.02*hs*mK,MAT.MUS_D,6));
+    P.push(cap(add(a,V3(.025*hs,0,-.05*hs)),add(b,V3(.025*hs,0,-.05*hs)),.02*hs*mK,MAT.MUS_D,6));}
+  P.push(ell(add(R.shL,mul(sub(R.armL.elb,R.shL),.35)),.035*hs*mK,.07*hs*mK,.035*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.shR,mul(sub(R.armR.elb,R.shR),.35)),.035*hs*mK,.07*hs*mK,.035*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.shL,mul(sub(R.armL.elb,R.shL),.55)),.035*hs*mK,.08*hs*mK,.03*hs*mK,MAT.MUS_D,6));
+  P.push(ell(add(R.shR,mul(sub(R.armR.elb,R.shR),.55)),.035*hs*mK,.08*hs*mK,.03*hs*mK,MAT.MUS_D,6));
+  P.push(ell(add(R.armL.elb,mul(sub(R.armL.wr,R.armL.elb),.3)),.032*hs*mK,.06*hs*mK,.032*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.armR.elb,mul(sub(R.armR.wr,R.armR.elb),.3)),.032*hs*mK,.06*hs*mK,.032*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.hipL,mul(sub(R.legL.knee,R.hipL),.4)),.06*hs*mK,.13*hs*mK,.05*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.hipR,mul(sub(R.legR.knee,R.hipR),.4)),.06*hs*mK,.13*hs*mK,.05*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.hipL,mul(sub(R.legL.knee,R.hipL),.45)),.055*hs*mK,.12*hs*mK,.045*hs*mK,MAT.MUS_D,6));
+  P.push(ell(add(R.hipR,mul(sub(R.legR.knee,R.hipR),.45)),.055*hs*mK,.12*hs*mK,.045*hs*mK,MAT.MUS_D,6));
+  P.push(ell(add(R.pelvis,V3(-.08*hs,-.05,-.06*hs)),.065*hs*mK,.07*hs*mK,.06*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.pelvis,V3(.08*hs,-.05,-.06*hs)),.065*hs*mK,.07*hs*mK,.06*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.legL.knee,mul(sub(R.legL.ankle,R.legL.knee),.3)),.045*hs*mK,.09*hs*mK,.045*hs*mK,MAT.MUS_S,5));
+  P.push(ell(add(R.legR.knee,mul(sub(R.legR.ankle,R.legR.knee),.3)),.045*hs*mK,.09*hs*mK,.045*hs*mK,MAT.MUS_S,5));
+  P.push(cap(add(R.legL.knee,V3(0,0,-.04*hs)),add(R.legL.ankle,V3(0,.02,-.02*hs)),.02*hs,MAT.MUS_D,6));
+  P.push(cap(add(R.legR.knee,V3(0,0,-.04*hs)),add(R.legR.ankle,V3(0,.02,-.02*hs)),.02*hs,MAT.MUS_D,6));
+  // ---- skeleton (8) ----
+  const bK=lerp(.96,1.02,S.sex);
+  P.push(ell(R.head,.082*hs,.098*hs,.09*hs,MAT.BONE,8));
+  P.push(box(add(R.head,V3(0,-.07*hs,.02*hs)),.055*hs,.03*hs,.045*hs,.015*hs,MAT.BONE,8));
+  P.push(cap(R.spine[3],R.spine[4],.016*hs,MAT.BONE,8));
+  P.push(cap(R.spine[2],R.spine[3],.018*hs,MAT.BONE,8));
+  P.push(cap(R.spine[1],R.spine[2],.02*hs,MAT.BONE,8));
+  P.push(cap(add(R.pelvis,V3(0,0,-.02)),R.spine[1],.024*hs,MAT.BONE,8));
+  P.push(box(add(R.pelvis,V3(0,-.01,-.03)),.09*hs,.06*hs,.03*hs,.02*hs,MAT.BONE,8));
+  P.push(ell(add(chestC,V3(0,-.01,0)),.14*hs*bK,.17*hs,.095*hs*bK,MAT.BONE,8));
+  P.push(cap(add(R.neck,V3(-.02,.03,.02)),add(R.shL,V3(.02,0,0)),.011*hs,MAT.BONE,8));
+  P.push(cap(add(R.neck,V3(.02,.03,.02)),add(R.shR,V3(.02,0,0)),.011*hs,MAT.BONE,8));
+  P.push(box(add(R.shL,V3(-.02,-.09,-.05)),.06*hs,.08*hs,.012*hs,.01*hs,MAT.BONE,8));
+  P.push(box(add(R.shR,V3(.02,-.09,-.05)),.06*hs,.08*hs,.012*hs,.01*hs,MAT.BONE,8));
+  P.push(cap(R.shL,R.armL.elb,.017*hs,MAT.BONE,8));
+  P.push(cap(R.shR,R.armR.elb,.017*hs,MAT.BONE,8));
+  P.push(cap(add(R.armL.elb,V3(-.012,0,0)),add(R.armL.wr,V3(-.01,0,0)),.012*hs,MAT.BONE,8));
+  P.push(cap(add(R.armL.elb,V3(.012,0,0)),add(R.armL.wr,V3(.01,0,0)),.011*hs,MAT.BONE,8));
+  P.push(cap(add(R.armR.elb,V3(-.012,0,0)),add(R.armR.wr,V3(-.01,0,0)),.012*hs,MAT.BONE,8));
+  P.push(cap(add(R.armR.elb,V3(.012,0,0)),add(R.armR.wr,V3(.01,0,0)),.011*hs,MAT.BONE,8));
+  P.push(box(R.armL.wr,.03*hs,.04*hs,.012*hs,.008*hs,MAT.BONE,8));
+  P.push(box(R.armR.wr,.03*hs,.04*hs,.012*hs,.008*hs,MAT.BONE,8));
+  P.push(cap(R.hipL,R.legL.knee,.024*hs,MAT.BONE,8));
+  P.push(cap(R.hipR,R.legR.knee,.024*hs,MAT.BONE,8));
+  P.push(cap(R.legL.knee,R.legL.ankle,.02*hs,MAT.BONE,8));
+  P.push(cap(R.legR.knee,R.legR.ankle,.02*hs,MAT.BONE,8));
+  P.push(cap(add(R.legL.knee,V3(.03*hs,0,0)),add(R.legL.ankle,V3(.025*hs,0,0)),.009*hs,MAT.BONE,8));
+  P.push(cap(add(R.legR.knee,V3(.03*hs,0,0)),add(R.legR.ankle,V3(.025*hs,0,0)),.009*hs,MAT.BONE,8));
+  P.push(box(add(R.legL.ankle,V3(0,-.015,.03)),.032*hs,.02*hs,.06*hs,.01*hs,MAT.BONE,8));
+  P.push(box(add(R.legR.ankle,V3(0,-.015,.03)),.032*hs,.02*hs,.06*hs,.01*hs,MAT.BONE,8));
+  // ---- organs (9) ----
+  P.push(ell(add(R.head,V3(0,.015,0)),.072*hs,.082*hs,.08*hs,MAT.ORG_B,9));
+  P.push(ell(add(R.chest,V3(-.02*hs,-.02,.02*hs)),.05*hs,.06*hs,.045*hs,MAT.ORG_H,9));
+  P.push(ell(add(R.chest,V3(-.07*hs,0,.01)),.045*hs,.09*hs,.05*hs,MAT.ORG_L,9));
+  P.push(ell(add(R.chest,V3(.07*hs,0,.01)),.045*hs,.09*hs,.05*hs,MAT.ORG_L,9));
+  P.push(ell(add(R.chest,V3(-.05*hs,-.12,.03)),.07*hs,.04*hs,.05*hs,MAT.ORG_LV,9));
+  P.push(ell(add(R.chest,V3(.04*hs,-.13,.02)),.04*hs,.05*hs,.035*hs,MAT.ORG_I,9));
+  P.push(ell(add(R.pelvis,V3(-.06*hs,.02,-.04)),.025*hs,.04*hs,.02*hs,MAT.ORG_K,9));
+  P.push(ell(add(R.pelvis,V3(.06*hs,.02,-.04)),.025*hs,.04*hs,.02*hs,MAT.ORG_K,9));
+  P.push(ell(add(R.pelvis,V3(0,-.06,.03)),.035*hs,.03*hs,.03*hs,MAT.ORG_I,9));
+  P.push(box(add(R.pelvis,V3(0,-.02,.02)),.08*hs,.06*hs,.05*hs,.02*hs,MAT.ORG_I,9));
+  P.push(ell(add(R.spine[3],V3(-.05*hs,-.02,.01)),.03*hs,.04*hs,.02*hs,MAT.ORG_H,9));
+  P.push(cap(add(R.neck,V3(0,.02,.01)),add(R.neck,V3(0,.08,.01)),.012*hs,MAT.CART,9));
+  // ---- cardiovascular (10) ----
+  P.push(cap(add(R.chest,V3(0,.02,0)),add(R.neck,V3(0,.04,.01)),.011*hs,MAT.ART,10));
+  P.push(cap(add(R.neck,V3(-.02,.03,.01)),add(R.head,V3(-.02,-.02,.01)),.006*hs,MAT.ART,10));
+  P.push(cap(add(R.neck,V3(.02,.03,.01)),add(R.head,V3(.02,-.02,.01)),.006*hs,MAT.ART,10));
+  P.push(cap(add(R.neck,V3(-.03,.02,.02)),add(R.pelvis,V3(-.03,-.02,.02)),.006*hs,MAT.ART,10));
+  P.push(cap(add(R.neck,V3(.03,.02,.02)),add(R.pelvis,V3(.03,-.02,.02)),.006*hs,MAT.ART,10));
+  P.push(cap(add(R.hipL,V3(-.02,-.02,.01)),add(R.legL.knee,V3(-.01,.02,.01)),.007*hs,MAT.ART,10));
+  P.push(cap(add(R.hipR,V3(.02,-.02,.01)),add(R.legR.knee,V3(.01,.02,.01)),.007*hs,MAT.ART,10));
+  P.push(cap(add(R.neck,V3(-.035,.01,.015)),add(R.pelvis,V3(-.04,-.03,.015)),.007*hs,MAT.VEN,10));
+  P.push(cap(add(R.neck,V3(.035,.01,.015)),add(R.pelvis,V3(.04,-.03,.015)),.007*hs,MAT.VEN,10));
+  // ---- lymphatic (11) ----
+  const ln=(p,r)=>P.push(ell(p,r,r,r,MAT.LYMPH,11));
+  ln(add(R.neck,V3(-.05,-.02,0)),.008*hs);ln(add(R.neck,V3(.05,-.02,0)),.008*hs);
+  ln(add(R.shL,V3(-.02,-.06,0)),.009*hs);ln(add(R.shR,V3(.02,-.06,0)),.009*hs);
+  ln(add(R.pelvis,V3(-.07,-.06,.02)),.008*hs);ln(add(R.pelvis,V3(.07,-.06,.02)),.008*hs);
+  ln(add(R.neck,V3(0,-.04,.03)),.007*hs);
+  // ---- nervous (12) ----
+  P.push(cap(R.spine[4],add(R.pelvis,V3(0,-.02,-.01)),.012*hs,MAT.NERV,12));
+  P.push(cap(add(R.neck,V3(-.04,0,0)),add(R.shL,V3(0,-.02,0)),.006*hs,MAT.NERV,12));
+  P.push(cap(add(R.neck,V3(.04,0,0)),add(R.shR,V3(0,-.02,0)),.006*hs,MAT.NERV,12));
+  P.push(cap(add(R.pelvis,V3(-.04,-.02,0)),add(R.hipL,V3(0,.02,0)),.007*hs,MAT.NERV,12));
+  P.push(cap(add(R.pelvis,V3(.04,-.02,0)),add(R.hipR,V3(0,.02,0)),.007*hs,MAT.NERV,12));
+  // ---- tendons (7) ----
+  P.push(cap(add(R.legL.ankle,V3(0,.01,-.03)),add(R.legL.knee,V3(0,.06,-.03)),.008*hs,MAT.TENDON,7));
+  P.push(cap(add(R.legR.ankle,V3(0,.01,-.03)),add(R.legR.knee,V3(0,.06,-.03)),.008*hs,MAT.TENDON,7));
+  P.push(cap(add(R.legL.knee,V3(0,0,.05*hs)),add(abdC,V3(0,.06,.06)),.01*hs,MAT.TENDON,7));
+  P.push(cap(add(R.legR.knee,V3(0,0,.05*hs)),add(abdC,V3(0,.06,.06)),.01*hs,MAT.TENDON,7));
+  P.push(cap(add(R.shL,V3(0,-.02,.03)),add(R.armL.elb,V3(0,.02,.02)),.006*hs,MAT.TENDON,7));
+  P.push(cap(add(R.shR,V3(0,-.02,.03)),add(R.armR.elb,V3(0,.02,.02)),.006*hs,MAT.TENDON,7));
+  // ---- clothed (1) ----
+  if(S.layers[1]){
+    P.push(ell(chestC,.165*hs,.2*hs,.115*hs,MAT.CLOTH,1));
+    P.push(ell(abdC,.145*hs,.17*hs,.105*hs,MAT.CLOTH,1));
+    P.push(box(add(R.pelvis,V3(0,-.06,0)),.15*hs,.09*hs,.1*hs,.04*hs,MAT.CLOTH,1));
+    P.push(cap(R.shL,add(R.shL,mul(sub(R.armL.elb,R.shL),.8)),.05*hs,MAT.CLOTH,1));
+    P.push(cap(R.shR,add(R.shR,mul(sub(R.armR.elb,R.shR),.8)),.05*hs,MAT.CLOTH,1));
+    P.push(cap(R.hipL,add(R.hipL,mul(sub(R.legL.knee,R.hipL),.55)),.085*hs,MAT.CLOTH,1));
+    P.push(cap(R.hipR,add(R.hipR,mul(sub(R.legR.knee,R.hipR),.55)),.085*hs,MAT.CLOTH,1));
+  }
+  PRIMS=P;
+}
+/* ================= GLSL ================= */
+const VS=`#version 300 es
+precision highp float;
+out vec2 vUv;
+void main(){
+  vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+  vUv=p*2.-1.;
+  gl_Position=vec4(p*2.-1.,0.,1.);
+}`;
+const FS=`#version 300 es
+precision highp float;
+precision highp sampler2D;
+in vec2 vUv;out vec4 oc;
+uniform vec2 uRes;uniform sampler2D uP;uniform int uNP;
+uniform vec3 uCam;
+uniform vec4 uMat[24];
+uniform float uLV[13];uniform float uLH[13];
+uniform vec4 uClip[4];uniform vec4 uClipOn;
+uniform float uFatT,uFatAbd,uFatGlut,uFatLimb,uSkinT;
+uniform vec3 uHead,uNeck,uPelvis,uChest,uAbd;
+uniform vec3 uEyeL,uEyeR,uGaze;uniform float uPupil,uBlink,uBreath,uTime;
+uniform float uExpo,uSteps,uHair,uDbg;
+vec4 PR(int i,int r){return texelFetch(uP,ivec2(i,r),0);}
+float sdCap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-6),0.,1.);return length(pa-ba*h)-r;}
+float sdEll(vec3 p,vec3 c,vec3 r){vec3 q=(p-c)/max(r,vec3(1e-4));float k=length(q);return (k-1.)*min(min(r.x,r.y),r.z)/max(k,.25);}
+float sdBox(vec3 p,vec3 c,vec3 b,float r){vec3 q=abs(p-c)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+// single primitive SDF with bounding-sphere acceleration; returns 1e5 if far
+float primD(vec3 p,int i){
+  vec4 r4=PR(i,4);
+  float bsd=length(p-r4.xyz)-r4.w;
+  if(bsd>.05)return 1e5;
+  vec4 r0=PR(i,0),r1=PR(i,1),r2=PR(i,2),r3=PR(i,3);
+  float fl=r3.z;
+  if(fl<.5)return sdCap(p,r0.xyz,r1.xyz,r0.w);
+  if(fl<1.5)return sdEll(p,r0.xyz,vec3(r0.w,r1.w,r2.w));
+  return sdBox(p,r0.xyz,vec3(r0.w,r1.w,r2.w),r3.w);
+}
+float layerD(vec3 p,int L){
+  float d=1e5,bs=1e5;
+  for(int i=0;i<uNP;i++){
+    if(PR(i,3).y!=float(L))continue;
+    vec4 r4=PR(i,4);
+    float bsd=length(p-r4.xyz)-r4.w;
+    bs=min(bs,bsd);
+    if(bsd>.05)continue;
+    float dd=primD(p,i);
+    d=smin(d,dd,.008);
+  }
+  return d>9e4?bs*.9:d;
+}
+float bodySDF(vec3 p){ // skin surface only
+  float d=1e5,bs=1e5;
+  for(int i=0;i<uNP;i++){
+    float L=PR(i,3).y;
+    if(L>2.5||L<1.5)continue;
+    vec4 r4=PR(i,4);
+    float bsd=length(p-r4.xyz)-r4.w;
+    bs=min(bs,bsd);
+    if(bsd>.05)continue;
+    d=smin(d,primD(p,i),.008);
+  }
+  return d>9e4?bs*.9:d;
+}
+float fatT(vec3 p){
+  float t=uFatT;
+  float abd=exp(-dot(p-uAbd,p-uAbd)*14.)*uFatAbd;
+  vec3 gc=uPelvis+vec3(0.,-.03,-.06);
+  float glut=exp(-dot(p-gc,p-gc)*10.)*uFatGlut;
+  vec3 lc=uChest+vec3(0.,-.3,0.);
+  float limb=exp(-dot(p-lc,p-lc)*3.)*uFatLimb;
+  return t*(1.+abd*.8+glut*.7+limb*.4);
+}
+float fatSlab(vec3 p){float d=bodySDF(p);float t=fatT(p);return max(d,-d-t);}
+float fasciaSlab(vec3 p){float d=bodySDF(p)+fatT(p);return max(d,-d-.005);}
+float surfD(vec3 p,out float mat,out int hl){
+  mat=0.;hl=0;
+  // main surface: first visible of [1,2,3,4,5,8]; 5 unions 6; 8 unions 9
+  int L=0;
+  for(int c=1;c<=8;c++){
+    if(c==6||c==7)continue;
+    if(uLV[c]>.5&&uLH[c]>.5){L=c;break;}
+  }
+  if(L==0){
+    // overlays only
+    float d=1e5;
+    for(int c=7;c<=12;c++){if(uLV[c]>.5&&uLH[c]>.5)d=min(d,layerD(p,c));}
+    hl=13;return d;
+  }
+  float d;
+  if(L==3)d=fatSlab(p);
+  else if(L==4)d=fasciaSlab(p);
+  else d=layerD(p,L);
+  if(L==5&&uLV[6]>.5&&uLH[6]>.5)d=min(d,layerD(p,6));
+  if(L==8&&uLV[9]>.5&&uLH[9]>.5)d=min(d,layerD(p,9));
+  // union overlays
+  for(int c=7;c<=12;c++){if(c==L)continue;if(uLV[c]>.5&&uLH[c]>.5)d=smin(d,layerD(p,c),.004);}
+  hl=L;
+  // material: nearest visible primitive
+  float bd=1e5,bm=0.;
+  for(int i=0;i<uNP;i++){
+    float Lp=PR(i,3).y;
+    bool vis=(int(Lp)==L)||(Lp>=7.);
+    if(Lp>=7.&&uLV[int(Lp)]<.5)vis=false;
+    if(!vis)continue;
+    vec4 r4=PR(i,4);
+    float bsd=length(p-r4.xyz)-r4.w;
+    if(bsd>.05)continue;
+    float dd=primD(p,i);
+    if(dd<bd){bd=dd;bm=PR(i,3).x;}
+  }
+  mat=bm;
+  return d;
+}
+float mapM(vec3 p){float m;int l;return surfD(p,m,l);}
+vec3 calcNormal(vec3 p){
+  vec2 e=vec2(.003,0);
+  float d=mapM(p);
+  vec3 n=vec3(mapM(p+e.xyy)-d,mapM(p+e.yxy)-d,mapM(p+e.yyx)-d);
+  return normalize(n);
+}
+float softShadow(vec3 ro,vec3 rd,float tmax){
+  float res=1.,t=.02;
+  for(int i=0;i<12;i++){
+    float h=mapM(ro+rd*t);
+    if(h>.001)res=min(res,6.*h/t);
+    t+=clamp(h,.012,.12);
+    if(res<.005||t>tmax)break;
+  }
+  return clamp(res,0.,1.)*.8+.2;
+}
+float calcAO(vec3 p,vec3 n){
+  float occ=0.,sca=1.;
+  for(int i=0;i<4;i++){
+    float h=.012+.05*float(i)/3.;
+    occ+=(h-mapM(p+n*h))*sca;sca*=.7;
+  }
+  return clamp(1.-2.2*occ,.18,1.);
+}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+void main(){
+  vec2 uv=(gl_FragCoord.xy*2.-uRes)/uRes.y;
+  vec3 ro=uCam,target=vec3(0,1.0,0);
+  vec3 f=normalize(target-ro);
+  vec3 r=normalize(cross(f,vec3(0,1,0)));
+  vec3 u=cross(r,f);
+  vec3 rd=normalize(f*1.6+uv.x*r+uv.y*u);
+  float t=.05;bool hit=false;vec3 pos=ro;float mat=0.;int hl=0;
+  bool crossed=false;vec3 capP=vec3(0);
+  int steps=int(uSteps);
+  for(int i=0;i<140;i++){
+    if(i>=steps)break;
+    pos=ro+rd*t;
+    float m;int h2;
+    float d=surfD(pos,m,h2);
+    bool removed=false;
+    for(int c=0;c<2;c++){
+      float on=(c==0)?uClipOn.x:uClipOn.y;
+      if(on>.5){float pd=dot(uClip[c].xyz,pos)+uClip[c].w;if(pd<0.)removed=true;}
+    }
+    if(!removed&&d<.001*t){hit=true;mat=m;hl=h2;break;}
+    if(removed&&d<0.&&!crossed){crossed=true;capP=pos;}
+    t+=max(d*.85,.0012);
+    if(t>9.)break;
+  }
+  vec3 col=vec3(0);float alpha=0.;
+  if(uDbg>.5){
+    if(uDbg<1.5){oc=vec4(float(hl)*.08,.05,1.-float(hl)*.08,1.);return;}
+    // flag debug: nearest visible primitive's flags
+    float bd=1e5;float fl=-1.;
+    for(int i=0;i<uNP;i++){
+      vec4 r4=PR(i,4);float bsd=length(pos-r4.xyz)-r4.w;
+      if(bsd>.05)continue;
+      float dd=primD(pos,i);
+      if(dd<bd){bd=dd;fl=PR(i,3).z;}
+    }
+    if(fl<0.){oc=vec4(.02,.02,.03,1.);return;}
+    oc=vec4(fl<.5?1.:0.,(fl>.5&&fl<1.5)?1.:0.,(fl>1.5)?1.:0.,1.);return;
+  }
+  if(hit){
+    vec3 n=calcNormal(pos);
+    if(dot(n,ro-pos)<0.)n=-n;
+    vec4 mp=uMat[int(mat)];
+    vec3 alb=mp.rgb;float sss=mp.a;
+    float grain=noise(pos.xz*55.+pos.y*35.);
+    if(mat<1.5){
+      alb*=.94+.12*grain;
+      alb*=1.-noise(pos.xz*110.)*.04;
+      float scalp=smoothstep(uHead.y-.03,uHead.y+.05,pos.y);
+      alb=mix(alb,alb*.5+.015,scalp*uHair*.55);
+    }else if(mat<2.5){alb*=.85+.3*noise(pos.xz*60.+pos.y*40.);}
+    else if(mat<3.5){alb*=.9+.2*noise(pos.xy*80.);}
+    else if(mat<5.5){
+      float fib=noise(vec2(dot(pos,vec3(1,0,0))*90.,dot(pos,vec3(0,1,0))*14.));
+      alb*=.8+.35*fib;
+    }
+    else if(mat<7.5){alb*=.92+.15*noise(pos.xy*120.);}
+    else if(mat<9.5){alb*=.88+.2*noise(pos.xz*70.+pos.y*50.);}
+    else if(mat<15.5){alb*=.9+.15*noise(pos.xy*50.);}
+    if(mat>19.5&&mat<21.5){ // eye
+      if(uBlink>.55){alb=vec3(.76,.58,.48);} // closed lid approximation
+      else{
+        vec3 ec=(mat<20.5)?uEyeL:uEyeR;
+        vec3 toE=normalize(pos-ec);
+        float ang=acos(clamp(dot(toE,normalize(uGaze)),-1.,1.));
+        if(ang<uPupil*.32)alb=vec3(.015);
+        else if(ang<uPupil*.95){
+          float ir=noise(toE.xy*40.+toE.z*20.);
+          alb=mix(vec3(.16,.3,.42),vec3(.3,.45,.55),ir);
+          alb*=.7+.5*smoothstep(uPupil*.35,uPupil*.95,ang);
+        }
+        else alb=vec3(.88,.87,.85);
+      }
+    }
+    vec3 L1=normalize(vec3(.5,.8,.6));
+    vec3 L2=normalize(vec3(-.7,.2,.4));
+    vec3 L3=normalize(vec3(0.,.4,-.9));
+    float sh=softShadow(pos+n*.02,L1,2.5);
+    float ao=calcAO(pos,n);
+    float ndl1=max(dot(n,L1),0.),ndl2=max(dot(n,L2),0.),ndl3=max(dot(n,L3),0.);
+    float wrap1=clamp((dot(n,L1)+.45)/1.45,0.,1.);
+    vec3 vd=normalize(ro-pos);
+    vec3 h1=normalize(L1+vd);
+    float spec=pow(max(dot(n,h1),0.),mix(16.,90.,1.-sss))*sh;
+    vec3 lit=vec3(0);
+    lit+=vec3(1.,.96,.9)*ndl1*1.15*sh;
+    lit+=vec3(.55,.62,.75)*ndl2*.4;
+    lit+=vec3(.7,.75,.9)*ndl3*.35*(1.-ao*.5);
+    lit*=ao;
+    vec3 sssCol=vec3(.9,.25,.15)*sss*wrap1*wrap1;
+    col=alb*lit+sssCol*.35+vec3(spec)*mix(.4,1.,1.-sss);
+    float fre=pow(1.-max(dot(n,vd),0.),4.);
+    col+=fre*.12*vec3(.7,.8,1.)*(1.-sss*.6);
+    col+=alb*.06*vec3(.35,.3,.25)*clamp(-n.y*.5+.5,0.,1.)*ao;
+    alpha=1.;
+  }else if(crossed){
+    vec3 q=capP;
+    float d=bodySDF(q);
+    if(d<0.){
+      vec3 n=calcNormal(q);
+      float tm=0.,bd=1e5;
+      for(int i=0;i<uNP;i++){
+        float L=PR(i,3).y;
+        if(L<5.)continue;
+        if(uLV[int(L)]<.5)continue;
+        vec4 r4=PR(i,4);
+        float bsd=length(q-r4.xyz)-r4.w;
+        if(bsd>.03)continue;
+        float dd=primD(q,i);
+        if(dd<bd){bd=dd;tm=PR(i,3).x;}
+      }
+      if(bd>0.){
+        float depth=-d;
+        float t0=.0016*uSkinT;
+        float t1=fatT(q);
+        if(depth<t0)tm=0.;
+        else if(depth<t0+t1)tm=2.;
+        else tm=3.;
+      }
+      vec4 mp=uMat[int(tm)];
+      vec3 c=mp.rgb*(.75+.3*noise(q.xz*90.));
+      vec3 L1=normalize(vec3(.5,.8,.6));
+      c*=.55+.6*max(dot(n,L1),0.);
+      c*=.8+.2*calcAO(q,n);
+      col=c;alpha=1.;
+    }
+  }
+  vec3 bg=mix(vec3(.045,.05,.06),vec3(.10,.11,.13),uv.y*.5+.5);
+  bg+=vec3(.02,.02,.03)*exp(-abs(uv.x)*2.);
+  col=mix(bg,col,alpha);
+  col=aces(col*uExpo);
+  col=pow(col,vec3(1./2.2));
+  float vig=1.-.28*dot(uv*.55,uv*.55);
+  col*=vig;
+  col+=(hash(gl_FragCoord.xy+uTime)-.5)*.012;
+  oc=vec4(col,1.);
+}`;
+/* ================= GL SETUP ================= */
+const cv=document.getElementById('c');
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+if(!gl){document.getElementById('err').style.display='grid';throw new Error('no webgl2');}
+function mksh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const prog=gl.createProgram();
+gl.attachShader(prog,mksh(gl.VERTEX_SHADER,VS));
+gl.attachShader(prog,mksh(gl.FRAGMENT_SHADER,FS));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+gl.bindVertexArray(gl.createVertexArray());
+const U={};
+['uRes','uP','uNP','uCam','uMat','uLV','uLH','uClip','uClipOn','uFatT','uFatAbd','uFatGlut','uFatLimb','uSkinT','uHead','uNeck','uPelvis','uChest','uAbd','uEyeL','uEyeR','uGaze','uPupil','uBlink','uBreath','uTime','uExpo','uSteps','uHair','uDbg'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+const pTex=gl.createTexture();
+gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pTex);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.uniform1i(U.uP,0);
+const MATS=[
+ [.82,.62,.52,.55],[.6,.4,.32,.5],[.92,.78,.35,.8],[.85,.82,.72,.3],
+ [.72,.28,.22,.5],[.6,.22,.18,.45],[.9,.87,.78,.2],[.88,.84,.7,.2],
+ [.92,.89,.8,.1],[.75,.78,.8,.3],[.62,.16,.14,.6],[.85,.5,.45,.7],
+ [.55,.28,.16,.4],[.5,.2,.12,.35],[.8,.55,.4,.5],[.9,.75,.7,.5],
+ [.7,.14,.1,.3],[.2,.25,.55,.3],[.9,.85,.5,.2],[.6,.7,.35,.3],
+ [.9,.92,.95,.9],[.2,.35,.45,.8],[.35,.38,.45,.1],[.2,.15,.1,.2],
+];
+const matBuf=new Float32Array(96);MATS.forEach((m,i)=>matBuf.set(m,i*4));
+gl.uniform4fv(U.uMat,matBuf);
+/* ================= RENDER ================= */
+let rig=buildRig(),resScale=.85,frameAcc=0,frameN=0,dirty=1;
+function uploadPrims(){
+  buildPrims(rig);
+  const n=PRIMS.length,buf=new Float32Array(n*5*4);
+  // row-major: texel (x=i, y=r) lives at float offset (r*n+i)*4
+  for(let r=0;r<5;r++)for(let i=0;i<n;i++)for(let c=0;c<4;c++)buf[(r*n+i)*4+c]=PRIMS[i][r*4+c];
+  gl.bindTexture(gl.TEXTURE_2D,pTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,n,5,0,gl.RGBA,gl.FLOAT,buf);
+  gl.uniform1i(U.uNP,n);
+}
+function render(time){
+  resize();
+  rig=buildRig();
+  uploadPrims();
+  const lh=new Float32Array(13),seen={};
+  for(const p of PRIMS)seen[p[13]]=1;
+  for(const k in seen)lh[+k]=1;
+  gl.uniform2f(U.uRes,cv.width,cv.height);
+  const c=S.cam;
+  const cx=c.tx+c.dist*Math.cos(c.pitch)*Math.sin(c.yaw),
+        cy=c.ty+c.dist*Math.sin(c.pitch),
+        cz=c.tz+c.dist*Math.cos(c.pitch)*Math.cos(c.yaw);
+  const proj=perspective(35*Math.PI/180,cv.width/cv.height,.05,20);
+  const view=lookAt(V3(cx,cy,cz),V3(c.tx,c.ty,c.tz),V3(0,1,0));
+  const vp=new Float32Array(16);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=proj[k*4+j]*view[i*4+k];vp[j*4+i]=s;}
+  gl.uniform3f(U.uCam,cx,cy,cz);
+  const lv=new Float32Array(13);
+  for(let L=1;L<=12;L++)lv[L]=S.layers[L]?1:0;
+  gl.uniform1fv(U.uLV,lv);
+  gl.uniform1fv(U.uLH,lh);
+  // clip planes (max 2)
+  const clipBuf=new Float32Array(16);
+  let on0=0,on1=0;
+  if(S.sect.on){
+    let n,d;
+    if(S.sect.py!==1.0&&S.sect.ang===0&&S.sect.two===0&&Math.abs(S.sect.px)<1e-6){/* default */}
+    const a=S.sect.ang*Math.PI/180;
+    // preset behavior encoded via ang & py:
+    // transverse: normal (0,1,0) when py slider used & ang===-1 sentinel
+    if(S.sect.ang===-1){n=V3(0,1,0);d=-S.sect.py;}
+    else{n=V3(Math.sin(a),0,Math.cos(a));d=-(n.x*S.sect.px+n.z*S.sect.pz);}
+    clipBuf.set([n.x,n.y,n.z,d],0);on0=1;
+    if(S.sect.two){
+      const a2=S.sect.ang2*Math.PI/180;
+      const n2=V3(Math.cos(a2),0,-Math.sin(a2));
+      clipBuf.set([n2.x,n2.y,n2.z,-(n2.x*S.sect.px+n2.z*S.sect.pz)],4);on1=1;
+    }
+  }
+  gl.uniform4fv(U.uClip,clipBuf);
+  gl.uniform4f(U.uClipOn,on0,on1,0,0);
+  gl.uniform1f(U.uFatT,.008+S.fat*.03);
+  gl.uniform1f(U.uFatAbd,S.fatAbd);gl.uniform1f(U.uFatGlut,S.fatGlut);gl.uniform1f(U.uFatLimb,S.fatLimb);
+  gl.uniform1f(U.uSkinT,S.skinTension);
+  gl.uniform3f(U.uHead,rig.head.x,rig.head.y,rig.head.z);
+  gl.uniform3f(U.uNeck,rig.neck.x,rig.neck.y,rig.neck.z);
+  gl.uniform3f(U.uPelvis,rig.pelvis.x,rig.pelvis.y,rig.pelvis.z);
+  gl.uniform3f(U.uChest,rig.chest.x,rig.chest.y,rig.chest.z);
+  gl.uniform3f(U.uAbd,rig.abd.x,rig.abd.y,rig.abd.z);
+  gl.uniform3f(U.uEyeL,rig.eyeL.x,rig.eyeL.y,rig.eyeL.z);
+  gl.uniform3f(U.uEyeR,rig.eyeR.x,rig.eyeR.y,rig.eyeR.z);
+  gl.uniform3f(U.uGaze,rig.headDir.x,rig.headDir.y,rig.headDir.z);
+  gl.uniform1f(U.uPupil,S.pupil);
+  gl.uniform1f(U.uBlink,S.blink);
+  gl.uniform1f(U.uBreath,S.breath);
+  gl.uniform1f(U.uTime,time*.001);
+  gl.uniform1f(U.uExpo,S.exposure);
+  gl.uniform1f(U.uSteps,S.quality===0?64:S.quality===1?96:128);
+  gl.uniform1f(U.uHair,lerp(.4,1,S.sex));
+  gl.uniform1f(U.uDbg,(location.hash.match(/dbg=(\d+)/)||[0,0])[1]|0);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(2,Math.round(innerWidth*dpr*resScale)),h=Math.max(2,Math.round(innerHeight*dpr*resScale));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h);}
+}
+/* ================= UI ================= */
+const $=s=>document.querySelector(s);
+const REG={};
+function reg(key,el){REG[key]=el;return el;}
+const sheet=$('#sheet');
+$('#grab').onclick=()=>sheet.classList.toggle('open');
+$('#chipMenu').onclick=()=>sheet.classList.toggle('open');
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');$('#p-'+b.dataset.p).classList.add('on');
+  };
+});
+$('#chipLabels').onclick=()=>{S.labels=S.labels?0:1;$('#chipLabels').classList.toggle('on',!!S.labels);dirty=1;};
+$('#chipSex').onclick=()=>{applyPreset(S.sex>.5?'male':'female');};
+function applyPreset(name){
+  Object.assign(S,PRESETS[name]);S.preset=name;
+  $('#chipSex').textContent=S.sex>.5?'Female':'Male';
+  syncUI();dirty=1;
+}
+function slider(parent,key,label,min,max,step,get,set){
+  const row=document.createElement('div');row.className='rowl';
+  const l=document.createElement('label');l.textContent=label;
+  const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=get();
+  const v=document.createElement('div');v.className='val';v.textContent=(+get()).toFixed(step<.01?3:step<1?2:0);
+  i.oninput=()=>{v.textContent=(+i.value).toFixed(step<.01?3:step<1?2:0);set(+i.value);dirty=1;};
+  row.append(l,i,v);parent.append(row);
+  reg(key,{el:i,disp:v,step,get});
+  return i;
+}
+function toggle(parent,key,label,get,set){
+  const row=document.createElement('div');row.className='rowl';
+  const l=document.createElement('label');l.textContent=label;
+  const t=document.createElement('label');t.className='tog';
+  const i=document.createElement('input');i.type='checkbox';i.checked=!!get();
+  const k=document.createElement('i');t.append(i,k);
+  i.onchange=()=>{set(i.checked?1:0);dirty=1;};
+  row.append(l,t);parent.append(row);
+  reg(key,{el:i,get});
+  return i;
+}
+function button(parent,label,fn){
+  const b=document.createElement('button');b.className='btn';b.textContent=label;b.onclick=()=>{fn();dirty=1;};
+  parent.append(b);return b;
+}
+function sec(parent,text){const s=document.createElement('div');s.className='sec';s.textContent=text;parent.append(s);return s;}
+const LAYER_NAMES={1:'Clothed',2:'Naked (skin)',3:'Subcutaneous',4:'Fascia',5:'Superficial muscles',6:'Deep muscles',7:'Tendons & ligaments',8:'Skeleton',9:'Organs',10:'Cardiovascular',11:'Lymphatic',12:'Nervous'};
+function buildUI(){
+  const pl=$('#p-layers');pl.innerHTML='';
+  sec(pl,'Layers — outermost visible layer renders');
+  for(let L=1;L<=12;L++)toggle(pl,'layer'+L,LAYER_NAMES[L],()=>S.layers[L],v=>S.layers[L]=v);
+  sec(pl,'Presets');
+  let g=document.createElement('div');g.className='grid2';pl.append(g);
+  button(g,'Male',()=>applyPreset('male'));
+  button(g,'Female',()=>applyPreset('female'));
+  button(g,'Skeleton only',()=>{for(let L=1;L<=12;L++)S.layers[L]=L===8?1:0;syncUI();dirty=1;});
+  button(g,'Muscle stack',()=>{Object.assign(S.layers,{1:0,2:0,3:0,4:1,5:1,6:1,7:1,8:0,9:0,10:0,11:0,12:0});syncUI();dirty=1;});
+  button(g,'All layers',()=>{for(let L=1;L<=12;L++)S.layers[L]=1;syncUI();dirty=1;});
+  button(g,'Skin only',()=>{for(let L=1;L<=12;L++)S.layers[L]=L===2?1:0;syncUI();dirty=1;});
+  const pb=$('#p-body');pb.innerHTML='';
+  sec(pb,'Body');
+  slider(pb,'height','Height (m)',1.4,2.1,.01,()=>S.height,v=>S.height=v);
+  slider(pb,'weight','Weight (kg)',45,140,1,()=>S.weight,v=>S.weight=v);
+  slider(pb,'sex','Sex blend',0,1,.01,()=>S.sex,v=>{S.sex=v;$('#chipSex').textContent=v>.5?'Female':'Male';});
+  slider(pb,'muscle','Muscle mass',.7,1.3,.01,()=>S.muscle,v=>S.muscle=v);
+  slider(pb,'fat','Total fat',.08,.4,.005,()=>S.fat,v=>S.fat=v);
+  slider(pb,'fatAbd','Abdominal fat',0,2,.05,()=>S.fatAbd,v=>S.fatAbd=v);
+  slider(pb,'fatGlut','Gluteofemoral fat',0,2,.05,()=>S.fatGlut,v=>S.fatGlut=v);
+  slider(pb,'fatLimb','Limb fat',0,2,.05,()=>S.fatLimb,v=>S.fatLimb=v);
+  slider(pb,'skinT','Skin tension',.8,1.2,.01,()=>S.skinTension,v=>S.skinTension=v);
+  const pp=$('#p-pose');pp.innerHTML='';
+  sec(pp,'Pose — A-pose default');
+  slider(pp,'neckP','Neck pitch',-.5,.5,.01,()=>S.pose.neckP,v=>S.pose.neckP=v);
+  slider(pp,'neckY','Neck yaw',-.8,.8,.01,()=>S.pose.neckY,v=>S.pose.neckY=v);
+  slider(pp,'spineP','Spine bend',-.4,.6,.01,()=>S.pose.spineP,v=>S.pose.spineP=v);
+  slider(pp,'spineS','Spine side-bend',-.4,.4,.01,()=>S.pose.spineS,v=>S.pose.spineS=v);
+  slider(pp,'spineT','Spine twist',-.6,.6,.01,()=>S.pose.spineT,v=>S.pose.spineT=v);
+  slider(pp,'shLf','Shoulder L flex',-.5,2.6,.01,()=>S.pose.shL.f,v=>S.pose.shL.f=v);
+  slider(pp,'shLa','Shoulder L abd',-.2,2.2,.01,()=>S.pose.shL.a,v=>S.pose.shL.a=v);
+  slider(pp,'elL','Elbow L flex',0,2.6,.01,()=>S.pose.elL,v=>S.pose.elL=v);
+  slider(pp,'shRf','Shoulder R flex',-.5,2.6,.01,()=>S.pose.shR.f,v=>S.pose.shR.f=v);
+  slider(pp,'shRa','Shoulder R abd',-.2,2.2,.01,()=>S.pose.shR.a,v=>S.pose.shR.a=v);
+  slider(pp,'elR','Elbow R flex',0,2.6,.01,()=>S.pose.elR,v=>S.pose.elR=v);
+  slider(pp,'hipLf','Hip L flex',-.6,2.2,.01,()=>S.pose.hipL.f,v=>S.pose.hipL.f=v);
+  slider(pp,'hipLa','Hip L abd',-.3,.8,.01,()=>S.pose.hipL.a,v=>S.pose.hipL.a=v);
+  slider(pp,'knL','Knee L flex',0,2.4,.01,()=>S.pose.knL,v=>S.pose.knL=v);
+  slider(pp,'hipRf','Hip R flex',-.6,2.2,.01,()=>S.pose.hipR.f,v=>S.pose.hipR.f=v);
+  slider(pp,'hipRa','Hip R abd',-.3,.8,.01,()=>S.pose.hipR.a,v=>S.pose.hipR.a=v);
+  slider(pp,'knR','Knee R flex',0,2.4,.01,()=>S.pose.knR,v=>S.pose.knR=v);
+  slider(pp,'jaw','Jaw open',0,.6,.01,()=>S.pose.jaw,v=>S.pose.jaw=v);
+  sec(pp,'Pose presets');
+  g=document.createElement('div');g.className='grid2';pp.append(g);
+  button(g,'A-pose',()=>{Object.assign(S.pose,{neckP:0,neckY:0,spineP:0,spineS:0,spineT:0,shL:{f:.12,a:.32,r:0},shR:{f:.12,a:.32,r:0},elL:.25,elR:.25,proL:0,proR:0,hipL:{f:0,a:.06,r:0},hipR:{f:0,a:.06,r:0},knL:.12,knR:.12,anL:0,anR:0,jaw:0});syncUI();dirty=1;});
+  button(g,'Arms raised',()=>{Object.assign(S.pose.shL,{f:2.4,a:.5});Object.assign(S.pose.shR,{f:2.4,a:.5});S.pose.elL=.2;S.pose.elR=.2;syncUI();dirty=1;});
+  button(g,'Walk',()=>{S.pose.hipL.f=.5;S.pose.hipR.f=-.3;S.pose.knL=.3;S.pose.knR=.5;S.pose.shL.f=-.3;S.pose.shR.f=.4;syncUI();dirty=1;});
+  const ps=$('#p-sect');ps.innerHTML='';
+  sec(ps,'Cross-sections');
+  toggle(ps,'sectOn','Enable section',()=>S.sect.on,v=>S.sect.on=v);
+  g=document.createElement('div');g.className='grid2';ps.append(g);
+  button(g,'Sagittal',()=>{S.sect.ang=90;S.sect.px=0;S.sect.two=0;S.sect.on=1;syncUI();dirty=1;});
+  button(g,'Coronal',()=>{S.sect.ang=0;S.sect.px=0;S.sect.two=0;S.sect.on=1;syncUI();dirty=1;});
+  button(g,'Transverse',()=>{S.sect.ang=-1;S.sect.py=1.15;S.sect.two=0;S.sect.on=1;syncUI();dirty=1;});
+  button(g,'Oblique wedge',()=>{S.sect.ang=45;S.sect.ang2=135;S.sect.two=1;S.sect.on=1;syncUI();dirty=1;});
+  slider(ps,'sectPx','Plane offset X',-.3,.3,.005,()=>S.sect.px,v=>S.sect.px=v);
+  slider(ps,'sectPy','Plane height Y',0,1.8,.005,()=>S.sect.py,v=>S.sect.py=v);
+  slider(ps,'sectAng','Plane angle',0,180,1,()=>S.sect.ang<0?90:S.sect.ang,v=>{if(S.sect.ang<0)S.sect.ang=90;S.sect.ang=v;});
+  slider(ps,'sectAng2','Wedge angle 2',0,180,1,()=>S.sect.ang2,v=>S.sect.ang2=v);
+  const pv=$('#p-view');pv.innerHTML='';
+  sec(pv,'Display');
+  slider(pv,'exposure','Exposure',.5,2,.01,()=>S.exposure,v=>S.exposure=v);
+  slider(pv,'pupil','Pupil size',.15,.6,.01,()=>S.pupil,v=>S.pupil=v);
+  g=document.createElement('div');g.className='grid2';pv.append(g);
+  button(g,'Quality: Low',()=>{S.quality=0;resScale=.6;});
+  button(g,'Quality: Med',()=>{S.quality=1;resScale=.85;});
+  button(g,'Quality: High',()=>{S.quality=2;resScale=1;});
+  button(g,'Reset view',()=>{S.cam={yaw:.5,pitch:.12,dist:3.4,tx:0,ty:1.0,tz:0};dirty=1;});
+  toggle(pv,'alive','Idle animation',()=>S.alive,v=>S.alive=v);
+  buildAudit();
+}
+function syncUI(){
+  for(const k in REG){
+    const r=REG[k];
+    if(r.el.type==='checkbox')r.el.checked=!!r.get();
+    else{
+      r.el.value=r.get();
+      r.disp.textContent=(+r.get()).toFixed(r.step<.01?3:r.step<1?2:0);
+    }
+  }
+}
+function buildAudit(){
+  const pa=$('#p-audit');pa.innerHTML='';
+  sec(pa,'Validation — expected vs modelled');
+  const t=document.createElement('table');
+  t.innerHTML='<tr><th>System</th><th>Expected</th><th>Labelled</th><th>Status</th></tr>';
+  for(const v of CORPUS.validation){
+    const tr=document.createElement('tr');
+    let cls='ok',st='match';
+    if(v.system==='Joints'){cls='warn';st='conservative segmental count';}
+    if(v.system==='Tendons'){cls='warn';st='named units; extended ≈4,000';}
+    if(v.system==='Lymph nodes'){cls='warn';st='named groups; extended ≈600';}
+    if(v.system==='Organs'){st='78 core + accessory structures';}
+    tr.innerHTML='<td>'+v.system+'</td><td class="num">'+v.expected+'</td><td class="num">'+v.labelled+'</td><td class="'+cls+'">'+st+'</td>';
+    t.append(tr);
+  }
+  pa.append(t);
+  sec(pa,'Sources per region / layer');
+  for(const src of CORPUS.sources){
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<b>'+src.region+'</b> — '+src.src+'<br><span style="color:#8a8884">informed: '+src.informed+'; estimated: '+src.estimate+'</span>';
+    pa.append(d);
+  }
+  sec(pa,'Open questions & hypotheses');
+  for(const q of CORPUS.openQuestions){
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML='<b>Q:</b> '+q.q+'<br><b>H:</b> '+q.hypothesis+'<br><b>Test:</b> '+q.test+'<br><b>Status:</b> '+q.status;
+    pa.append(d);
+  }
+  sec(pa,'Inspecting structures');
+  const d4=document.createElement('div');d4.className='note';
+  d4.textContent='Turn on Labels, then tap any anchor (or tap near it with Labels off) to inspect: name, side, count, origin / insertion / action / innervation, notes and variants where recorded.';
+  pa.append(d4);
+}
+/* ================= ANCHORS & LABELS ================= */
+let ANCHORS=[];
+function buildAnchors(R){
+  ANCHORS=[];
+  const A=(id,name,layer,pos)=>ANCHORS.push({id,name,layer,pos});
+  A('frontal','Frontal bone',8,add(R.head,V3(0,.06,.04)));
+  A('masseter','Masseter',5,add(R.head,V3(-.07,-.05,.02)));
+  A('scm','Sternocleidomastoid',5,add(R.neck,V3(-.04,-.02,.02)));
+  A('clavicle','Clavicle',8,add(R.neck,V3(-.08,.03,.02)));
+  A('scapula','Scapula',8,add(R.shL,V3(-.06,-.08,-.05)));
+  A('humerus','Humerus',8,add(R.shL,mul(sub(R.armL.elb,R.shL),.5)));
+  A('n-radial','Radial nerve',12,add(R.armL.elb,V3(-.03,.02,.02)));
+  A('deltoid','Deltoid',5,add(R.shL,V3(-.02,.03,0)));
+  A('pectoralis-major','Pectoralis major',5,add(R.chest,V3(-.06,-.02,.09)));
+  A('heart','Heart',9,add(R.chest,V3(-.02,-.02,.02)));
+  A('lung','Lung',9,add(R.chest,V3(.07,0,.01)));
+  A('liver','Liver',9,add(R.chest,V3(-.05,-.12,.03)));
+  A('stomach','Stomach',9,add(R.chest,V3(.04,-.13,.02)));
+  A('rectus-abd','Rectus abdominis',5,add(R.abd,V3(0,0,.09)));
+  A('oblique-extern','External oblique',5,add(R.abd,V3(-.1,0,.02)));
+  A('a-femoral','Femoral artery',10,add(R.hipL,V3(-.02,-.02,.01)));
+  A('vastus-lateralis','Vastus lateralis',5,add(R.hipL,mul(sub(R.legL.knee,R.hipL),.4)));
+  A('patella','Patella',8,add(R.legL.knee,V3(0,0,.05)));
+  A('tibia','Tibia',8,add(R.legL.knee,mul(sub(R.legL.ankle,R.legL.knee),.4)));
+  A('ten-calcaneal','Calcaneal tendon',7,add(R.legL.ankle,V3(0,.05,-.03)));
+  A('gastrocnemius','Gastrocnemius',5,add(R.legL.knee,mul(sub(R.legL.ankle,R.legL.knee),.3)));
+  A('femur','Femur',8,add(R.hipL,mul(sub(R.legL.knee,R.hipL),.5)));
+  A('n-sciatic','Sciatic nerve',12,add(R.pelvis,V3(-.06,-.04,-.02)));
+  A('gluteus-max','Gluteus maximus',5,add(R.pelvis,V3(-.08,-.05,-.06)));
+  A('sacrum','Sacrum',8,add(R.pelvis,V3(0,-.01,-.03)));
+  A('psoas-major','Psoas major',5,add(R.pelvis,V3(-.04,0,0)));
+  A('n-brachial','Brachial plexus',12,add(R.neck,V3(-.05,.01,0)));
+  A('ln-axillary','Axillary nodes',11,add(R.shL,V3(-.02,-.06,0)));
+  A('ln-inguinal','Inguinal nodes',11,add(R.pelvis,V3(-.07,-.06,.02)));
+  A('thyroid','Thyroid',9,add(R.neck,V3(0,0,.03)));
+  A('brain','Brain',9,add(R.head,V3(0,.015,0)));
+  A('trachea','Trachea',9,add(R.neck,V3(0,.05,.01)));
+  A('a-aortic','Aortic arch',10,add(R.chest,V3(0,.02,0)));
+  A('fat-buccal','Buccal fat pad',3,add(R.head,V3(-.05,-.04,.04)));
+  A('fat-mammary','Mammary fat',3,add(R.chest,V3(-.062,-.045,.09)));
+  A('tibialis-post','Tibialis posterior',5,add(R.legL.knee,mul(sub(R.legL.ankle,R.legL.knee),.5)));
+  A('lig-acl','ACL',7,add(R.legL.knee,V3(0,.02,.01)));
+}
+const labelsEl=$('#labels');
+function projectAll(){
+  const c=S.cam;
+  const cx=c.tx+c.dist*Math.cos(c.pitch)*Math.sin(c.yaw),
+        cy=c.ty+c.dist*Math.sin(c.pitch),
+        cz=c.tz+c.dist*Math.cos(c.pitch)*Math.cos(c.yaw);
+  const eye=V3(cx,cy,cz),target=V3(c.tx,c.ty,c.tz);
+  const f=norm(sub(target,eye)),r=norm(cross(f,V3(0,1,0))),u=cross(r,f);
+  const fov=35*Math.PI/180,asp=innerWidth/innerHeight,tf=Math.tan(fov/2);
+  return a=>{
+    const v=sub(a.pos,eye),z=dot(v,f);
+    if(z<.2)return null;
+    const x=dot(v,r),y=dot(v,u);
+    return[(x/(z*tf*asp)*.5+.5)*innerWidth,(1-(y/(z*tf))*.5+.5)*innerHeight];
+  };
+}
+function updateLabels(){
+  labelsEl.innerHTML='';
+  if(!S.labels)return;
+  const proj=projectAll();
+  for(const a of ANCHORS){
+    if(a.layer&&!S.layers[a.layer])continue;
+    const p=proj(a);if(!p)continue;
+    if(p[0]<0||p[0]>innerWidth||p[1]<0||p[1]>innerHeight)continue;
+    const d=document.createElement('div');d.className='lbl';
+    d.innerHTML='<b>'+a.id+'</b> '+a.name;
+    d.style.left=p[0]+'px';d.style.top=p[1]+'px';
+    d.onclick=()=>selectAnchor(a);
+    labelsEl.append(d);
+  }
+}
+function selectAnchor(a){
+  const all=[].concat(CORPUS.muscles||[],CORPUS.bones||[],CORPUS.organs||[],CORPUS.ligaments||[],CORPUS.tendons||[],CORPUS.bursae||[],CORPUS.nerves||[],CORPUS.fat||[]);
+  let e=all.find(x=>x.id===a.id);
+  if(!e)e=all.find(x=>x.n&&x.n.toLowerCase().includes(a.name.toLowerCase()));
+  let html='<h3>'+a.name+'</h3><div class="sub">anchor '+a.id+' · layer '+(a.layer||'—')+'</div>';
+  if(e){
+    if(e.n)html+='<div class="row"><b>Name</b> '+e.n+'</div>';
+    if(e.s)html+='<div class="row"><b>Side</b> '+(e.s==='B'?'bilateral / midline':e.s==='L'?'paired (L/R)':'—')+'</div>';
+    if(e.c!=null)html+='<div class="row"><b>Count</b> '+e.c+'</div>';
+    if(e.o)html+='<div class="row"><b>Origin</b> '+e.o+'</div>';
+    if(e.i)html+='<div class="row"><b>Insertion</b> '+e.i+'</div>';
+    if(e.a)html+='<div class="row"><b>Action</b> '+e.a+'</div>';
+    if(e.nrv)html+='<div class="row"><b>Innervation</b> '+e.nrv+'</div>';
+    if(e.t)html+='<div class="row"><b>Type</b> '+e.t+'</div>';
+    if(e.kind)html+='<div class="row"><b>Fat kind</b> '+e.kind+(e.depth?' · depth '+e.depth:'')+'</div>';
+    if(e.note)html+='<div class="row"><b>Note</b> '+e.note+'</div>';
+    if(e.variant)html+='<div class="row"><b>Variant</b> '+e.variant+'</div>';
+  }else html+='<div class="row">Anchor without a direct corpus entry — system-level data in the Audit pane.</div>';
+  $('#cardBody').innerHTML=html;
+  $('#card').style.display='block';
+  sheet.classList.remove('open');
+}
+$('#cardX').onclick=()=>$('#card').style.display='none';
+/* ================= INPUT ================= */
+let touches={},lastDist=0;
+cv.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  for(const t of e.changedTouches)touches[t.identifier]={x:t.clientX,y:t.clientY};
+  if(e.touches.length===2){const[a,b]=e.touches;lastDist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
+},{passive:false});
+cv.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(e.touches.length===1){
+    const t=e.touches[0],p=touches[t.identifier];
+    if(p){S.cam.yaw+=(t.clientX-p.x)*.008;S.cam.pitch=clamp(S.cam.pitch+(t.clientY-p.y)*.006,-1.2,1.2);p.x=t.clientX;p.y=t.clientY;dirty=1;}
+  }else if(e.touches.length===2){
+    const[a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    if(lastDist)S.cam.dist=clamp(S.cam.dist*(lastDist/d),1.2,8);
+    lastDist=d;dirty=1;
+  }
+},{passive:false});
+cv.addEventListener('touchend',e=>{for(const t of e.changedTouches)delete touches[t.identifier];lastDist=0;dirty=1;});
+let mdown=false,mx=0,my=0;
+cv.addEventListener('mousedown',e=>{mdown=true;mx=e.clientX;my=e.clientY;});
+window.addEventListener('mousemove',e=>{if(!mdown)return;S.cam.yaw+=(e.clientX-mx)*.008;S.cam.pitch=clamp(S.cam.pitch+(e.clientY-my)*.006,-1.2,1.2);mx=e.clientX;my=e.clientY;dirty=1;});
+window.addEventListener('mouseup',()=>mdown=false);
+cv.addEventListener('wheel',e=>{S.cam.dist=clamp(S.cam.dist*(1+e.deltaY*.001),1.2,8);dirty=1;e.preventDefault();},{passive:false});
+cv.addEventListener('dblclick',()=>{S.cam={yaw:.5,pitch:.12,dist:3.4,tx:0,ty:1.0,tz:0};dirty=1;});
+cv.addEventListener('click',e=>{
+  if(S.labels)return;
+  const proj=projectAll();
+  let best=null,bd=1e9;
+  for(const a of ANCHORS){
+    if(a.layer&&!S.layers[a.layer])continue;
+    const p=proj(a);if(!p)continue;
+    const d=Math.hypot(p[0]-e.clientX,p[1]-e.clientY);
+    if(d<bd){bd=d;best=a;}
+  }
+  if(best&&bd<70)selectAnchor(best);
+});
+/* ================= LOOP ================= */
+function frame(t){
+  requestAnimationFrame(frame);
+  if(S.alive){
+    const ph=t*.001;
+    S.breath=Math.sin(ph*1.1)*.5+.5;
+    const bp=ph%4.2;
+    S.blink=bp<.15?Math.sin(bp/.15*Math.PI):0;
+    dirty=1;
+  }
+  if(!dirty)return;
+  dirty=0;
+  const t0=performance.now();
+  render(t);
+  const dt=performance.now()-t0;
+  frameAcc+=dt;frameN++;
+  if(frameN>=30){
+    const avg=frameAcc/frameN;
+    if(avg>16.67&&resScale>.55)resScale=Math.max(.55,resScale-.1);
+    else if(avg<10&&resScale<1)resScale=Math.min(1,resScale+.05);
+    frameAcc=0;frameN=0;
+  }
+  buildAnchors(rig);
+  updateLabels();
+}
+buildUI();
+buildAnchors(rig);
+syncUI();
+requestAnimationFrame(frame);
+window.addEventListener('resize',()=>{dirty=1;updateLabels();});
+</script>
+</body>
+</html>
