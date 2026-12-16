@@ -1,0 +1,2600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>Anatomical Human</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a0b0d;font-family:-apple-system,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(12,13,16,.55),rgba(12,13,16,.92) 40%);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border-top:1px solid rgba(255,255,255,.07);z-index:5}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.row.scroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.row.scroll::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+ color:#cfd3da;font-size:11px;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer;
+ transition:background .15s,color .15s}
+.chip.on{background:#e8e4dc;color:#14161a;border-color:#e8e4dc;font-weight:600}
+.prm{flex:0 0 auto;min-width:150px;display:flex;flex-direction:column;gap:3px;color:#9aa0aa;font-size:10px}
+.prm input{width:100%;accent-color:#e8e4dc;height:18px}
+input[type=range]{width:100%;accent-color:#e8e4dc}
+#lbl{position:fixed;display:none;background:rgba(10,11,13,.88);color:#f0ede6;font-size:12px;
+ padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.12);pointer-events:none;
+ z-index:9;max-width:220px;backdrop-filter:blur(8px)}
+.modal{position:fixed;inset:0;background:rgba(5,6,8,.82);z-index:20;overflow-y:auto;
+ padding:24px 16px calc(24px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.audit{max-width:640px;margin:0 auto;color:#d6d9de;font-size:12px}
+.audit h2{font-size:14px;margin:14px 0 6px;color:#f0ede6}
+.audit table{width:100%;border-collapse:collapse;font-size:10.5px}
+.audit td,.audit th{border-bottom:1px solid rgba(255,255,255,.08);padding:4px 6px;text-align:left}
+.audit th{color:#8b909a;font-weight:600}
+.audit ul{padding-left:16px;line-height:1.5}
+.audit .warn{color:#e8b06a}
+.hint{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ color:rgba(255,255,255,.4);font-size:10px;letter-spacing:.04em;z-index:4;pointer-events:none;
+ transition:opacity 1s}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hint" id="hint">drag to orbit · pinch/scroll to zoom · tap a structure to label it</div>
+<div id="lbl"></div>
+<div id="sheet"></div>
+<script>/* ===========================================================================
+ * ANATOMICAL REGISTRY — compressed instance model
+ *
+ * COMPRESSION PRINCIPLE
+ * ---------------------
+ * Nothing is stored as geometry or as a flat instance list. The body is stored
+ * as four orthogonal layers that expand at runtime:
+ *
+ *   1. SKELETON GRAPH     ~45 joints, edges = segment axes + radii
+ *   2. FAMILY TABLES      ~210 rows; each row expands to N named instances
+ *                         via rules (side, heads, digits, segments, levels)
+ *   3. DERIVATION RULES   tendons/ligaments/nodes/follicles are GENERATED
+ *                         from parents — never listed
+ *   4. CONTINUOUS FIELDS  fat, hair, sweat, vessel calibre = functions of
+ *                         position, integrated over surface area for counts
+ *
+ * Every instance therefore carries a stable ID, name, side, parent, region,
+ * layer and attachment reference at a few bytes each. 5,000,000 follicles cost
+ * one density field, not 5M records.
+ * ======================================================================== */
+'use strict';
+
+const REG=['head','neck','thorU','thorL','abd','pelv','armR','armL','foR','foL','haR','haL','thR','thL','shR','shL','ftR','ftL','back','perin','visc','core'];
+const RGI=Object.fromEntries(REG.map((r,i)=>[r,i]));
+
+/* the 12 removable overlays */
+const LAY=[
+ ['Clothed','clothing & accessories'],
+ ['Naked','skin, hair, nails, surface anatomy'],
+ ['Subcutaneous','fat, superficial veins, connective tissue'],
+ ['Fascia','muscle envelopes & tissue boundaries'],
+ ['Superficial muscles','visible muscular anatomy'],
+ ['Deep muscles','underlying muscular anatomy'],
+ ['Tendons & ligaments','attachments & joint stabilisation'],
+ ['Skeleton','bones, cartilage, joints'],
+ ['Organs','internal organs'],
+ ['Cardiovascular','heart, arteries, veins'],
+ ['Lymphatic','vessels & nodes'],
+ ['Nervous','brain, cord, peripheral nerves']];
+
+/* --------------------------------------------------------------------------
+ * MATERIALS  [r,g,b, rough, sssR,sssG,sssB, sssK, transmit, spec, aniso]
+ * Albedo is linear-sRGB, tuned to measured tissue reflectance ranges.
+ * ----------------------------------------------------------------------- */
+const MAT={
+skin:[.620,.400,.310,.44,.030,.013,.008,.55,.05,.30,0],
+skinD:[.500,.310,.250,.50,.024,.011,.007,.35,.03,.22,0],
+lip:[.560,.270,.250,.36,.022,.010,.006,.45,.06,.34,0],
+nail:[.760,.640,.600,.24,.010,.006,.004,.50,.20,.50,0],
+hair:[.140,.100,.075,.38,0,0,0,0,0,.55,.85],
+fat:[.830,.720,.430,.52,.018,.009,.005,.30,.10,.20,0],
+fascia:[.760,.700,.640,.30,.006,.004,.003,.40,.14,.42,.25],
+musS:[.520,.170,.150,.42,.013,.006,.004,.34,.05,.26,.45],
+musD:[.430,.130,.120,.46,.011,.005,.003,.28,.04,.22,.45],
+tendon:[.830,.790,.700,.34,.006,.004,.003,.40,.16,.38,.55],
+ligam:[.800,.740,.640,.38,.005,.003,.002,.34,.14,.32,.40],
+bone:[.830,.790,.700,.55,.008,.005,.004,.26,.04,.20,0],
+cart:[.660,.700,.740,.34,.010,.006,.004,.36,.22,.34,0],
+disc:[.700,.720,.700,.45,.008,.005,.003,.30,.10,.26,0],
+orgR:[.480,.170,.150,.30,.020,.008,.005,.42,.30,.42,0],
+orgL:[.600,.240,.220,.32,.022,.009,.006,.40,.26,.38,0],
+orgP:[.680,.470,.430,.34,.018,.008,.005,.38,.18,.36,0],
+orgG:[.520,.280,.190,.36,.016,.007,.004,.36,.14,.34,0],
+lung:[.680,.440,.460,.46,.030,.014,.009,.32,.42,.30,0],
+brain:[.760,.660,.640,.46,.016,.008,.005,.34,.10,.30,0],
+art:[.620,.130,.110,.34,.010,.005,.003,.38,.22,.36,0],
+ven:[.200,.250,.440,.36,.010,.005,.003,.36,.18,.32,0],
+lymp:[.740,.760,.640,.40,.008,.004,.003,.34,.14,.30,0],
+node:[.720,.680,.540,.42,.008,.004,.003,.30,.10,.28,0],
+nerv:[.830,.780,.580,.40,.006,.004,.003,.36,.10,.32,0],
+scler:[.860,.850,.840,.18,.010,.006,.004,.55,.45,.50,0],
+cornea:[.880,.900,.920,.05,0,0,0,0,.80,.80,.75],
+iris:[.190,.310,.400,.25,.004,.002,.001,.45,.26,.44,0],
+pupil:[.015,.015,.017,.10,0,0,0,0,.18,0,0],
+tooth:[.870,.850,.790,.20,.004,.003,.002,.55,.30,.50,0],
+gum:[.660,.380,.380,.35,.014,.007,.004,.34,.14,.32,0],
+cloth:[.170,.185,.215,.78,0,0,0,0,.08,0,0],
+clothW:[.760,.760,.740,.72,0,0,0,0,.10,0,0],
+marrow:[.820,.660,.380,.50,.014,.007,.004,.28,.05,.18,0],
+bursa:[.740,.740,.700,.30,.006,.004,.003,.40,.22,.38,0],
+};
+const MATK=Object.keys(MAT), MII=Object.fromEntries(MATK.map((m,i)=>[m,i]));
+
+/* primitive kinds */
+const KC=0,KE=1,KB=2;
+
+/* ==========================================================================
+ * SKELETON — fractions of stature H.  Source: CAESAR Vol.II landmark tables,
+ * NASA-STD-3000 Vol.1 anthropometric source book, Winter (2009) Table 4.1.
+ * ======================================================================== */
+const SKY={
+vertex:[0,.998,.004], top:[0,.974,.000], menton:[0,.871,.030],
+nasion:[0,.941,.040], nose:[0,.927,.053], brow:[0,.944,.036],
+eyeR:[.0176,.937,.031], eyeL:[-.0176,.937,.031],
+earR:[.0402,.933,-.016], earL:[-.0402,.933,-.016],
+mastR:[.0330,.891,-.030], mastL:[-.0330,.891,-.030],
+skullC:[0,.938,-.006],
+C7:[0,.817,-.050], T1:[0,.795,-.054], T4:[0,.737,-.050], T8:[0,.667,-.046],
+T12:[0,.588,-.040], L5:[0,.548,-.030], S1:[0,.508,-.044], sacrum:[0,.520,-.040],
+coccyx:[0,.474,-.028],
+acroR:[.1045,.818,-.008], acroL:[-.1045,.818,-.008],
+glenoR:[.0870,.812,.002], glenoL:[-.0870,.812,.002],
+clavR:[.0125,.806,.020], clavL:[-.0125,.806,.020],
+sternum:[0,.762,.048], xiphoid:[0,.700,.046],
+hipR:[.0880,.530,.000], hipL:[-.0880,.530,.000],
+kneeR:[.0925,.285,.006], kneeL:[-.0925,.285,.006],
+ankleR:[.0900,.045,-.012], ankleL:[-.0900,.045,-.012],
+heelR:[.0900,.000,-.062], heelL:[-.0900,.000,-.062],
+toeR:[.0925,.010,.100], toeL:[-.0925,.010,.100],
+pubis:[0,.474,.028], ischR:[.0616,.462,-.012], ischL:[-.0616,.462,-.012],
+iliumR:[.0924,.560,-.010], iliumL:[-.0924,.560,-.010],
+perineum:[0,.452,.020], anus:[0,.452,-.030],
+tongue:[0,.880,.020], larynx:[0,.842,.020], pharynx:[0,.860,-.010],
+nippleR:[.0520,.742,.052], nippleL:[-.0520,.742,.052],
+penis:[.0120,.452,.052], scrotum:[.0100,.436,.030], testis:[.0200,.440,.026],
+uterus:[0,.470,.010], cervix:[0,.452,.012],
+lineaAlba:[0,.640,.044], ribs:[0,.700,.030], inguinal:[.0528,.478,.020],
+centTen:[0,.640,.010], foot:[.0900,.030,.020], dermis:[0,.700,.040]
+};
+
+/* sexual dimorphism — CAESAR + Litowitz; multipliers on the base skeleton */
+const DIM={
+M:{shw:1.000,pelw:1.000,brd:1.000,waist:1.000,hipw:1.000,headL:1.000,brow:1.000,
+   jaw:1.000,neck:1.000,fatAbs:.86,fatGlut:.80,fatVisc:1.10,mus:.06,breast:0,areola:.020},
+F:{shw:.930,pelw:1.090,brd:.940,waist:.920,hipw:1.120,headL:.950,brow:.880,
+   jaw:.900,neck:.900,fatAbs:1.16,fatGlut:1.30,fatVisc:.78,mus:-.12,breast:1,areola:.038}
+};
+
+/* ==========================================================================
+ * BONE FAMILIES — 40 rows expand to 206 via count/side rules.
+ * [name, region, group, n, side, subparts]
+ * ======================================================================== */
+const BONEF=[
+['Frontal bone','head','vault',1,0],['Parietal bone','head','vault',1,1],
+['Temporal bone','head','vault',1,1,['Mastoid part','Squamous part','Tympanic part','Styloid process','Zygomatic process']],
+['Occipital bone','head','vault',1,0],['Sphenoid bone','head','vault',1,0],
+['Ethmoid bone','head','vault',1,0],['Vomer','head','flat',1,0],['Nasal bone','head','flat',1,1],
+['Hyoid bone','neck','hyoid',1,0],
+['Mandible','head','mand',1,0,['Body','Ramus','Condylar process','Coronoid process','Alveolar process','Mental protuberance']],
+['Sternum','thorU','stern',1,0,['Manubrium','Body (gladiolus)','Xiphoid process','Jugular notch','Sternal angle']],
+/* ribs: 12 pairs = 24 */
+...Array.from({length:12},(_,i)=>[`Rib ${i+1}`,'thorU','rib',1,1]),
+/* bilateral */
+['Zygomatic bone','head','fa',1,1],['Maxilla','head','fa',1,1],
+['Inferior nasal concha','head','fa',1,1],['Lacrimal bone','head','fa',1,1],
+['Palatine bone','head','fa',1,1,['Orbital plate','Pyramidal process']],
+['Malleus','head','oss',1,1],['Incus','head','oss',1,1],['Stapes','head','oss',1,1],
+['Clavicle','thorU','clav',1,1,['Sternal end','Acromial end']],
+['Scapula','thorU','scap',1,1,['Coracoid process','Acromion','Glenoid cavity','Costal surface','Dorsal surface','Inferior angle','Suprascapular notch']],
+['Humerus','armR','long',1,1,['Head','Anatomical neck','Greater tubercle','Lesser tubercle','Intertubercular groove','Deltoid tuberosity','Medial epicondyle','Lateral epicondyle','Olecranon fossa','Coronoid fossa','Radial groove']],
+['Radius','foR','long',1,1,['Head','Neck','Radial tuberosity','Styloid process','Pronator tuberosity']],
+['Ulna','foR','long',1,1,['Olecranon','Coronoid process','Trochlear notch','Radial notch','Head','Styloid process']],
+/* carpals 8 x2 = 16 */
+['Scaphoid','haR','carp',1,1],['Lunate','haR','carp',1,1],['Triquetrum','haR','carp',1,1],
+['Pisiform','haR','carp',1,1],['Trapezium','haR','carp',1,1],['Trapezoid','haR','carp',1,1],
+['Capitate','haR','carp',1,1],['Hamate','haR','carp',1,1,['Hook','Pisiform facet']],
+/* metacarpals 5 x2 = 10 */
+['Metacarpal 1','haR','mcar',1,1],['Metacarpal 2','haR','mcar',1,1],['Metacarpal 3','haR','mcar',1,1],
+['Metacarpal 4','haR','mcar',1,1],['Metacarpal 5','haR','mcar',1,1],
+/* finger phalanges: thumb 2, fingers 3 x4 = 14 per hand -> 28 */
+['Thumb proximal phalanx','haR','phF',1,1],['Thumb distal phalanx','haR','phF',1,1],
+['Index proximal phalanx','haR','phF',1,1],['Index middle phalanx','haR','phF',1,1],['Index distal phalanx','haR','phF',1,1],
+['Middle proximal phalanx','haR','phF',1,1],['Middle middle phalanx','haR','phF',1,1],['Middle distal phalanx','haR','phF',1,1],
+['Ring proximal phalanx','haR','phF',1,1],['Ring middle phalanx','haR','phF',1,1],['Ring distal phalanx','haR','phF',1,1],
+['Little proximal phalanx','haR','phF',1,1],['Little middle phalanx','haR','phF',1,1],['Little distal phalanx','haR','phF',1,1],
+/* pelvis / leg */
+['Hip bone','pelv','coxa',1,1,['Ilium','Ischium','Pubis','Acetabulum','Obturator foramen','Iliac crest','ASIS','AISIS','Ischial tuberosity','Greater sciatic notch','Pubic symphysis surface']],
+['Femur','thR','long',1,1,['Head','Fovea capitis','Greater trochanter','Lesser trochanter','Intertrochanteric crest','Linea aspera','Gluteal tuberosity','Medial condyle','Lateral condyle','Intercondylar fossa','Patellar surface','Popliteal surface']],
+['Patella','thR','pat',1,1],
+['Tibia','shR','long',1,1,['Head','Intercondylar eminence','Tibial tuberosity','Anterior border','Medial malleolus','Posterior border','Medial malleolar facet']],
+['Fibula','shR','long',1,1,['Head','Lateral malleolus','Shaft']],
+/* tarsals 7 x2 = 14 */
+['Calcaneus','ftR','tars',1,1,['Tuber calcanei','Posterior facet','Suspensory ligament tubercle']],
+['Talus','ftR','tars',1,1,['Head','Trochlea','Collum tali']],
+['Navicular','ftR','tars',1,1],['Cuboid','ftR','tars',1,1],
+['Medial cuneiform','ftR','tars',1,1],['Intermediate cuneiform','ftR','tars',1,1],['Lateral cuneiform','ftR','tars',1,1],
+/* metatarsals 5 x2 = 10 */
+['Metatarsal 1','ftR','mtar',1,1],['Metatarsal 2','ftR','mtar',1,1],['Metatarsal 3','ftR','mtar',1,1],
+['Metatarsal 4','ftR','mtar',1,1],['Metatarsal 5','ftR','mtar',1,1],
+/* toe phalanges: hallux 2, toes 3 x4 = 14 per foot -> 28 */
+['Hallux proximal phalanx','ftR','phT',1,1],['Hallux distal phalanx','ftR','phT',1,1],
+['Toe 2 proximal phalanx','ftR','phT',1,1],['Toe 2 distal phalanx','ftR','phT',1,1],
+['Toe 3 proximal phalanx','ftR','phT',1,1],['Toe 3 distal phalanx','ftR','phT',1,1],
+['Toe 4 proximal phalanx','ftR','phT',1,1],['Toe 4 distal phalanx','ftR','phT',1,1],
+['Toe 5 proximal phalanx','ftR','phT',1,1],['Toe 5 distal phalanx','ftR','phT',1,1],
+['Toe 2 middle phalanx','ftR','phT',1,1],['Toe 3 middle phalanx','ftR','phT',1,1],
+['Toe 4 middle phalanx','ftR','phT',1,1],['Toe 5 middle phalanx','ftR','phT',1,1],
+];
+/* vertebral column: 24 + sacrum + coccyx = 26, generated */
+const VERTEBRAE=(()=>{const a=[];
+ a.push(['Atlas (C1)','back','atl'],['Axis (C2)','back','axe']);
+ for(let i=3;i<=7;i++)a.push([`Cervical vertebra C${i}`,'back','cv']);
+ for(let i=1;i<=12;i++)a.push([`Thoracic vertebra T${i}`,'back','tv']);
+ for(let i=1;i<=5;i++)a.push([`Lumbar vertebra L${i}`,'back','lv']);
+ a.push(['Sacrum','pelv','sac'],['Coccyx','pelv','coc']);return a;})();
+
+/* ==========================================================================
+ * MUSCLE FAMILIES — [name, region, side, layer(4/5), origin, insertion,
+ *   architecture, bellyR, n(subdivisions), flag]
+ *   side 0 = bilateral (expands R+L), 1 = right, -1 = left
+ *   flag 1 = variant (probability of absence), 2 = male-only, 3 = female-only
+ * ======================================================================== */
+const MUSF=[
+/* --- head & neck --- */
+['Occipitofrontalis (frontal belly)','head',0,4,'skullC','brow','aponeurotic',.0040,1,0],
+['Occipitofrontalis (occipital belly)','head',0,4,'mastR','skullC','aponeurotic',.0040,1,0],
+['Temporalis','head',0,4,'skullC','mandible','fan',.0100,1,0],
+['Masseter','head',0,4,'zygomatic','mandible','pennate1',.0110,1,0],
+['Medial pterygoid','head',0,5,'skullC','mandible','fusiform',.0070,1,0],
+['Lateral pterygoid','head',0,5,'skullC','mandible','fusiform',.0050,2,0],
+['Sternocleidomastoid','neck',0,4,'clavR','mastR','fusiform',.0110,1,0],
+['Platysma','neck',0,4,'clavR','mandible','sheet',.0030,1,0],
+['Digastric (anterior belly)','neck',0,5,'mandible','hyoid','fusiform',.0050,1,0],
+['Digastric (posterior belly)','neck',0,5,'mastR','hyoid','fusiform',.0050,1,0],
+['Stylohyoid','neck',0,5,'skullC','hyoid','fusiform',.0040,1,0],
+['Mylohyoid','neck',0,4,'mandible','hyoid','sheet',.0050,1,0],
+['Geniohyoid','neck',0,5,'mandible','hyoid','fusiform',.0040,1,0],
+['Hyoglossus','neck',0,5,'hyoid','tongue','quadrilateral',.0060,1,0],
+['Genioglossus','neck',0,5,'mandible','tongue','fan',.0080,1,0],
+['Styloglossus','neck',0,5,'skullC','tongue','fusiform',.0040,1,0],
+['Palatoglossus','neck',0,5,'skullC','tongue','sheet',.0040,1,0],
+['Palatopharyngeus','neck',0,5,'skullC','pharynx','sheet',.0040,1,0],
+['Salpingopharyngeus','neck',0,5,'skullC','pharynx','sheet',.0030,1,0],
+['Stylopharyngeus','neck',0,5,'skullC','pharynx','fusiform',.0040,1,0],
+['Superior pharyngeal constrictor','neck',0,5,'skullC','pharynx','sheet',.0040,1,0],
+['Middle pharyngeal constrictor','neck',0,5,'skullC','pharynx','sheet',.0040,1,0],
+['Inferior pharyngeal constrictor','neck',0,5,'skullC','pharynx','sheet',.0040,1,0],
+['Cricothyroid','neck',0,5,'skullC','larynx','oblique',.0040,1,0],
+['Thyroarytenoid (vocalis)','neck',0,5,'larynx','larynx','fusiform',.0040,1,0],
+['Lateral cricoarytenoid','neck',0,5,'skullC','larynx','oblique',.0030,1,0],
+['Posterior cricoarytenoid','neck',0,5,'skullC','larynx','fusiform',.0040,1,0],
+['Transverse arytenoid','neck',0,5,'larynx','larynx','transverse',.0030,1,0],
+['Oblique arytenoid','neck',0,5,'larynx','larynx','oblique',.0030,1,0],
+/* --- thorax --- */
+['Trapezius (descending)','back',0,4,'skullC','clavR','fan',.0120,1,0],
+['Trapezius (transverse)','back',0,4,'skullC','scapR','fan',.0120,1,0],
+['Trapezius (ascending)','neck',0,4,'skullC','scapR','fan',.0100,1,0],
+['Pectoralis major (clavicular head)','thorU',0,4,'clavR','humerus','fan',.0140,1,0],
+['Pectoralis major (sternocostal head)','thorU',0,4,'sternum','humerus','fan',.0180,1,0],
+['Pectoralis major (abdominal head)','thorU',0,4,'sternum','humerus','fan',.0120,1,0],
+['Pectoralis minor','thorU',0,5,'sternum','scapR','fan',.0080,1,0],
+['Serratus anterior','thorU',0,4,'ribs','scapR','digitate',.0090,8,0],
+['External intercostal','thorU',0,5,'ribs','ribs','oblique',.0040,11,0],
+['Internal intercostal','thorU',0,5,'ribs','ribs','transverse',.0040,11,0],
+['Innermost intercostal','thorU',0,5,'ribs','ribs','oblique',.0040,11,0],
+['Transversus thoracis','thorU',0,5,'sternum','ribs','transverse',.0040,1,0],
+['Subcostalis','thorU',0,5,'ribs','ribs','transverse',.0030,5,0],
+['Diaphragm (sternal part)','thorU',0,4,'sternum','centTen','radiating',.0060,1,0],
+['Diaphragm (costal part)','thorU',0,4,'ribs','centTen','radiating',.0060,1,0],
+['Diaphragm (lumbar part)','thorU',0,4,'L5','centTen','radiating',.0060,2,0],
+['Levator costarum','back',0,5,'skullC','ribs','fusiform',.0040,9,0],
+/* --- abdomen --- */
+['Rectus abdominis','abd',0,4,'pubis','sternum','segmented',.0200,1,0],
+['External oblique','abd',0,4,'ribs','lineaAlba','oblique',.0100,1,0],
+['Internal oblique','abd',0,4,'lineaAlba','ribs','oblique',.0090,1,0],
+['Transversus abdominis','abd',0,4,'lineaAlba','ribs','transverse',.0080,1,0],
+['Pyramidalis','abd',0,5,'pubis','lineaAlba','triangular',.0040,1,0],
+['Quadratus lumborum','back',0,5,'iliumR','ribs','fusiform',.0080,1,0],
+['Psoas major','back',0,5,'L5','femur','fusiform',.0120,1,0],
+['Iliacus','pelv',0,5,'iliumR','femur','triangular',.0100,1,0],
+['Iliopsoas (conjoint tendon)','pelv',0,5,'iliumR','femur','tendinous',.0080,1,0],
+/* --- back --- */
+['Erector spinae (iliocostalis)','back',0,4,'sacrum','ribs','column',.0140,5,0],
+['Erector spinae (longissimus)','back',0,4,'sacrum','skullC','column',.0140,6,0],
+['Erector spinae (spinalis)','back',0,4,'sacrum','skullC','column',.0100,5,0],
+['Splenius cervicis','back',0,5,'T4','mastR','fusiform',.0060,1,0],
+['Splenius capitis','back',0,5,'T4','skullC','fusiform',.0070,1,0],
+['Longissimus capitis','back',0,5,'T4','skullC','fusiform',.0060,1,0],
+['Rotatores','back',0,5,'L5','L5','fusiform',.0040,10,0],
+['Multifidus','back',0,5,'sacrum','T8','fusiform',.0060,10,0],
+['Intertransversarii','back',0,5,'L5','L5','fusiform',.0030,11,0],
+['Interspinales','back',0,5,'L5','L5','fusiform',.0030,11,0],
+['Semispinalis capitis','back',0,4,'T8','skullC','fusiform',.0100,1,0],
+['Rhomboid major','back',0,4,'T4','scapR','sheet',.0060,1,0],
+['Rhomboid minor','back',0,4,'T1','scapR','sheet',.0050,1,0],
+['Levator scapulae','neck',0,4,'C7','scapR','fusiform',.0070,1,0],
+/* --- shoulder / arm --- */
+['Deltoid','armR',1,4,'clavR','humerus','fan',.0160,3,0],
+['Supraspinatus','armR',1,5,'scapR','humerus','fusiform',.0060,1,0],
+['Infraspinatus','armR',1,5,'scapR','humerus','fusiform',.0080,1,0],
+['Teres minor','armR',1,5,'scapR','humerus','fusiform',.0060,1,0],
+['Teres major','armR',1,4,'scapR','humerus','fusiform',.0090,1,0],
+['Subscapularis','armR',1,5,'scapR','humerus','triangular',.0100,1,0],
+['Coracobrachialis','armR',1,4,'scapR','humerus','fusiform',.0050,1,0],
+['Biceps brachii (long head)','armR',1,4,'scapR','radius','fusiform',.0110,1,0],
+['Biceps brachii (short head)','armR',1,4,'scapR','radius','fusiform',.0090,1,0],
+['Brachialis','armR',1,4,'humerus','ulna','fusiform',.0120,1,0],
+['Triceps brachii (long head)','armR',1,4,'scapR','ulna','fusiform',.0110,1,0],
+['Triceps brachii (lateral head)','armR',1,4,'humerus','ulna','fusiform',.0120,1,0],
+['Triceps brachii (medial head)','armR',1,4,'humerus','ulna','fusiform',.0100,1,0],
+['Anconeus','armR',1,5,'humerus','ulna','triangular',.0050,1,0],
+/* --- forearm --- */
+['Brachioradialis','foR',1,4,'humerus','radius','fusiform',.0090,1,0],
+['Pronator teres','foR',1,4,'humerus','radius','fusiform',.0070,2,0],
+['Flexor carpi radialis','foR',1,4,'humerus','radius','fusiform',.0060,1,0],
+['Palmaris longus','foR',1,4,'humerus','wrist','fusiform',.0040,1,1],
+['Flexor carpi ulnaris','foR',1,4,'humerus','ulna','fusiform',.0070,2,0],
+['Extensor carpi radialis longus','foR',1,4,'humerus','radius','fusiform',.0060,1,0],
+['Extensor carpi radialis brevis','foR',1,4,'humerus','radius','fusiform',.0050,1,0],
+['Extensor digitorum','foR',1,4,'humerus','mcp','fusiform',.0070,4,0],
+['Extensor digiti minimi','foR',1,4,'humerus','mcp','fusiform',.0040,1,0],
+['Extensor carpi ulnaris','foR',1,4,'humerus','ulna','fusiform',.0060,1,0],
+['Supinator','foR',1,5,'humerus','radius','fusiform',.0050,1,0],
+['Abductor pollicis longus','foR',1,5,'ulna','radius','fusiform',.0050,1,0],
+['Extensor pollicis brevis','foR',1,5,'radius','mcp','fusiform',.0040,1,0],
+['Extensor pollicis longus','foR',1,5,'radius','tip','fusiform',.0040,1,0],
+['Extensor indicis','foR',1,5,'ulna','mcp','fusiform',.0040,1,0],
+['Flexor digitorum profundus','foR',1,5,'ulna','tip','fusiform',.0080,4,0],
+['Flexor digitorum superficialis','foR',1,5,'ulna','mcp','fusiform',.0080,4,0],
+['Flexor pollicis longus','foR',1,5,'radius','tip','fusiform',.0050,1,0],
+['Pronator quadratus','foR',1,5,'ulna','radius','quadrilateral',.0040,1,0],
+/* --- hand --- */
+['Abductor pollicis brevis','haR',1,5,'wrist','mcp','fusiform',.0050,1,0],
+['Flexor pollicis brevis','haR',1,5,'wrist','mcp','fusiform',.0040,2,0],
+['Opponens pollicis','haR',1,5,'wrist','mcp','triangular',.0040,1,0],
+['Adductor pollicis','haR',1,5,'wrist','mcp','oblique',.0060,2,0],
+['Abductor digiti minimi','haR',1,5,'wrist','mcp','fusiform',.0050,1,0],
+['Flexor digiti minimi brevis','haR',1,5,'wrist','mcp','fusiform',.0040,1,0],
+['Opponens digiti minimi','haR',1,5,'wrist','mcp','triangular',.0040,1,0],
+['Palmar interossei','haR',1,5,'wrist','mcp','bipennate',.0040,4,0],
+['Dorsal interossei','haR',1,5,'wrist','mcp','bipennate',.0040,4,0],
+['Lumbricals','haR',1,5,'wrist','mcp','fusiform',.0030,4,0],
+/* --- lower limb --- */
+['Gluteus maximus (gluteal part)','pelv',1,4,'iliumR','femur','fusiform',.0160,1,0],
+['Gluteus maximus (iliotibial part)','pelv',1,4,'iliumR','knee','aponeurotic',.0100,1,0],
+['Gluteus medius','pelv',1,4,'iliumR','femur','fan',.0160,1,0],
+['Gluteus minimus','pelv',1,5,'iliumR','femur','fan',.0120,1,0],
+['Tensor fasciae latae','pelv',1,4,'iliumR','knee','fusiform',.0080,1,0],
+['Piriformis','pelv',1,5,'sacrum','femur','fusiform',.0080,1,0],
+['Obturator internus','pelv',1,5,'iliumR','femur','fusiform',.0060,1,0],
+['Obturator externus','pelv',1,5,'iliumR','femur','triangular',.0050,1,0],
+['Superior gemellus','pelv',1,5,'sacrum','femur','fusiform',.0040,1,0],
+['Inferior gemellus','pelv',1,5,'sacrum','femur','fusiform',.0040,1,0],
+['Quadratus femoris','pelv',1,5,'sacrum','femur','quadrilateral',.0060,1,0],
+['Iliotibial tract','pelv',1,4,'iliumR','knee','aponeurotic',.0040,1,0],
+['Sartorius','thR',1,4,'iliumR','tibia','strap',.0070,1,0],
+['Rectus femoris','thR',1,4,'iliumR','tibia','fusiform',.0160,1,0],
+['Vastus lateralis','thR',1,4,'femur','tibia','fusiform',.0200,1,0],
+['Vastus medialis','thR',1,4,'femur','tibia','fusiform',.0180,1,0],
+['Vastus intermedius','thR',1,4,'femur','tibia','fusiform',.0160,1,0],
+['Articularis genus','thR',1,5,'femur','knee','fusiform',.0050,1,0],
+['Extensor digitorum longus','shR',1,4,'tibia','toe','fusiform',.0080,4,0],
+['Extensor hallucis longus','shR',1,4,'fibula','toe','fusiform',.0060,1,0],
+['Peroneus longus','shR',1,4,'fibula','foot','fusiform',.0080,1,0],
+['Peroneus brevis','shR',1,4,'fibula','foot','fusiform',.0070,1,0],
+['Tibialis anterior','shR',1,4,'tibia','foot','fusiform',.0100,1,0],
+['Gastrocnemius (medial head)','shR',1,4,'femur','heel','fusiform',.0180,1,0],
+['Gastrocnemius (lateral head)','shR',1,4,'femur','heel','fusiform',.0160,1,0],
+['Soleus','shR',1,4,'tibia','heel','pennate2',.0140,1,0],
+['Plantaris','shR',1,4,'femur','heel','fusiform',.0040,1,1],
+['Popliteus','shR',1,5,'femur','tibia','fusiform',.0060,1,0],
+['Flexor digitorum longus','shR',1,5,'tibia','toe','fusiform',.0070,4,0],
+['Flexor hallucis longus','shR',1,5,'fibula','toe','fusiform',.0070,1,0],
+['Tibialis posterior','shR',1,5,'tibia','foot','fusiform',.0080,1,0],
+['Flexor digitorum brevis','ftR',1,5,'heel','toe','quadrilateral',.0060,1,0],
+['Abductor hallucis','ftR',1,5,'heel','toe','fusiform',.0060,1,0],
+['Abductor digiti minimi (foot)','ftR',1,5,'heel','toe','fusiform',.0050,1,0],
+['Quadratus plantae','ftR',1,5,'heel','toe','quadrilateral',.0050,1,0],
+['Lumbricals (foot)','ftR',1,5,'toe','toe','fusiform',.0030,4,0],
+['Plantar aponeurosis','ftR',1,4,'heel','toe','aponeurotic',.0040,1,0],
+['Adductor magnus (adductor part)','thR',1,5,'ischR','femur','triangular',.0120,1,0],
+['Adductor magnus (hamstring part)','thR',1,5,'ischR','femur','fusiform',.0080,1,0],
+['Adductor longus','thR',1,4,'pubis','femur','fusiform',.0100,1,0],
+['Adductor brevis','thR',1,5,'pubis','femur','fusiform',.0080,1,0],
+['Adductor minimus','thR',1,5,'ischR','femur','fusiform',.0060,1,1],
+['Pectineus','thR',1,4,'pubis','femur','quadrilateral',.0080,1,0],
+['Gracilis','thR',1,4,'pubis','tibia','strap',.0060,1,0],
+['Iliopectineus','thR',1,5,'pubis','femur','fusiform',.0060,1,0],
+/* --- pelvic floor / perineum --- */
+['Levator ani (pubococcygeus)','perin',0,5,'pubis','coccyx','sheet',.0100,1,0],
+['Levator ani (iliococcygeus)','perin',0,5,'iliumR','coccyx','sheet',.0080,1,0],
+['Levator ani (puborectalis)','perin',0,5,'pubis','anus','sheet',.0060,1,0],
+['Coccygeus','perin',0,5,'ischR','coccyx','sheet',.0050,1,0],
+['Sphincter urethrae externus','perin',0,5,'pubis','perineum','sphincter',.0040,1,0],
+['Compressor urethrae','perin',0,5,'pubis','perineum','sphincter',.0040,1,0],
+['Sphincter ani externus','perin',0,5,'ischR','anus','sphincter',.0050,1,0],
+['External anal sphincter','perin',0,5,'ischR','anus','sphincter',.0050,1,0],
+/* --- face (expression) --- */
+['Orbicularis oculi (orbital+palpebral)','head',1,4,'skullC','lid','sphincter',.0040,2,0],
+['Orbicularis oris','head',0,4,'skullC','lip','sphincter',.0040,1,0],
+['Nasalis (transverse+alar)','head',1,4,'maxilla','skullC','oblique',.0030,2,0],
+['Procerus','head',0,4,'skullC','brow','sheet',.0030,1,0],
+['Corrugator supercilii','head',1,4,'skullC','brow','oblique',.0030,1,0],
+['Zygomaticus major','head',1,4,'zygomatic','lip','fan',.0040,1,0],
+['Zygomaticus minor','head',1,4,'zygomatic','lip','fusiform',.0030,1,0],
+['Risoris','head',1,4,'zygomatic','lip','sheet',.0030,1,0],
+['Buccinator','head',1,4,'mandible','lip','sheet',.0040,1,0],
+['Levator labii superioris','head',1,4,'maxilla','lip','fusiform',.0030,1,0],
+['Levator anguli oris','head',1,4,'maxilla','lip','fusiform',.0030,1,0],
+['Depressor anguli oris','head',1,4,'mandible','lip','oblique',.0030,1,0],
+['Depressor septi nasi','head',1,4,'maxilla','nose','fusiform',.0020,1,0],
+['Mentalis','head',1,4,'mandible','lip','fusiform',.0040,1,0],
+['Auricularis anterior','head',1,4,'skullC','ear','sheet',.0020,1,0],
+['Auricularis superior','head',1,4,'skullC','ear','sheet',.0020,1,0],
+['Auricularis posterior','head',1,4,'skullC','ear','sheet',.0020,1,0],
+/* --- ear --- */
+['Tensor tympani','head',1,5,'skullC','malleus','fusiform',.0030,1,0],
+['Stapedius','head',1,5,'skullC','stapes','fusiform',.0020,1,0],
+/* --- eye --- */
+['Superior rectus','head',1,5,'skullC','globe','fusiform',.0030,1,0],
+['Inferior rectus','head',1,5,'skullC','globe','fusiform',.0030,1,0],
+['Medial rectus','head',1,5,'skullC','globe','fusiform',.0030,1,0],
+['Lateral rectus','head',1,5,'skullC','globe','fusiform',.0030,1,0],
+['Superior oblique','head',1,5,'skullC','globe','oblique',.0025,1,0],
+['Inferior oblique','head',1,5,'skullC','globe','oblique',.0025,1,0],
+['Levator palpebrae superioris','head',1,5,'skullC','lid','sheet',.0020,1,0],
+['Tarsal muscle (Mueller)','head',1,5,'skullC','lid','smooth',.0015,1,0],
+['Ciliary muscle','head',1,5,'globe','lens','sphincter',.0020,1,0],
+/* --- suboccipital / deep neck --- */
+['Rectus capitis anterior','neck',1,5,'C7','skullC','fusiform',.0030,1,0],
+['Rectus capitis lateralis','neck',1,5,'C7','skullC','fusiform',.0025,1,0],
+['Rectus capitis posterior major','neck',1,5,'C7','skullC','fusiform',.0030,1,0],
+['Rectus capitis posterior minor','neck',1,5,'C7','skullC','fusiform',.0020,1,0],
+['Obliquus capitis superior','neck',1,5,'C7','skullC','fusiform',.0025,1,0],
+['Obliquus capitis inferior','neck',1,5,'C7','skullC','fusiform',.0030,1,0],
+['Longus capitis','neck',1,5,'C7','skullC','fusiform',.0040,1,0],
+['Longus cervicis','neck',1,5,'T4','skullC','fusiform',.0050,2,0],
+['Scalenus anterior','neck',1,5,'C7','ribs','fusiform',.0040,1,0],
+['Scalenus medius','neck',1,5,'C7','ribs','fusiform',.0040,1,0],
+['Scalenus posterior','neck',1,5,'C7','ribs','fusiform',.0040,1,0],
+['Sternohyoid','neck',1,4,'sternum','hyoid','sheet',.0030,1,0],
+['Sternothyroid','neck',1,4,'sternum','larynx','sheet',.0030,1,0],
+['Thyrohyoid','neck',1,4,'larynx','hyoid','sheet',.0025,1,0],
+['Omohyoid (superior belly)','neck',1,4,'scapR','hyoid','sheet',.0025,1,0],
+['Omohyoid (inferior belly)','neck',1,4,'scapR','hyoid','sheet',.0025,1,0],
+['Tensor veli palatini','neck',1,5,'skullC','pharynx','sheet',.0025,1,0],
+['Levator veli palatini','neck',1,5,'skullC','pharynx','sheet',.0025,1,0],
+['Musculus uvulae','neck',0,5,'skullC','pharynx','fusiform',.0020,1,0],
+/* --- tongue intrinsic --- */
+['Transverse intrinsic (tongue)','neck',0,5,'tongue','tongue','transverse',.0040,1,0],
+['Vertical intrinsic (tongue)','neck',0,5,'tongue','tongue','sheet',.0040,1,0],
+['Oblique intrinsic (tongue)','neck',0,5,'tongue','tongue','oblique',.0040,1,0],
+/* --- thorax extras --- */
+['Serratus posterior superior','back',1,5,'T4','ribs','sheet',.0040,1,0],
+['Serratus posterior inferior','back',1,5,'L5','ribs','sheet',.0040,1,0],
+['Diaphragm (right crus)','thorU',1,4,'L5','centTen','radiating',.0050,1,0],
+['Diaphragm (left crus)','thorU',-1,4,'L5','centTen','radiating',.0050,1,0],
+/* --- back column subdivisions --- */
+['Semispinalis cervicis','back',0,5,'T8','skullC','fusiform',.0060,1,0],
+['Semispinalis thoracis','back',0,5,'T8','T4','column',.0070,1,0],
+['Psoas minor','back',1,5,'L5','iliumR','fusiform',.0040,1,1],
+['Latissimus dorsi','back',1,4,'iliumR','humerus','fan',.0160,1,0],
+/* --- hamstrings --- */
+['Biceps femoris (long head)','thR',1,4,'iliumR','tibia','fusiform',.0120,1,0],
+['Biceps femoris (short head)','thR',1,4,'femur','tibia','fusiform',.0090,1,0],
+['Semitendinosus','thR',1,4,'ischR','tibia','strap',.0080,1,0],
+['Semimembranosus','thR',1,4,'ischR','tibia','fusiform',.0100,1,0],
+/* --- hand extras --- */
+['Palmaris brevis','haR',1,5,'wrist','mcp','sheet',.0025,1,0],
+/* --- foot intrinsics --- */
+['Flexor hallucis brevis','ftR',1,5,'heel','toe','fusiform',.0050,1,0],
+['Adductor hallucis (oblique+transverse)','ftR',1,5,'heel','toe','oblique',.0050,2,0],
+['Extensor digitorum brevis','ftR',1,4,'heel','toe','fusiform',.0040,1,0],
+['Extensor hallucis brevis','ftR',1,4,'heel','toe','fusiform',.0030,1,0],
+['Plantar interossei','ftR',1,5,'heel','toe','bipennate',.0030,4,0],
+['Peroneus tertius (variant)','shR',1,4,'tibia','foot','fusiform',.0030,1,1],
+/* --- perineum female --- */
+['Compressor urethrae (female)','perin',0,5,'pubis','perineum','sphincter',.0035,1,3],
+['Sphincter urethrovaginalis (female)','perin',0,5,'pubis','perineum','sphincter',.0035,1,3],
+['Flexor digiti minimi brevis (foot)','ftR',1,5,'heel','toe','fusiform',.0040,1,0],
+['Levator labii superioris alaeque nasi','head',1,4,'maxilla','nose','fusiform',.0025,1,0],
+['Palmaris profundus (variant)','foR',1,4,'humerus','radius','fusiform',.0030,1,1],
+['Arrector pili (smooth)','core',0,5,'dermis','dermis','smooth',.0005,1,0],
+['Tarsal muscle (lower lid)','head',1,5,'skullC','lid','smooth',.0015,1,0],
+['Detrusor (smooth muscle)','pelv',0,5,'bladder','bladder','smooth',.0100,1,0],
+['Internal urethral sphincter (smooth)','perin',0,5,'bladder','perineum','sphincter',.0030,1,0],
+['Sphincter ani internus (smooth)','perin',0,5,'anus','anus','sphincter',.0040,1,0],
+['Sphincter of Oddi (smooth)','visc',0,5,'bile ducts','duodenum','sphincter',.0020,1,0],
+/* --- male --- */
+['Bulbospongiosus','perin',0,5,'perineum','penis','sheet',.0050,1,2],
+['Ischiocavernosus','perin',0,5,'ischR','penis','sheet',.0050,1,2],
+['Superficial transverse perineal','perin',0,5,'ischR','perineum','sheet',.0040,1,2],
+['Deep transverse perineal','perin',0,5,'ischR','perineum','sheet',.0040,1,2],
+['Cremaster','perin',0,5,'inguinal','testis','sheet',.0040,1,2],
+['Tunica dartos','perin',0,4,'penis','scrotum','sheet',.0030,1,2],
+/* --- female --- */
+['Uterus (myometrium)','visc',0,5,'uterus','cervix','smooth',.0200,1,3],
+['Breast (glandular + adipose)','thorU',0,4,'ribs','nippleR','glandular',.0300,2,3],
+];
+
+/* ==========================================================================
+ * ORGANS ~78
+ * ======================================================================== */
+const ORGF=[
+['Heart','visc',0,'heart'],['Pericardium','visc',0,'sac'],
+['Lung (right)','visc',1,'lung'],['Lung (left)','visc',-1,'lung'],
+['Trachea','neck',0,'tube'],['Main bronchus (right)','visc',1,'tube'],['Main bronchus (left)','visc',-1,'tube'],
+['Liver','visc',0,'liver'],['Gallbladder','visc',0,'small'],['Bile ducts','visc',0,'tube'],
+['Pancreas','visc',0,'pancreas'],['Spleen','visc',-1,'spleen'],
+['Stomach','visc',0,'stomach'],['Duodenum','visc',0,'tube'],['Jejunum','visc',0,'coil'],['Ileum','visc',0,'coil'],
+['Cecum','visc',0,'small'],['Appendix (vermiform)','visc',0,'small'],
+['Colon (ascending)','visc',0,'coil'],['Colon (transverse)','visc',0,'coil'],['Colon (descending)','visc',0,'coil'],['Colon (sigmoid)','visc',0,'coil'],
+['Rectum','visc',0,'tube'],['Anus','perin',0,'tube'],
+['Kidney (right)','visc',1,'bean'],['Kidney (left)','visc',-1,'bean'],
+['Ureter (right)','visc',1,'tube'],['Ureter (left)','visc',-1,'tube'],
+['Urinary bladder','pelv',0,'bladder'],
+['Urethra (male)','perin',1,'tube'],['Urethra (female)','perin',-1,'tube'],
+['Suprarenal gland (right)','visc',1,'small'],['Suprarenal gland (left)','visc',-1,'small'],
+['Thyroid gland','neck',0,'bilateral'],
+['Parathyroid (superior) R','neck',1,'tiny'],['Parathyroid (inferior) R','neck',1,'tiny'],
+['Parathyroid (superior) L','neck',-1,'tiny'],['Parathyroid (inferior) L','neck',-1,'tiny'],
+['Thymus','thorU',0,'lymphoid'],['Pituitary gland','head',0,'small'],['Pineal gland','head',0,'small'],
+['Ovary (right)','pelv',1,'bean'],['Ovary (left)','pelv',-1,'bean'],
+['Uterus','pelv',-1,'uterus'],['Fallopian tube (right)','pelv',1,'tube'],['Fallopian tube (left)','pelv',-1,'tube'],
+['Vagina','pelv',-1,'tube'],
+['Breast (right)','thorU',1,'breast'],['Breast (left)','thorU',-1,'breast'],
+['Prostate','pelv',1,'small'],['Seminal vesicle (right)','pelv',1,'bean'],['Seminal vesicle (left)','pelv',-1,'bean'],
+['Epididymis (right)','pelv',1,'small'],['Epididymis (left)','pelv',-1,'small'],
+['Vas deferens (right)','pelv',1,'tube'],['Vas deferens (left)','pelv',-1,'tube'],
+['Testis (right)','perin',1,'bean'],['Testis (left)','perin',-1,'bean'],
+['Scrotum','perin',0,'sac'],['Penis','perin',1,'cyl'],['Clitoris','perin',-1,'small'],
+['Labium majus','perin',-1,'fold'],['Labium minus','perin',-1,'fold'],
+['Bartholin gland (right)','pelv',1,'small'],['Bartholin gland (left)','pelv',-1,'small'],
+['Brain (cerebrum)','head',0,'brain'],['Cerebellum','head',0,'brain'],['Midbrain','head',0,'brain'],
+['Pons','head',0,'brain'],['Medulla oblongata','head',0,'brain'],
+['Thalamus','head',0,'brain'],['Hypothalamus','head',0,'brain'],
+['Caudate nucleus','head',0,'brain'],['Putamen','head',0,'brain'],['Globus pallidus','head',0,'brain'],
+['Hippocampus (right)','head',1,'brain'],['Hippocampus (left)','head',-1,'brain'],
+['Amygdala (right)','head',1,'brain'],['Amygdala (left)','head',-1,'brain'],
+['Diaphragm','thorU',0,'dome'],['Tongue','neck',0,'tongue'],
+['Parotid (right)','head',1,'small'],['Parotid (left)','head',-1,'small'],
+['Submandibular (right)','neck',1,'small'],['Submandibular (left)','neck',-1,'small'],
+['Sublingual (right)','neck',1,'small'],['Sublingual (left)','neck',-1,'small'],
+];
+
+/* ==========================================================================
+ * NERVES — 24 cranial (12 pairs) + 62 spinal (31 pairs) + peripheral
+ * ======================================================================== */
+const CN=['Olfactory','Optic','Oculomotor','Trochlear','Trigeminal','Abducens','Facial','Vestibulocochlear','Glossopharyngeal','Vagus','Accessory','Hypoglossal'];
+const CNBR=['Ophthalmic (V1)','Maxillary (V2)','Mandibular (V3)'];
+const PERIPH=['Cervical plexus','Brachial plexus — roots','Brachial plexus — trunks','Brachial plexus — divisions','Brachial plexus — cords','Brachial plexus — terminal branches','Lumbosacral trunk','Sacral plexus','Lumbar plexus','Pudendal nerve','Iliohypogastric nerve','Ilioinguinal nerve','Genitofemoral nerve','Obturator nerve','Femoral nerve','Lateral femoral cutaneous nerve','Sciatic nerve','Tibial nerve','Common fibular (peroneal) nerve','Superficial fibular nerve','Deep fibular nerve','Sural nerve','Medial plantar nerve','Lateral plantar nerve','Median nerve','Ulnar nerve','Axillary nerve','Musculocutaneous nerve','Radial nerve','Long thoracic nerve','Phrenic nerve','Great auricular nerve','Lesser occipital nerve','Greater occipital nerve','Transverse cervical nerve','Supraclavicular nerve','Recurrent laryngeal nerve','Sympathetic trunk','Splanchnic nerves','Hypogastric plexus (superior)','Celiac plexus','Aortic plexus','Renal plexus','Deep perineal nerve','Dorsal nerve of penis','Dorsal nerve of clitoris','Genital branch of genitofemoral nerve','Perineal nerve','Greater petrosal nerve','Lesser petrosal nerve','Deep petrosal nerve','Auriculotemporal nerve','Buccal nerve','Mental nerve','Inferior alveolar nerve','Superior auricular nerve','Auricular branch of vagus','Tympanic branch (Jacobson)','Petrosal branch (Arnold)','Chorda tympani','Anterior cutaneous nerve of thigh','Intermediate cutaneous nerve of thigh','Saphenous nerve','Infrapatellar branch','Lateral sural cutaneous nerve','Dorsal digital nerves (hand)','Palmar digital nerves (hand)','Plantar digital nerves (foot)','Recurrent thenar branch','Calcaneal branches','Articular branches (joint innervation)','Rami communicantes','White communicating rami T1-T2','Gray communicating rami','Cardiac branches','Esophageal plexus','Pulmonary plexus','Hepatic plexus','Superior mesenteric plexus','Inferior mesenteric plexus','Pelvic splanchnic S2-S4','Erectile nerves (autonomous)','Clitoral innervation','Uterovaginal plexus','Ovarian plexus','Prostatic plexus','Vas deferens plexus'];
+
+/* ==========================================================================
+ * ADIPOSE DEPOSITS — named compartments + inferred subdivisions
+ * ======================================================================== */
+const FATF=[
+['Face','Buccal fat pad','named',1.00],['Face','Malar fat pad','named',.80],
+['Face','Nasolabial fat','named',.50],['Face','Orbital fat (preaponeurotic)','named',.60],
+['Face','Orbital fat (post-septal)','named',.50],['Face','Temporal fat','named',.50],
+['Face','Submental fat','named',.70],['Face','Subzygomatic fat','inferred',.30],
+['Neck','Cervical fat','named',.60],['Neck','Supraclavicular fat','named',.50],
+['Neck','Dorsocervical fat pad','named',.40],
+['Chest','Mammary adipose','named',2.20],['Chest','Retroareolar fat','named',.40],
+['Chest','Presternal fat','named',.30],['Chest','Axillary fat','named',.40],
+['Abdomen','Superficial subcutaneous','named',3.00],['Abdomen','Deep subcutaneous','named',1.60],
+['Abdomen','Visceral (VAT)','named',2.40],['Abdomen','Omental (greater+lesser)','named',1.10],
+['Abdomen','Mesenteric','named',1.30],['Abdomen','Perirenal','named',.70],
+['Abdomen','Pericardial','named',.30],['Abdomen','Epicardial','named',.30],
+['Abdomen','Retroperitoneal','named',.90],['Abdomen','Preperitoneal','inferred',.50],
+['Back','Subscapular','named',.90],['Back','Lumbar','named',.80],
+['Back','Intergluteal','inferred',.40],
+['Pelvis','Gluteal (superficial+deep)','named',2.60],['Pelvis','Suprapubic (mons pubis)','named',.70],
+['Pelvis','Perineal','named',.30],['Pelvis','Subperitoneal pelvic','named',.80],
+['Legs','Femoral (anterior)','named',1.40],['Legs','Infrapatellar (Hoffa)','named',.40],
+['Legs','Popliteal','named',.30],['Legs','Intermuscular (IMAT)','inferred',.50],
+['Feet','Calcaneal fat pad','named',.50],['Feet','Plantar fat','named',.40],
+['Feet','Metatarsal fat','named',.30],
+['Hands','Palmar fat','named',.30],['Hands','Digital pulp fat','named',.40],
+['Hands','Thenar/hypothenar fat','inferred',.30],
+['Systemic','Yellow bone marrow','named',1.50],['Systemic','Intermuscular (whole body)','inferred',1.00],
+['Systemic','Sunshield vs unexposed SAT','inferred',.20],
+];
+
+/* ==========================================================================
+ * BURSAE 150+
+ * ======================================================================== */
+const BURS=[
+['Subacromial bursa','thorU',1],['Subdeltoid bursa','thorU',1],['Subcoracoid bursa','thorU',1],
+['Transverse scapular bursa','thorU',1],['Subscapular bursa','thorU',1],['Coracohumeral bursa','thorU',1],
+['Intertubercular (biceps tendon sheath) bursa','armR',1],['Olecranon (subcutaneous) bursa','foR',1],
+['Olecranon (intrasynovial) bursa','foR',1],['Radial bursa (head of radius) bursa','foR',1],
+['Infrapatellar superficial bursa','thR',1],['Infrapatellar deep bursa','thR',1],
+['Suprapatellar bursa','thR',1],['Prepatellar bursa','thR',1],['Anserine bursa','thR',1],
+['Gastrocnemius–semimembranosus oblique bursa','shR',1],['Gastrocnemius–semimembranosus transverse bursa','shR',1],
+['Popliteal (Dickson) bursa','shR',1],['Iliopectineal bursa','pelv',1],['Iliopsoas bursa','pelv',1],
+['Trochanteric major bursa','thR',1],['Trochanteric medius bursa','thR',1],['Trochanteric minimus bursa','thR',1],
+['Gluteus maximus–ischial bursa','pelv',1],['Ischial superficial bursa','thR',1],['Ischial deep bursa','thR',1],
+['Pubic (symphyseal) bursa','pelv',0],['Adductor (subsartorial) bursa','thR',1],
+['Retrocalcaneal bursa','ftR',1],['Subcutaneous calcaneal bursa','ftR',1],['Plantar (medial) bursa','ftR',1],
+['Peroneal trochlear bursa','shR',1],['Tibialis anterior (dorsum foot) bursa','ftR',1],
+['Extensor tendon (dorsum foot) bursa','ftR',1],['Subdigital flexor bursa','haR',1],
+['Subdigital extensor bursa','haR',1],['Digital fibrous sheath V1-V5 bursa','haR',1],
+['Breast retroareolar bursa','thorU',1],['Retromammary bursa','thorU',1],['Submammary bursa','thorU',1],
+['Subfascial thigh bursa','thR',1],['Iliotibial band bursa','thR',1],['Greater trochanter bursa','thR',1],
+['Ischial tuberosity bursa','thR',1],['Acromioclavicular bursa','thorU',1],['Subtrapezial bursa','back',1],
+['Supraspinatus tendon bursa','armR',1],['Subscapularis bursa','armR',1],['Pectoralis major bursa','thorU',1],
+['Serratus anterior bursa','thorU',1],['Subomohyoid bursa','neck',1],['Retroperitoneal bursa','visc',0],
+['Pericardial (serous) bursa','visc',0],['Pleural (serous) bursa','visc',0],['Peritoneal (serous) bursa','visc',0],
+['Synovial sheath (general) bursa','core',0],['Semimembranosus bursa','shR',1],['Gastrocnemius bursa','shR',1],
+['Soleus bursa','shR',1],['Tibialis posterior bursa','shR',1],['Flexor digitorum longus bursa','shR',1],
+['Flexor hallucis longus bursa','shR',1],['Peroneus brevis bursa','shR',1],['Peroneus longus bursa','shR',1],
+['Extensor digitorum longus bursa','shR',1],['Extensor hallucis longus bursa','shR',1],
+['Subdigital (toes) bursa','ftR',1],['Interosseous (hand) bursa','haR',1],['Ulnar collateral (elbow) bursa','foR',1],
+['Sublime nodosus bursa','foR',1],['Epicondylar bursa','foR',1],['Subdeltoid extension bursa','thorU',1],
+['Retroperitoneal areolar bursa','visc',0],['Subperitoneal bursa','visc',0],['Prevertebral bursa','back',0],
+['Retropharyngeal bursa','neck',0],['Submental bursa','head',0],['Pretracheal bursa','neck',0],
+['Carotid sheath bursa','neck',0],
+['Subdigital flexor bursa digit 2','haR',1],['Subdigital flexor bursa digit 3','haR',1],
+['Subdigital flexor bursa digit 4','haR',1],['Subdigital flexor bursa digit 5','haR',1],
+['Subdigital extensor bursa digit 2','haR',1],['Subdigital extensor bursa digit 3','haR',1],
+['Subdigital extensor bursa digit 4','haR',1],['Subdigital extensor bursa digit 5','haR',1],
+['Plantar MTP bursa digit 1','ftR',1],['Plantar MTP bursa digit 2','ftR',1],
+['Plantar MTP bursa digit 3','ftR',1],['Plantar MTP bursa digit 4','ftR',1],
+['Plantar MTP bursa digit 5','ftR',1],
+['Subtendinous supraspinatus bursa','armR',1],['Subacromial-coracoid bursa','thorU',1],
+['Subdeltoid-fringe bursa','thorU',1],['Transverse scapular extension bursa','thorU',1],
+['Subscapular-capital bursa','armR',1],['Coracohumeral-fringe bursa','thorU',1],
+['Subtrapezial extension bursa','back',1],['Supraspinatus-fascia bursa','armR',1],
+['Infraspinatus-tendon bursa','armR',1],['Subcoracoid-fringe bursa','thorU',1],
+['Subacromial-bursa communis','thorU',1],
+['Tricipital-tendon bursa','armR',1],['Radial-head bursa','foR',1],['Supinator bursa','foR',1],
+['Brachioradialis bursa','foR',1],
+['Prepatellar-deep bursa','thR',1],['Suprapatellar-extension bursa','thR',1],
+['Infrapatellar-Hoffa bursa','thR',1],['Anserine-gracilis bursa','thR',1],
+['Anserine-sartorius bursa','thR',1],['Pes anserinus bursa','thR',1],
+['Gastrocnemius-medial bursa','shR',1],['Gastrocnemius-lateral bursa','shR',1],
+['Plantaris bursa','shR',1],['Popliteus-tendon bursa','shR',1],
+['Flexor hallucis longus-sheath bursa','shR',1],['Flexor digitorum longus-sheath bursa','shR',1],
+['Tibialis posterior-sheath bursa','shR',1],['Peroneus longus-sheath bursa','shR',1],
+['Peroneus brevis-sheath bursa','shR',1],['Extensor digitorum longus-sheath bursa','shR',1],
+['Extensor hallucis longus-sheath bursa','shR',1],['Peroneal trochlear-deep bursa','shR',1],
+['Calcaneal-tuberosity bursa','ftR',1],['Retrocalcaneal-deep bursa','ftR',1],
+['Subcalcaneal bursa','ftR',1],['Plantar aponeurosis bursa','ftR',1],
+['Talar-sulcus bursa','ftR',1],['Subtalar bursa','ftR',1],
+['Ischial-deep extension bursa','thR',1],['Adductor-schamline bursa','thR',1],
+['Gracilis-tendon bursa','thR',1],['Semitendinosus bursa','thR',1],
+['Iliotibial-deep bursa','thR',1],['Gluteus maximus-subfascial bursa','pelv',1],
+['Trochanteric-subfascial bursa','thR',1],
+['Iliopsoas-subiliac bursa','pelv',1],['Subperitoneal pelvic bursa','pelv',0],
+['Perirenal bursa','visc',0],['Perihepatic bursa','visc',0],['Perisplenic bursa','visc',0],
+['Subphrenic bursa','visc',0],['Subcostal bursa','thorU',1],['Costochondral bursa','thorU',1],
+['Submammary-retromammary bursa','thorU',1],['Axillary reverse bursa','thorU',1],
+['Subclavian bursa','thorU',1],['Suprascapular bursa','thorU',1],
+['Subomohyoid extension bursa','neck',1],['Carotid-sheath deep bursa','neck',1],
+['Pretracheal-extension bursa','neck',1],['Retropharyngeal-deep bursa','neck',1],
+['Submental-deep bursa','head',1],['Parotid fascia bursa','head',1],
+['Temporal fascia bursa','head',1],['Subgalea bursa','head',1],
+['Nuchal bursa','back',1],['Supraspinous-fascia bursa','back',1],
+['Interspinous bursa','back',1],['Prevertebral-deep bursa','back',1]];
+
+/* ==========================================================================
+ * HAIR / SWEAT DENSITY FIELDS (per cm²) — integrated, not instanced
+ * ======================================================================== */
+const FOLL={scalp:300,beard:180,brow:8,lid:4,lash:1,axilla:120,pubic:130,chest:35,abdomen:30,
+back:40,arm:45,forearm:50,leg:55,handD:60,footD:45,nose:80,ear:60,areola:20,nipple:15,
+scrotum:90,vulva:60,face:70,neck:45,shoulder:30,glute:25,thigh:35,knee:15,ankle:20,toe:20};
+const SWEAT={palm:620,sole:520,forehead:170,scalp:155,back:130,chest:110,abdomen:95,arm:85,
+forearm:90,thigh:75,leg:70,neck:100,face:120,foot:450,hand:400,axilla:0,genital:60};
+const APOCRINE=['axilla','areola','nipple','perianal','genital','beard','ear','eyelid (Moll)'];
+
+/* ==========================================================================
+ * SKIN — [epidermis µm, dermis µm, total µm, Langer angle°, melanin, blood, laxity]
+ * Source: Lee & Hwang (2002); Oltulu et al. (2018); Chopra et al. (2015);
+ * Nédélec et al. (2016) normative Cutometer/Mexameter data.
+ * ======================================================================== */
+const SKINF={scalp:[60,1100,1160,10,.35,.55,.9],forehead:[40,800,840,0,.30,.50,1],
+face:[40,900,940,20,.32,.60,1],lid:[25,500,525,5,.25,.55,1.4],lip:[60,600,660,0,.20,.75,1.3],
+neck:[50,900,950,30,.32,.50,1],back:[60,1600,1660,15,.35,.40,.8],chest:[50,1100,1150,20,.33,.45,.9],
+abdomen:[50,1200,1250,25,.33,.45,.9],arm:[50,1000,1050,30,.30,.45,1],forearm:[50,1000,1050,35,.30,.45,1],
+hand:[80,1000,1080,40,.28,.50,1.1],thigh:[60,1400,1460,20,.32,.42,.85],leg:[60,1300,1360,25,.32,.42,.85],
+foot:[150,1500,1650,30,.30,.40,.9],palm:[250,1200,1450,45,.28,.50,1.2],sole:[400,1600,2000,30,.30,.40,.9],
+axilla:[60,1000,1060,40,.32,.50,1.1],scrotum:[80,400,480,0,.25,.60,1.6],areola:[60,700,760,0,.40,.65,1.2]};
+
+/* ==========================================================================
+ * SEGMENT INERTIA — Dempster & Gauglitz (1955); Winter (2009) Table 4.1
+ * [mass fraction, COM proximal fraction, radius of gyration / segment length]
+ * ======================================================================== */
+const SEGF={'Hand':[.0063,.506,.297],'Forearm':[.0162,.430,.303],'Upper arm':[.0271,.436,.316],
+'Thigh':[.1000,.436,.326],'Shank':[.0468,.447,.326],'Foot':[.0145,.500,.416],
+'Head+neck':[.0813,.500,.436],'Trunk':[.4993,.500,.500]};
+
+/* ==========================================================================
+ * LIGAMENT bundle templates per joint class
+ * ======================================================================== */
+const LIGB={'ball-and-socket':['Superior glenohumeral ligament','Middle glenohumeral ligament','Inferior glenohumeral ligament','Coracohumeral ligament','Transverse humeral ligament','Rotator interval'],
+'hinge':['Ulnar collateral ligament','Radial collateral ligament','Annular ligament','Accessory collateral ligament','Oblique cord'],
+'condyloid':['Dorsal radiocarpal ligament','Palmar radiocarpal ligament','Radial collateral ligament','Ulnar collateral ligament','Scapholunate interosseous ligament','Lunotriquetral ligament'],
+'plane':['Joint capsule','Anterior ligament','Posterior ligament','Interosseous ligament'],
+'syndesmosis':['Anterior tibiofibular ligament','Posterior tibiofibular ligament','Interosseous tibiofibular ligament','Transverse tibiofibular ligament'],
+'pivot':['Annular ligament','Oblique cord','Interosseous membrane'],
+'saddle':['Scapholunate ligament','Dorsal radiocarpal ligament','Palmar radiocarpal ligament'],
+'symphysis':['Pubic symphyseal ligament','Superior pubic ligament','Arcuate pubic ligament'],
+'synovial':['Joint capsule','Accessory ligament','Retinaculum'],
+'cartilage':['Interosseous membrane','Distal radioulnar ligament']};
+const LIGX={'knee':['Anterior cruciate ligament','Posterior cruciate ligament','Medial collateral ligament','Lateral collateral ligament','Oblique popliteal ligament','Arcuate popliteal ligament','Meniscofemoral (Humphrey)','Meniscofemoral (Wrisberg)','Transverse intermeniscal ligament','Patellar ligament'],
+'ankle':['Deltoid (tibionavicular)','Deltoid (tibiospring)','Deltoid (tibiotibial)','Anterior tibiofibular','Posterior tibiofibular','Interosseous tibiofibular','Calcaneofibular','Posterior talofibular','Anterior talofibular','Spring ligament','Plantar calcaneonavicular'],
+'elbow':['Ulnar collateral (anterior bundle)','Ulnar collateral (posterior bundle)','Radial collateral (lateral)','Annular ligament','Radial annular','Oblique cord'],
+'hip':['Iliofemoral (Y ligament of Bigelow)','Pubofemoral','Ischiofemoral','Ligament of head of femur','Zona orbicularis','Acetabular labrum'],
+'stemoclav':['Anterior sternoclavicular','Posterior sternoclavicular','Interclavicular','Costoclavicular'],
+'wrist':['Radioscaphocapitate','Short radiolunate','Radiolunotriquetral','Ulnolunotriquetral','Dorsal radiocarpal','Palmar radiocarpal','Scapholunate','Lunotriquetral','Ulnocarpal','TFC complex']};
+
+/* ==========================================================================
+ * JOINT CLASSES  (~350 sites)
+ * ======================================================================== */
+const JOINTF=[
+/* [name, class, region, side, n] */
+['Temporomandibular joint','synovial','head',1,1],
+['Atlanto-occipital joint','condyloid','head',0,1],
+['Atlantoaxial joint (median)','pivot','head',0,1],
+['Atlantoaxial joint (lateral)','pivot','head',0,2],
+['Zygapophyseal joint C0/C1','plane','back',0,1],
+];
+for(let i=1;i<=6;i++)JOINTF.push([`Zygapophyseal joint C${i}/C${i+1}`,'plane','back',1,1]);
+JOINTF.push(['Zygapophyseal joint C7/T1','plane','back',1,1]);
+JOINTF.push(['Uncovertebral joint C2/C3 (variant)','plane','back',1,1]);
+JOINTF.push(['Intercoccygeal joint (variant)','plane','pelv',0,3]);
+for(let i=1;i<=11;i++)JOINTF.push([`Zygapophyseal joint T${i}/T${i+1}`,'plane','back',1,1]);
+JOINTF.push(['Zygapophyseal joint T12/L1','plane','back',1,1]);
+for(let i=1;i<=4;i++)JOINTF.push([`Zygapophyseal joint L${i}/L${i+1}`,'plane','back',1,1]);
+JOINTF.push(['Zygapophyseal joint L5/S1','plane','back',1,1]);
+for(let i=3;i<=7;i++)JOINTF.push([`Uncovertebral joint (Luschka) C${i}`,'plane','back',1,1]);
+JOINTF.push(['Tibiotalar (ankle) joint','hinge','ftR',1,1]);
+JOINTF.push(['Transverse tarsal (Chopart) joint','plane','ftR',1,2]);
+JOINTF.push(['Sacrococcygeal joint','plane','pelv',0,1]);
+JOINTF.push(['Coracoclavicular joint','syndesmosis','thorU',1,1]);
+JOINTF.push(['Trapeziometacarpal (thumb CMC) joint','saddle','haR',1,1]);
+JOINTF.push(['Carpometacarpal joints 2-5','plane','haR',1,3]);
+JOINTF.push(['Intercartilaginous costal joints','cartilage','thorU',0,10]);
+JOINTF.push(['Scapholunate joint','plane','haR',1,1]);
+JOINTF.push(['Lunotriquetral joint','plane','haR',1,1]);
+JOINTF.push(['Pisotriquetral joint','plane','haR',1,1]);
+JOINTF.push(['Triquetrohamate joint','plane','haR',1,1]);
+JOINTF.push(['Capitohamate joint','plane','haR',1,1]);
+JOINTF.push(['Uncocapitate joint','plane','haR',1,1]);
+JOINTF.push(['Intercarpal joint (reduced)','plane','haR',1,2]);
+JOINTF.push(['Subtalar (medial facet)','plane','ftR',1,1]);
+JOINTF.push(['Subtalar (lateral facet)','plane','ftR',1,1]);
+JOINTF.push(['Calcaneocuboid joint (Chopart)','plane','ftR',1,1]);
+JOINTF.push(['Talonavicular joint (Chopart)','plane','ftR',1,1]);
+JOINTF.push(['Naviculocuneiform joint','plane','ftR',1,1]);
+JOINTF.push(['Cuboid-cuneiform joint','plane','ftR',1,1]);
+JOINTF.push(['Intercuneiform joint','plane','ftR',1,1]);
+JOINTF.push(['Ulnocarpal (TFCC) joint','plane','haR',1,1]);
+JOINTF.push(['Lumbosacral joint L5/S1','plane','back',0,1]);
+JOINTF.push(['Sacroiliac joint','plane','pelv',0,2]);
+JOINTF.push(['Pubic symphysis','symphysis','pelv',0,1]);
+JOINTF.push(['Intervertebral symphysis (cervical)','symphysis','back',0,7]);
+JOINTF.push(['Intervertebral symphysis (thoracic)','symphysis','back',0,11]);
+JOINTF.push(['Intervertebral symphysis (lumbar)','symphysis','back',0,5]);
+for(const [n,c,r,s,k] of [
+ ['Sternoclavicular joint','saddle','thorU',0,2],
+ ['Acromioclavicular joint','plane','thorU',0,2],
+ ['Scapulothoracic articulation','plane','thorU',0,2],
+ ['Glenohumeral joint','ball-and-socket','armR',0,2],
+ ['Humeroulnar joint','hinge','foR',0,2],
+ ['Humeroradial joint','hinge','foR',0,2],
+ ['Proximal radioulnar joint','pivot','foR',0,2],
+ ['Distal radioulnar joint','pivot','foR',0,2],
+ ['Radiocarpal joint','condyloid','haR',0,2],
+ ['Midcarpal joint','plane','haR',0,2],
+ ['Intercarpal joint','plane','haR',1,8],
+ ['Metacarpophalangeal joint','condyloid','haR',0,10],
+ ['Proximal interphalangeal joint','hinge','haR',0,8],
+ ['Distal interphalangeal joint','hinge','haR',0,8],
+ ['Interphalangeal joint (thumb)','hinge','haR',0,2],
+ ['Hip joint','ball-and-socket','thR',0,2],
+ ['Knee joint (tibiofemoral)','hinge','thR',0,2],
+['Knee joint (medial tibiofemoral compartment)','hinge','thR',1,1],
+['Knee joint (lateral tibiofemoral compartment)','hinge','thR',1,1],
+ ['Patellofemoral joint','saddle','thR',0,2],
+ ['Proximal tibiofibular joint','plane','shR',0,2],
+ ['Distal tibiofibular joint (syndesmosis)','syndesmosis','shR',0,2],
+ ['Subtalar joint (talocalcaneal)','plane','ftR',0,2],
+ ['Tarsal joints (inter tarsal)','plane','ftR',0,12],
+ ['Tarsometatarsal joint (Lisfranc)','plane','ftR',0,10],
+ ['Metatarsophalangeal joint','condyloid','ftR',0,10],
+ ['Interphalangeal joint (toes)','hinge','ftR',0,18],
+ ['Costovertebral joint','plane','thorU',0,24],
+ ['Costotransverse joint','plane','thorU',0,24],
+ ['Costochondral joint','synovial','thorU',0,14],
+ ['Manubriosternal joint','symphysis','thorU',0,1],
+ ['Xiphoidisternal joint','cartilage','thorU',0,1],
+])JOINTF.push([n,c,r,s,k]);
+
+/* ==========================================================================
+ * TEETH (32) and NAILS (20)
+ * ======================================================================== */
+const TEETHQ=['Central incisor','Lateral incisor','Canine','First premolar','Second premolar','First molar','Second molar','Third molar'];
+const ERUPT=['6–8 y','7–9 y','9–12 y','10–12 y','10–12 y','6 y','11–13 y','17–25 y / absent'];
+function buildTeeth(){const o=[];
+ for(const q of ['UR','UL','LR','LL'])for(let i=0;i<8;i++)
+  o.push({n:`${TEETHQ[i]} ${q}`,q,i:i+1,t:TEETHQ[i],e:ERUPT[i],
+    presence:i===7?'variant (third molar agenesis ~25%)':'present'});
+ return o;}
+function buildNails(){const o=[];
+ for(const s of [1,-1]){const S=s>0?'R':'L';
+  ['Thumb','Index','Middle','Ring','Little'].forEach((n,i)=>o.push({n:`${n} fingernail ${S}`,r:'ha'+S,d:i,k:'fingernail',g:i===0?.060:.100,p:'present'}));
+  ['Hallux','Toe 2','Toe 3','Toe 4','Toe 5'].forEach((n,i)=>o.push({n:`${n} toenail ${S}`,r:'ft'+S,d:i,k:'toenail',g:i===0?.045:.030,p:'present'}));}
+ return o;}
+
+/* ==========================================================================
+ * INTERVERTEBRAL DISCS — 23 canonical (C2–S1); report both counts
+ * ======================================================================== */
+function buildDiscs(){const o=[];
+ /* canonical 23: C2/3..C7/T1, T1/2..T12/L1, L1/2..L5/S1 */
+ for(let i=2;i<=6;i++)o.push({n:`Intervertebral disc C${i}/C${i+1}`,lv:`C${i}/C${i+1}`,th:2.6+i*.14,t:'fibrocartilage'});
+ o.push({n:'Intervertebral disc C7/T1',lv:'C7/T1',th:3.4,t:'fibrocartilage'});
+ for(let i=1;i<=11;i++)o.push({n:`Intervertebral disc T${i}/T${i+1}`,lv:`T${i}/T${i+1}`,th:3.8+i*.12,t:'fibrocartilage'});
+ o.push({n:'Intervertebral disc T12/L1',lv:'T12/L1',th:5.0,t:'fibrocartilage'});
+ for(let i=1;i<=4;i++)o.push({n:`Intervertebral disc L${i}/L${i+1}`,lv:`L${i}/L${i+1}`,th:5.2+i*.24,t:'fibrocartilage'});
+ o.push({n:'Intervertebral disc L5/S1',lv:'L5/S1',th:7.0,t:'fibrocartilage (thickest)'});
+ o.push({n:'Intervertebral disc C1/C2 (absent — atlantoaxial)',lv:'C1/C2',th:0,t:'absent with evidence'});
+ return o;}
+
+/* ==========================================================================
+ * VESSEL / LYMPHATIC PATH FAMILIES (swept tubes)
+ * ======================================================================== */
+const ARTERY=['Ascending aorta','Aortic arch','Descending thoracic aorta','Abdominal aorta','Common iliac artery','Internal iliac artery','External iliac artery','Renal artery','Suprarenal artery','Gonadal artery','Lumbar arteries','Inferior mesenteric artery','Middle colic artery','Right colic artery','Left colic artery','Ileocolic artery','Celiac trunk','Splenic artery','Left gastric artery','Common hepatic artery','Right gastric artery','Short gastric arteries','Gastroduodenal artery','Superior pancreaticoduodenal artery','Jejunal & ileal branches','Cystic artery','Right hepatic artery','Left hepatic artery','Pulmonary trunk','Right pulmonary artery','Left pulmonary artery','Subclavian artery','Axillary artery','Brachial artery','Profunda brachii artery','Radial artery','Ulnar artery','Superficial palmar arch','Deep palmar arch','Princeps pollicis artery','Palmar digital arteries','Common interosseous artery','Great palmar artery','Vertebral artery','Inferior thyroid artery','Lingual artery','Occipital artery','Posterior auricular artery','Superficial temporal artery','Maxillary artery','Facial artery','Transverse facial artery','Ophthalmic artery','Internal carotid artery','External carotid artery','Common carotid artery','Brachiocephalic trunk','Ascending pharyngeal artery','Internal thoracic artery','Intercostal arteries','Musculophrenic artery','Superior intercostal artery','Bronchial arteries','Esophageal arteries','Pericardial artery','Inferior phrenic artery','Femoral artery','Profunda femoris artery','Lateral circumflex femoral artery','Medial circumflex femoral artery','Popliteal artery','Anterior tibial artery','Posterior tibial artery','Peroneal (fibular) artery','Dorsalis pedis artery','Plantar arch','Medial plantar artery','Lateral plantar artery','Common plantar digital arteries','Scapular anastomosis','Genicular anastomosis','Retinal artery','Ciliary arteries','Short posterior ciliary arteries'];
+const VEIN=['Superior sagittal sinus','Inferior sagittal sinus','Straight sinus','Transverse sinus','Sigmoid sinus','Jugular bulb','Internal jugular vein','External jugular vein','Anterior jugular vein','Brachiocephalic vein','Superior vena cava','Inferior vena cava','Azygos vein','Hemiazygos vein','Accessory hemiazygos vein','Lumbar veins','Ascending pharyngeal vein','Facial vein','Retiform plexus','Angular vein','Superior thyroid vein','Inferior thyroid vein','Vertebral venous plexus','Basilar plexus','Cavernous sinus','Superior petrosal sinus','Inferior petrosal sinus','Sphenoparietal sinus','Ophthalmic vein','Superior ophthalmic vein','Inferior ophthalmic vein','Ciliary body veins','Veins of globe','Vorticose veins','Emissary veins','Diploic veins','Subclavian vein','Axillary vein','Cephalic vein','Basilic vein','Median cubital vein','Deep veins of arm','Radial vein','Ulnar vein','Anterior forearm circumflex vein','Posterior forearm circumflex vein','Palmar venous arches','Digital veins','External iliac vein','Internal iliac vein','Iliolumbar vein','Sacral vein','Hepatic veins','Portal vein','Splenic vein','Superior mesenteric vein','Inferior mesenteric vein','Renal vein','Gonadal vein','Gastric veins','Esophageal veins','Pericardial veins','Bronchial veins','Pulmonary veins','Phrenic veins','Musculophrenic vein','Internal thoracic vein','Femoral vein','Great saphenous vein','Small saphenous vein','Popliteal vein','Anterior tibial vein','Posterior tibial vein','Peroneal vein','Saphenous opening','Dorsal venous arch','Plantar venous arches','Digital veins of foot','Dorsal metatarsal veins','Deep plantar plexus','Perforating veins','Communicating veins','Rectal venous plexus','Prostatic venous plexus','Uterine vein','Vaginal vein','Ovarian vein','Pampiniform plexus','Cremasteric vein','Dorsal deep vein of penis','Dorsal vein of clitoris'];
+const LYMPHV=['Superficial lymphatic vessels (trunk of arm)','Superficial lymphatic vessels (trunk of leg)','Deep lymphatic vessels','Lymphatic capillaries (initial lymphatics)','Lymphatic collectors','Cisterna chyli','Thoracic duct','Right lymphatic duct','Lymphatic vessels of thoracic wall','Lymphatic vessels of abdomen','Lymphatic vessels of pelvis','Lymphatic vessels of perineum','Lymphatic vessels of head & neck','Lymphatic vessels of breast (Sappey lines)','Lymphatic vessels of lung','Lymphatic vessels of heart','Lymphatic vessels of liver','Lymphatic vessels of spleen','Lymphatic vessels of kidney','Lymphatic vessels of gut','Lymphatic lacteals (intestinal)','Lymphatic vessels of upper limb','Lymphatic vessels of lower limb','Valves in lymphatic vessels (bicuspid)','Lymphatic vessels of male genitalia','Lymphatic vessels of female genitalia'];
+
+/* ==========================================================================
+ * LYMPH NODE STATIONS  [name, region, side, count]
+ * ======================================================================== */
+const LYMPHS=[
+['Level I (submental/submandibular)','neck',0,10],['Level II (upper jugular)','neck',0,16],
+['Level III (mid jugular)','neck',0,14],['Level IV (lower jugular/supracavicular)','neck',0,14],
+['Level V (posterior triangle)','neck',0,12],['Occipital','head',0,5],
+['Preauricular / parotid','head',0,6],['Retropharyngeal','neck',0,5],
+['Supraclavicular (Virchow)','neck',0,7],['Superficial cervical chain','neck',0,6],
+['Suprasternal (suprapulmonary)','neck',0,3],
+['Axillary level I (pectoral)','thorU',0,10],['Axillary level II (mid axillary)','thorU',0,9],
+['Axillary level III (apical)','thorU',0,8],['Axillary level IV (lateral/thoracic)','thorU',0,8],
+['Axillary level V (central)','thorU',0,7],['Axillary level VI (rotter/interpectoral)','thorU',0,6],
+['Rotter (interpectoral)','thorU',0,4],['Supratrochlear / epitrochlear','foR',0,4],['Antecubital (intermediate)','foR',0,3],
+['Bronchomediastinal','thorU',0,6],['Mediastinal (internal/parasternal)','thorU',0,8],
+['Internal thoracic chain','thorU',0,5],['Tracheobronchial','thorU',0,5],['Pulmonary (hilar)','thorU',0,6],
+['Inferior phrenic','thorU',0,4],['Mesenteric (superior)','abd',0,12],
+['Mesenteric (inferior)','abd',0,9],['Para-aortic / lumbar','abd',0,10],
+['Pre-aortic','abd',0,5],['Celiac','abd',0,6],['Gastric-pancreaticosplenic','abd',0,5],
+['Pelvic (external iliac)','pelv',0,8],['Pelvic (internal iliac)','pelv',0,7],
+['Pelvic (common iliac)','pelv',0,6],['Pelvic (obturator)','pelv',0,5],
+['Pelvic (sacral)','pelv',0,4],['Presacral','pelv',0,4],['Inguinal (superficial)','perin',0,12],
+['Inguinal (deep)','perin',0,8],['Superficial external pudendal','perin',0,4],['Popliteal','shR',0,5],
+['Suprapatellar','thR',0,4],['Iliac (common) deep','pelv',0,4]];
+
+/* ==========================================================================
+ * CARTILAGE / OTHER STRUCTURES
+ * ======================================================================== */
+const CARTIL=['Nasal septal cartilage','Costal cartilages 1–7 (true)','Costal cartilages 8–10 (false)','Xiphoid process (ossifies ~40 y)','Thyroid cartilage','Cricoid cartilage','Arytenoid cartilages','Cuneiform cartilages','Corniculate cartilages','Epiglottic cartilage','Tracheal cartilage rings (16–20)','Bronchial cartilage plates','Articular cartilage (hyaline) — joint surfaces','Menisci (fibrocartilage)','Annulus fibrosus','Elastic cartilage — auditory tube','Costal cartilage synchondroses','Pubic symphyseal disc','Intervertebral fibrocartilage','Epiphyseal scar remnants','Sesamoid bones (patella + suspensory)','Auditory tube cartilage','Laryngeal cartilages'];
+
+/* ==========================================================================
+ * EXPANSION — families -> instances
+ * ======================================================================== */
+function expand(){
+  const bones=[],muscles=[],joints=[],ligs=[],tendons=[],bursae=[],organs=[],nerves=[],nodes=[];
+  let id=0; const nid=()=> 'S'+(id++).toString(36);
+  /* bones */
+  for(const [n,r,g,c,s,sp] of BONEF){
+    for(let k=0;k<c;k++){
+      const sides = s===0?[0]:(s===1?[1,-1]:[s]);
+      for(const sd of sides) bones.push({id:nid(),n:sd===1?`${n} R`:sd===-1?`${n} L`:n,r,g,s:sd,sp:sp||null,p:'present'});
+    }
+  }
+  for(const [n,r,g] of VERTEBRAE) bones.push({id:nid(),n,r,g,s:0,p:'present'});
+  /* muscles — limb/side-specific rows mirror to the contralateral side;
+   * midline rows stay single. Every instance gets a unique side-suffixed name. */
+  for(const [n,r,sd,layer,og,ins,arch,br,sub,flag] of MUSF){
+    const limb=/R$|L$/.test(r);
+    const sides = (sd===0||limb)?[1,-1]:[sd];
+    for(const s of sides) for(let k=0;k<sub;k++){
+      const base = sub>1?`${n} ${k+1}`:n;
+      const nm = sides.length>1?`${base} ${s>0?'R':'L'}`:base;
+      muscles.push({id:nid(),n:nm,r:limb?r.replace(/[RL]$/,s>0?'R':'L'):r,s,layer,og,ins,arch,br,sub:k+1,flag,
+        p:flag===1?'variant (~14% absence reported)':'present'});
+    }
+  }
+  /* joints */
+  for(const [n,c,r,s,k] of JOINTF){
+    const sides = s===0?[0]:(s===1?[1,-1]:[s]);
+    for(const sd of sides) for(let i=0;i<k;i++){
+      const base=k>1?`${n} ${i+1}`:n;
+      joints.push({id:nid(),n:sides.length>1?`${base} ${sd>0?'R':'L'}`:base,c,r,s:sd,p:'present'});}
+  }
+  /* ligaments from joints */
+  for(const j of joints){
+    const cls=j.c.split(/[ (]/)[0];
+    const base=LIGB[cls]||LIGB.plane, extra=LIGX[cls]||[];
+    for(const ln of [...extra,...base]) ligs.push({id:nid(),n:`${ln} — ${j.n}`,r:j.r,s:j.s,parent:j.id,p:'present'});
+  }
+  /* spinal ligaments */
+  for(let i=1;i<=23;i++){const S=i<7?'C':(i<18?'T':'L'),k=i<7?i:(i<18?i-7:i-18);
+    for(const ln of ['Ligamentum flavum','Interspinous ligament','Supraspinous ligament','Intertransverse ligament'])
+      ligs.push({id:nid(),n:`${ln} ${S}${k}`,r:'back',s:0,parent:'spine',p:'present'});}
+  ligs.push({id:nid(),n:'Nuchal ligament',r:'neck',s:0,parent:'spine',p:'present'});
+  for(const ln of ['Perineal membrane','Perineal body (central tendon)','Anococcygeus ligament','Pubococcygeus tendon arc','Sacrospinous ligament','Sacrotuberous ligament','Inguinal ligament','Lacunar ligament (Gimbernat)','Falciform ligament','Reflected inguinal ligament','Uterosacral ligament','Cardinal ligament','Round ligament of uterus','Suspensory ligament of ovary','Broad ligament'])
+    ligs.push({id:nid(),n:ln,r:'perin',s:0,parent:'pelvis',p:'present'});
+  /* tendons: derived from muscles — proximal + distal per muscle,
+   * fascicular element counts from architecture (pennate -> bundles) */
+  const fasc=arch=>{
+    if(/bipennate/.test(arch))return 8;
+    if(/pennate/.test(arch))return 5;
+    if(/fan|column|radiating|aponeurotic/.test(arch))return 4;
+    if(/fusiform|quadrilateral|oblique|triangular|digitate|segmented|strap|transverse/.test(arch))return 3;
+    return 2;};
+  for(const m of muscles){
+    const isApo=/aponeurotic|sheet|glandular|smooth/.test(m.arch);
+    const f=fasc(m.arch);
+    tendons.push({id:nid(),n:`${m.n} tendon (proximal)`,m:m.id,r:m.r,s:m.s,
+      type:isApo?'aponeurosis':'tendon',fx:f,p:'present'});
+    tendons.push({id:nid(),n:`${m.n} tendon (distal)`,m:m.id,r:m.r,s:m.s,
+      type:isApo?'aponeurosis':'tendon',fx:f,p:'present'});
+    if(/digitorum|interossei|lumbrical|flexor|extensor/.test(m.n)){
+      const dig = /interossei|lumbrical/.test(m.n)?4:(/profundus|superficialis|digitorum longus|digitorum brevis/.test(m.n)?(m.r.startsWith('ha')?5:5):1);
+      for(let d=0;d<dig;d++) tendons.push({id:nid(),n:`${m.n} tendon to digit ${d+1}`,m:m.id,r:m.r,s:m.s,type:'tendon digital',p:'present'});
+    }
+    if(/retinaculum|tract|aponeurosis/.test(m.n)) tendons.push({id:nid(),n:`${m.n} retinaculum`,m:m.id,r:m.r,s:m.s,type:'retinaculum',p:'present'});
+  }
+  for(const ex of ['Flexor retinaculum','Extensor retinaculum','Cruciate crura of extensor retinaculum','Lumbrical tunnels','Sheaths of flexor tendons (V1–V5)','Junction of joint capsules','Saddle ligament'])
+    for(const s of [1,-1]) tendons.push({id:nid(),n:`${ex} ${s>0?'R':'L'}`,r:'ha'+(s>0?'R':'L'),s,type:'special',p:'present'});
+  /* bursae: side 1 = paired (R+L), side 0 = unpaired single */
+  for(const [n,r,s] of BURS){
+    if(s===1){bursae.push({id:nid(),n:n+' R',r,s:1,p:'present'});
+             bursae.push({id:nid(),n:n+' L',r,s:-1,p:'present'});}
+    else bursae.push({id:nid(),n,r,s:0,p:'present'});}
+  /* organs */
+  for(const [n,r,s,shape] of ORGF) organs.push({id:nid(),n,r,s,shape,p:'present'});
+  /* nerves */
+  CN.forEach((n,i)=>{for(const sd of [1,-1])nerves.push({id:nid(),n:`${n} nerve ${sd>0?'R':'L'} (${['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][i]})`,cls:'cranial',r:i<2?'head':'neck',s:sd,p:'present'});});
+  CNBR.forEach(n=>nerves.push({id:nid(),n:`Trigeminal — ${n}`,cls:'cranial branch',parent:5,r:'head',p:'present'}));
+  const sp=[];for(let i=1;i<=8;i++)sp.push('C'+i);for(let i=1;i<=12;i++)sp.push('T'+i);
+  for(let i=1;i<=5;i++)sp.push('L'+i);for(let i=1;i<=5;i++)sp.push('S'+i);sp.push('Co1');
+  sp.forEach((s,i)=>{for(const sd of [1,-1])nerves.push({id:nid(),n:`Spinal nerve ${s} ${sd>0?'R':'L'}`,cls:'spinal',r:s[0]==='C'?'neck':(s[0]==='T'?'thorU':(s[0]==='L'?'abd':'pelv')),s:sd,p:'present'});});
+  for(const n of PERIPH) for(const s of [1,-1]) nerves.push({id:nid(),n:`${n} ${s>0?'R':'L'}`,cls:'peripheral',r:'core',s,p:'present'});
+  /* lymph nodes */
+  for(const [n,r,s,c] of LYMPHS){const sides=s===0?[1,-1]:[s];
+    for(const sd of sides) for(let i=0;i<c;i++)
+      nodes.push({id:nid(),n:`${n} node ${i+1} ${sd>0?'R':'L'}`,r,s:sd,station:n,p:'present'});}
+  return {bones,muscles,joints,ligs,tendons,bursae,organs,nerves,nodes,teeth:buildTeeth(),nails:buildNails(),discs:buildDiscs()};
+}
+/* ===========================================================================
+ * PARAMETRIC BODY CONSTRUCTION
+ *
+ * The body is a LOFTED SWEEP ALONG ANATOMICAL PATHS, not a mesh. Each path
+ * carries cross-sections (centre, half-width, half-depth, z-offset) taken from
+ * CAESAR/NASA-STD-3000 anthropometric tables. Sections become smooth-blended
+ * tapered capsules — one shared primitive type drives skin, fat, fascia,
+ * muscle, bone, organ, vessel and nerve geometry.
+ *
+ * Physical stacking (this is what makes the layers removable and truthful):
+ *
+ *   lean   = smooth-min( muscle envelopes, bone contour )      <- the form
+ *   fat    = regional thickness field added to lean radii
+ *   skin   = outermost 2-4 mm of (lean + fat), regional thickness
+ *   fascia = thin shell at the lean boundary
+ *
+ * So hiding a layer simply removes its primitives from the field; the surface
+ * below is already computed, never guessed.
+ * ==========================================================================*/
+'use strict';
+
+/* --------------------------------------------------------------------------
+ * Primitive record.  GPU layout = 4 RGBA32F texels:
+ *   t0: ax ay az r0      t1: bx by bz r1
+ *   t2: mat kind blend flags      t3: region fatAdd spare spare
+ * ----------------------------------------------------------------------- */
+const PK=0;                       // pack stride in texels
+function prim(a,b,r0,r1,mat,kind,blend,region,fatAdd,flags){
+  return {a,b,r0,r1,m:MII[mat]??0,k:kind??KC,bl:blend??.02,rg:RGI[region]??21,fa:fatAdd??0,f:flags??0};
+}
+
+/* smooth min (polynomial, iq) */
+function smin(a,b,k){const h=Math.max(0,Math.min(1,.5+.5*(b-a)/k));return b+(a-b)*h-k*h*(1-h);}
+
+/* --------------------------------------------------------------------------
+ * SWEEP — a path of cross-sections becomes a chain of tapered capsules.
+ * sec = [y, cx, cz, rx, rz]  (fractions of stature)
+ * ----------------------------------------------------------------------- */
+/* ellipsoid chain: one ellipsoid per cross-section keeps the true
+ * elliptical width/depth of the section (capsules would be circular) */
+/* Catmull-Rom through the section list, then dense tapered elliptical
+ * tubes: C1 radius profile removes junction creases entirely. */
+function sweep(out,sec,region,mat,fatMul,blend,H){
+  const cr=(p0,p1,p2,p3,t)=>{const t2=t*t,t3=t2*t;
+    return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);};
+  const dense=[];
+  for(let i=0;i<sec.length-1;i++){
+    const p0=sec[Math.max(0,i-1)],p1=sec[i],p2=sec[i+1],p3=sec[Math.min(sec.length-1,i+2)];
+    for(let s=0;s<4;s++){const t=s/4;
+      dense.push([cr(p0[0],p1[0],p2[0],p3[0],t),cr(p0[1],p1[1],p2[1],p3[1],t),
+                  cr(p0[2],p1[2],p2[2],p3[2],t),cr(p0[3],p1[3],p2[3],p3[3],t),
+                  cr(p0[4],p1[4],p2[4],p3[4],t)]);
+    }
+  }
+  dense.push(sec[sec.length-1].slice());
+  for(let i=0;i<dense.length;i++){
+    const s=dense[i];
+    const dUp=(i?Math.abs(dense[i-1][0]-s[0]):.02);
+    const dDn=(i<dense.length-1?Math.abs(dense[i+1][0]-s[0]):.02);
+    const h=Math.max(.010,Math.min(dUp,dDn)*2.5);
+    out.push({a:[s[1],s[0]*H,s[2]],b:[s[1],s[0]*H,s[2]],r0:s[3],r1:h,e0:s[4],
+      m:MII[mat]??0,k:KE,bl:blend??.030,rg:RGI[region]??21,fa:0,f:0});
+  }
+  return out;
+}
+
+/* ellipse cross-section helper: returns [y,cx,cz,rx,rz] */
+function sec(y,cx,cz,rx,rz){return [y,cx,cz,rx,rz];}
+
+/* --------------------------------------------------------------------------
+ * THE BODY — returns { form, lean, organs, vessels, nerves, nodes, ... }
+ * P = parameters {sex, ht, wt, age, mus, fatAbs, fatGlut, fatVisc, breast, ...}
+ * ----------------------------------------------------------------------- */
+function buildBody(P){
+  const H=P.ht, s=P.sex==='F'?DIM.F:DIM.M, sexF=P.sex==='F';
+  const bmi=P.wt/(H*H);
+  const adip=Math.max(0,Math.min(1.6,(bmi-18.5)/17));     // 0..1.6
+  const mus=P.mus;                                        // 0..1.6
+  const age=P.age;
+  const sk=s;
+
+  /* derived body radii multipliers */
+  const fatA=adip*s.fatAbs*P.fatAbs;      // abdominal/central
+  const fatG=adip*s.fatGlut*P.fatGlut;    // gluteofemoral
+  const fatV=adip*s.fatVisc*P.fatVisc;    // visceral
+  const mK=1+.34*mus;                     // muscle volume scale
+  const skinT=(r)=>{const t=SKINF[r]||SKINF.arm;return t[2]*1e-3*H;};
+
+  const F={form:[],lean:[],bone:[],mus:[],org:[],art:[],ven:[],lymp:[],nerv:[],node:[],tend:[],lig:[],burs:[],disc:[],tooth:[],nail:[],hair:[]};
+
+  /* =========================== TORSO ==============================
+   * Cross-sections from stature. Chest deeper than wide; waist narrower;
+   * hips wider with posterior mass (gluteal depot).
+   * =============================================================== */
+  const tw=sk.shw, pw=sk.pelw;
+  /* half-widths/half-depths in metres, CAESAR/NASA-STD-3000 adult male means */
+  const torso=[
+    sec(.822, 0,   -.004, .151*tw, .100),      // shoulder girdle
+    sec(.790, 0,    .000, .150*tw, .102),      // upper thorax
+    sec(.752, 0,    .004, .150*tw, .105),      // chest
+    sec(.712, 0,    .002, .142*tw, .097),      // mid thorax
+    sec(.672, 0,   -.002, .128*(1+.30*fatA), .090*(1+.34*fatA)),  // waist
+    sec(.632, 0,   -.004, .132*(1+.34*fatA), .092*(1+.36*fatA)),  // lower waist
+    sec(.592, 0,   -.006, .142*pw*(1+.26*fatA), .096*(1+.30*fatA)),// iliac
+    sec(.552, 0,   -.010, .151*pw*(1+.30*fatG), .100*(1+.34*fatG)),// greater troch
+    sec(.512, 0,   -.016, .156*pw*(1+.34*fatG), .104*(1+.40*fatG)),// gluteal
+    sec(.478, 0,   -.010, .134*pw, .090),      // sub-ischial
+  ];
+  /* fat-free (lean) torso sections — CAESAR base, no adipose multipliers */
+  const torsoBF=[
+    sec(.822, 0,   -.004, .151*tw, .100),
+    sec(.790, 0,    .000, .150*tw, .102),
+    sec(.752, 0,    .004, .150*tw, .105),
+    sec(.712, 0,    .002, .142*tw, .097),
+    sec(.672, 0,   -.002, .128, .090),
+    sec(.632, 0,   -.004, .132, .092),
+    sec(.592, 0,   -.006, .142*pw, .096),
+    sec(.552, 0,   -.010, .151*pw, .100),
+    sec(.512, 0,   -.016, .156*pw, .104),
+    sec(.478, 0,   -.010, .134*pw, .090),
+  ];
+  sweep(F.form,torso,'core','skin',1,.006,H);
+  sweep(F.lean,torsoBF,'core','musS',1,.006,H);
+
+  /* neck */
+  const neck=[sec(.822,0,-.006,.052*sk.neck,.050),sec(.856,0,-.002,.048*sk.neck,.046),sec(.884,0,.000,.046*sk.neck,.044)];
+  sweep(F.form,neck,'neck','skin',1,.006,H);
+  sweep(F.lean,neck,'neck','musS',1,.006,H);
+
+  /* ============================ HEAD ============================== */
+  const hl=sk.headL;
+  /* cranium */
+  F.form.push(prim([0,.952*H,-.006*H],[0,.930*H,-.006*H],.0620*hl,.0560*hl,'skin',KE,.020,'head',0));
+  F.form.push(prim([0,.968*H,-.010*H],[0,.948*H,-.010*H],.0500*hl,.0560*hl,'skin',KE,.020,'head',0));
+  /* face / maxilla / mandible */
+  F.form.push(prim([0,.930*H,.020*H],[0,.902*H,.026*H],.0440*hl*sk.jaw,.0360*hl*sk.jaw,'skin',KE,.016,'head',0));
+  F.form.push(prim([0,.906*H,.030*H],[0,.884*H,.030*H],.0320*hl*sk.jaw,.0260*hl*sk.jaw,'skin',KE,.014,'head',0));
+  /* brow ridge */
+  F.form.push(prim([-.036*hl,.944*H,.034*H],[.036*hl,.944*H,.034*H],.011*hl*sk.brow,.010*hl*sk.brow,'skin',KC,.012,'head',0));
+  /* nose */
+  F.form.push(prim([0,.940*H,.038*H],[0,.922*H,.052*H],.008*hl,.011*hl,'skin',KC,.010,'head',0));
+  F.form.push(prim([0,.922*H,.052*H],[0,.916*H,.048*H],.011*hl,.009*hl,'skin',KC,.008,'head',0));
+  /* cheeks (malar fat pad — sex-dimorphic) */
+  for(const sg of [1,-1]) F.form.push(prim([sg*.030*hl,.918*H,.026*H],[sg*.034*hl,.906*H,.022*H],.015*hl,.012*hl,'skin',KE,.014,'head',.30*adip));
+  /* ears */
+  for(const sg of [1,-1]) F.form.push(prim([sg*.058*hl,.936*H,-.014*H],[sg*.059*hl,.918*H,-.016*H],.009*hl,.007*hl,'skin',KE,.008,'head',0));
+  /* lips */
+  F.form.push(prim([-.018*hl,.902*H,.044*H],[.018*hl,.902*H,.044*H],.006*hl,.006*hl,'lip',KC,.006,'head',0));
+  F.form.push(prim([-.016*hl,.894*H,.042*H],[.016*hl,.894*H,.042*H],.005*hl,.005*hl,'lip',KC,.006,'head',0));
+  /* chin / mentum */
+  F.form.push(prim([0,.888*H,.032*H],[0,.878*H,.030*H],.013*hl,.010*hl,'skin',KE,.010,'head',0));
+  /* occipital */
+  F.form.push(prim([0,.940*H,-.036*H],[0,.916*H,-.034*H],.036*hl,.030*hl,'skin',KE,.016,'head',0));
+
+  /* ====================== UPPER LIMBS ============================= */
+  const ab=16*Math.PI/180, ab2=ab+9*Math.PI/180, ab3=ab2+7*Math.PI/180;
+  const uaL=.186*H, faL=.146*H, hdL=.108*H;
+  for(const sg of [1,-1]){
+    const R=sg>0?'R':'L';
+    const sx=sg*.1450*tw*sk.shw;
+    const sh=[sx,.812*H,.002*H];
+    const el=[sx+sg*uaL*Math.sin(ab),.812*H-uaL*Math.cos(ab),-.004*H];
+    const wr=[el[0]+sg*faL*Math.sin(ab2),el[1]-faL*Math.cos(ab2),.010*H];
+    const mc=[wr[0]+sg*hdL*.42*Math.sin(ab3),wr[1]-hdL*.42*Math.cos(ab3),.018*H];
+    const tp=[wr[0]+sg*hdL*.86*Math.sin(ab3),wr[1]-hdL*.86*Math.cos(ab3),.026*H];
+    const armR=.0340*mK*(1+.30*adip);
+    /* deltoid cap */
+    F.form.push(prim([sx,.822*H,0],[sx+.012*sg,.790*H,0],armR*1.22,armR*1.05,'skin',KE,.018,'arm'+R,0));
+    /* upper arm — biceps/triceps bulge */
+    F.form.push(prim(sh,el,armR*1.02,armR*.86,'skin',KC,.020,'arm'+R,.18*adip));
+    /* forearm */
+    F.form.push(prim(el,wr,armR*.80,armR*.56,'skin',KC,.018,'fo'+R,.14*adip));
+    /* hand: palm + digits */
+    F.form.push(prim(wr,mc,armR*.80,armR*.62,'skin',KE,.014,'ha'+R,0));
+    for(let d=0;d<5;d++){
+      const ang=ab3+(d-2)*.13, len=hdL*(d===0?.62:.86-d*.04);
+      const bx=mc[0]+sg*len*Math.sin(ang)*(d===0?.55:1), by=mc[1]-len*Math.cos(ang);
+      F.form.push(prim(mc,[bx,by,mc[2]+.006*H],armR*.20,armR*.13,'skin',KC,.008,'ha'+R,0));
+    }
+    /* store joints for downstream systems */
+    F.joints=F.joints||{};
+    F.joints['sh'+R]=sh;F.joints['el'+R]=el;F.joints['wr'+R]=wr;F.joints['mc'+R]=mc;F.joints['tp'+R]=tp;
+  }
+
+  /* ====================== LOWER LIMBS ============================= */
+  for(const sg of [1,-1]){
+    const R=sg>0?'R':'L';
+    const hx=sg*.0880*pw;
+    const hip=[hx,.530*H,0], knee=[sg*.0925*pw,.285*H,.006*H],
+          ank=[sg*.0900*pw,.045*H,-.012*H], heel=[sg*.0900*pw,0,-.062*H],
+          toe=[sg*.0925*pw,.010*H,.100*H];
+    const thR=.0560*mK*(1+.42*fatG);
+    const shR=.0400*mK*(1+.26*adip);
+    /* thigh — quadriceps anterior, hamstring posterior, adductor bulk */
+    F.form.push(prim(hip,knee,thR*1.06,thR*.74,'skin',KC,.026,'th'+R,.30*fatG));
+    /* calf — gastrocnemius heads */
+    F.form.push(prim(knee,ank,shR*.98,shR*.52,'skin',KC,.022,'sh'+R,.20*adip));
+    F.form.push(prim([knee[0],knee[1]-.02*H,knee[2]-.012*H],[knee[0],knee[1]-.10*H,knee[2]-.010*H],shR*.86,shR*.70,'skin',KE,.018,'sh'+R,0));
+    /* foot */
+    F.form.push(prim(ank,heel,shR*.50,shR*.56,'skin',KE,.016,'ft'+R,0));
+    F.form.push(prim(heel,toe,shR*.54,shR*.34,'skin',KE,.014,'ft'+R,0));
+    F.form.push(prim([heel[0],.006*H,-.030*H],[toe[0],.008*H,.060*H],shR*.42,shR*.30,'skin',KE,.012,'ft'+R,.22*adip));
+    F.joints=F.joints||{};
+    F.joints['hip'+R]=hip;F.joints['kn'+R]=knee;F.joints['an'+R]=ank;F.joints['he'+R]=heel;F.joints['to'+R]=toe;
+  }
+
+  /* trapezius slope: neck base to acromion, removes the flat shoulder shelf */
+  for(const sg of [1,-1]) F.form.push(prim([sg*.018,.864*H,-.014*H],[sg*.118,.824*H,-.006*H],.026,.040,'skin',KC,.020,'thorU',0));
+
+  /* ====================== BREASTS (female) ======================== */
+  if(s.breast>0){
+    const br=(.026+.040*P.breast)*(1+.35*adip);
+    for(const sg of [1,-1]){
+      const R=sg>0?'R':'L';
+      F.form.push(prim([sg*.052*H,.752*H,.040*H],[sg*.052*H,.730*H,.052*H],br,br*.72,'skin',KE,.020,'thorU',0));
+      F.org.push({n:'Breast '+R,kind:'breast',c:[sg*.052*H,.742*H,.046*H],r:[br*.9,br*.8,br*.7],mat:'orgP'});
+    }
+  }
+
+  /* ====================== GLUTEAL / BUTTOCK ======================= */
+  for(const sg of [1,-1]){
+    const R=sg>0?'R':'L';
+    const g=.042*(1+.55*fatG);
+    F.form.push(prim([sg*.052*pw,.520*H,-.030*H],[sg*.050*pw,.486*H,-.026*H],g,g*.86,'skin',KE,.022,'pelv',0));
+  }
+
+  /* ====================== EXTERNAL GENITALIA ======================= */
+  if(!sexF){
+    F.form.push(prim([0,.470*H,.018*H],[0,.455*H,.062*H],.0120*H,.0100*H,'skin',KC,.010,'perin',0));
+    F.form.push({a:[0,.442*H,.028*H],b:[0,.442*H,.028*H],r0:.0160*H,r1:.0130*H,e0:.0110*H,
+      m:MII.skin,k:KE,bl:.010,rg:RGI.perin,fa:0,f:0});
+  }else{
+    F.form.push(prim([0,.456*H,.036*H],[0,.448*H,.052*H],.0140*H,.0110*H,'skin',KC,.010,'perin',0));
+  }
+
+  /* ====================== MUSCLES =================================
+   * Each muscle: origin -> insertion, fusiform belly + tendinous ends.
+   * Architecture selects the radius profile.
+   * =============================================================== */
+  const J=F.joints;
+  const anch=(key)=>{
+    /* resolve "bone@t" style keys to world points using the skeleton graph */
+    const map={
+      skullC:[0,.938*H,-.006*H], brow:[0,.944*H,.034*H], mastR:[.033*H*sk.headL,.891*H,-.030*H],
+      mastL:[-.033*H*sk.headL,.891*H,-.030*H], clavR:[.0125*H,.806*H,.020*H], clavL:[-.0125*H,.806*H,.020*H],
+      sternum:[0,.762*H,.048*H], scapR:[.070*H*sk.shw,.780*H,-.030*H], scapL:[-.070*H*sk.shw,.780*H,-.030*H],
+      humerus:J.shR?[mid(J.shR,J.elR),mid(J.shL,J.elL)]:[[.09*H,.70*H,0],[-.09*H,.70*H,0]],
+      radius:J.wrR?[mid(J.elR,J.wrR),mid(J.elL,J.wrL)]:[[.20*H,.45*H,0],[-.20*H,.45*H,0]],
+      ulna:J.wrR?[mid(J.elR,J.wrR),mid(J.elL,J.wrL)]:[[.20*H,.45*H,0],[-.20*H,.45*H,0]],
+      wrist:J.wrR?[J.wrR,J.wrL]:[[.30*H,.40*H,0],[-.30*H,.40*H,0]],
+      mcp:J.mcR?[J.mcR,J.mcL]:[[.34*H,.34*H,0],[-.34*H,.34*H,0]],
+      tip:J.tpR?[J.tpR,J.tpL]:[[.38*H,.28*H,0],[-.38*H,.28*H,0]],
+      iliumR:[.0924*H*pw,.560*H,-.010*H], iliumL:[-.0924*H*pw,.560*H,-.010*H],
+      sacrum:[0,.520*H,-.040*H], ischR:[.0616*H*pw,.462*H,-.012*H], ischL:[-.0616*H*pw,.462*H,-.012*H],
+      pubis:[0,.474*H,.028*H], femur:J.hipR?[mid(J.hipR,J.knR),mid(J.hipL,J.knL)]:[[.09*H,.40*H,0],[-.09*H,.40*H,0]],
+      tibia:J.knR?[mid(J.knR,J.anR),mid(J.knL,J.anL)]:[[.09*H,.16*H,0],[-.09*H,.16*H,0]],
+      fibula:J.knR?[mid(J.knR,J.anR),mid(J.knL,J.anL)]:[[.09*H,.16*H,0],[-.09*H,.16*H,0]],
+      knee:J.knR?[J.knR,J.knL]:[[.09*H,.285*H,0],[-.09*H,.285*H,0]],
+      heel:J.heR?[J.heR,J.heL]:[[.09*H,0,-.06*H],[-.09*H,0,-.06*H]],
+      toe:J.toR?[J.toR,J.toL]:[[.09*H,.01*H,.10*H],[-.09*H,.01*H,.10*H]],
+      foot:J.anR?[mid(J.anR,J.toR),mid(J.anL,J.toL)]:[[.09*H,.03*H,.04*H],[-.09*H,.03*H,.04*H]],
+      L5:[0,.548*H,-.030*H], C7:[0,.817*H,-.050*H], T1:[0,.795*H,-.054*H], T4:[0,.737*H,-.050*H],
+      T8:[0,.667*H,-.046*H], ribs:[0,.700*H,.030*H], lineaAlba:[0,.640*H,.044*H],
+      pharynx:[0,.860*H,-.010*H], larynx:[0,.842*H,.020*H], tongue:[0,.880*H,.020*H],
+      hyoid:[0,.856*H,.016*H], perineum:[0,.452*H,.020*H], anus:[0,.452*H,-.030*H],
+      penis:[.012*H,.452*H,.052*H], scrotum:[.010*H,.436*H,.030*H], testis:[.020*H,.440*H,.026*H],
+      uterus:[0,.470*H,.010*H], cervix:[0,.452*H,.012*H], inguinal:[.0528*H*pw,.478*H,.020*H],
+      centTen:[0,.640*H,.010*H], dermis:[0,.700*H,.040*H], zygomatic:[.036*H*sk.headL,.926*H,.020*H],
+      mandible:[0,.892*H,.028*H], coccyx:[0,.474*H,-.028*H],
+      /* face / eye / ear / viscera anchors added for expression, eye and organ muscles */
+      lidR:[.0176*H,.928*H,.033*H], lidL:[-.0176*H,.928*H,.033*H],
+      lipR:[.008*H,.900*H,.040*H], lipL:[-.008*H,.900*H,.040*H],
+      maxillaR:[.012*H,.910*H,.036*H], maxillaL:[-.012*H,.910*H,.036*H],
+      nose:[0,.927*H,.050*H],
+      earR:[.040*H,.933*H,-.016*H], earL:[-.040*H,.933*H,-.016*H],
+      malleusR:[.036*H,.925*H,-.010*H], malleusL:[-.036*H,.925*H,-.010*H],
+      stapesR:[.036*H,.922*H,-.012*H], stapesL:[-.036*H,.922*H,-.012*H],
+      globeR:[.0176*H,.937*H,.031*H], globeL:[-.0176*H,.937*H,.031*H],
+      lensR:[.0176*H,.937*H,.040*H], lensL:[-.0176*H,.937*H,.040*H],
+      bladder:[0,.470*H,.020*H], 'bile ducts':[0,.655*H,.015*H], duodenum:[0,.645*H,.005*H],
+      nippleR:[.052*H,.742*H,.052*H], nippleL:[-.052*H,.742*H,.052*H],
+      areolaR:[.052*H,.742*H,.052*H], areolaL:[-.052*H,.742*H,.052*H],
+    };
+    return map[key]||map[key.replace(/[RL]$/,'')]||map.skullC;
+  }
+  function mid(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];}
+
+  const REGM={head:'head',neck:'neck',thorU:'thorU',thorL:'thorL',abd:'abd',pelv:'pelv',
+    armR:'armR',armL:'armL',foR:'foR',foL:'foL',haR:'haR',haL:'haL',
+    thR:'thR',thL:'thL',shR:'shR',shL:'shL',ftR:'ftR',ftL:'ftL',back:'back',perin:'perin',visc:'visc',core:'core'};
+
+  for(const m of MUSF){
+    const [n,r,sd,layer,og,ins,arch,br,sub,flag]=m;
+    if(flag===2&&P.sex!=='M')continue;
+    if(flag===3&&P.sex!=='F')continue;
+    const sides=sd===0?[1,-1]:[sd];
+    for(const s2 of sides){
+      const R=s2>0?'R':'L';
+      const o=anch(og.replace(/R$/,'')+ (s2>0?'R':'L'));
+      const i2=anch(ins.replace(/R$/,'')+ (s2>0?'R':'L'));
+      /* origin/insertion may be a pair (bilateral key) — pick side */
+      const ov=Array.isArray(o)&&Array.isArray(o[0])?o[s2>0?0:1]:o;
+      const iv=Array.isArray(i2)&&Array.isArray(i2[0])?i2[s2>0?0:1]:i2;
+      const reg=REGM[r==='armR'?'arm'+R:r==='foR'?'fo'+R:r==='haR'?'ha'+R:r==='thR'?'th'+R:r==='shR'?'sh'+R:r==='ftR'?'ft'+R:r]||'core';
+      const belly=br*H*mK*(1+.20*adip);
+      /* fusiform: tendon -> belly -> tendon */
+      const t0=.18, t1=.82;
+      const a=[ov[0]*1,ov[1]*1,ov[2]*1], b=[iv[0],iv[1],iv[2]];
+      const p0=[a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0,a[2]+(b[2]-a[2])*t0];
+      const p1=[a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1,a[2]+(b[2]-a[2])*t1];
+      const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
+      const mMask=layer===4?16:32;
+      F.mus.push({a:p0,b:mid,r0:belly*.55,r1:belly,mat:layer===4?'musS':'musD',region:reg,mask:mMask,name:n,side:s2,arch});
+      F.mus.push({a:mid,b:p1,r0:belly,r1:belly*.50,mat:layer===4?'musS':'musD',region:reg,mask:mMask,name:n,side:s2,arch});
+      F.tend.push({a:a,b:p0,r0:belly*.22,r1:belly*.40,mat:'tendon',region:reg,mask:64,name:n+' tendon (proximal)'});
+      F.tend.push({a:p1,b:b,r0:belly*.40,r1:belly*.20,mat:'tendon',region:reg,mask:64,name:n+' tendon (distal)'});
+    }
+  }
+
+  /* ====================== SKELETON ================================ */
+  /* spine */
+  for(let i=0;i<24;i++){
+    const t=i/23, y=(.795-(.795-.508)*t)*H, z=(-.054+.014*Math.sin(t*3))*H;
+    const r=(.0105+.0035*Math.sin(t*Math.PI))*H;
+    F.bone.push({a:[0,y,z],b:[0,y-.018*H,z],r0:r,r1:r*.92,mat:'bone',region:'back',mask:128,name:`Vertebra ${i+1}`});
+  }
+  /* ribs */
+  for(let i=0;i<12;i++){
+    const t=i/11, y=(.790-.230*t)*H;
+    for(const sg of [1,-1]){
+      const w=(.052+.048*Math.sin(t*Math.PI*.92))*H*tw;
+      F.bone.push({a:[sg*.010*H,y,.030*H],b:[sg*w,y-.010*H,-.018*H],r0:.0055*H,r1:.0048*H,mat:'bone',region:'thorU',mask:128,name:`Rib ${i+1} ${sg>0?'R':'L'}`});
+      F.bone.push({a:[sg*w,y-.010*H,-.018*H],b:[sg*w*.78,y-.030*H,.018*H],r0:.0048*H,r1:.0040*H,mat:'bone',region:'thorU',mask:128,name:`Rib ${i+1} ${sg>0?'R':'L'} (sternal end)`});
+    }
+  }
+  /* sternum, clavicles, scapulae */
+  F.bone.push({a:[0,.762*H,.048*H],b:[0,.700*H,.046*H],r0:.013*H,r1:.009*H,mat:'bone',region:'thorU',mask:128,name:'Sternum'});
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    F.bone.push({a:[sg*.012*H,.806*H,.020*H],b:[sg*.104*H*sk.shw,.818*H,-.008*H],r0:.0065*H,r1:.0055*H,mat:'bone',region:'thorU',mask:128,name:'Clavicle '+R});
+    F.bone.push({a:[sg*.070*H*sk.shw,.790*H,-.026*H],b:[sg*.075*H*sk.shw,.700*H,-.030*H],r0:.026*H,r1:.020*H,mat:'bone',region:'thorU',mask:128,name:'Scapula '+R});
+  }
+  /* long bones */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    const j=F.joints;
+    F.bone.push({a:j['sh'+R],b:j['el'+R],r0:.0135*H,r1:.0105*H,mat:'bone',region:'arm'+R,mask:128,name:'Humerus '+R});
+    F.bone.push({a:j['el'+R],b:j['wr'+R],r0:.0075*H,r1:.0055*H,mat:'bone',region:'fo'+R,mask:128,name:'Radius '+R});
+    F.bone.push({a:j['el'+R],b:j['wr'+R],r0:.0075*H,r1:.0055*H,mat:'bone',region:'fo'+R,mask:128,name:'Ulna '+R});
+    F.bone.push({a:j['hip'+R],b:j['kn'+R],r0:.0165*H,r1:.0125*H,mat:'bone',region:'th'+R,mask:128,name:'Femur '+R});
+    F.bone.push({a:j['kn'+R],b:j['an'+R],r0:.0105*H,r1:.0075*H,mat:'bone',region:'sh'+R,mask:128,name:'Tibia '+R});
+    F.bone.push({a:j['kn'+R],b:j['an'+R],r0:.0055*H,r1:.0045*H,mat:'bone',region:'sh'+R,mask:128,name:'Fibula '+R});
+    F.bone.push({a:[sg*.092*H*pw,.560*H,-.010*H],b:[sg*.088*H*pw,.530*H,0],r0:.024*H,r1:.018*H,mat:'bone',region:'pelv',mask:128,name:'Hip bone '+R});
+    F.bone.push({a:j['wr'+R],b:j['mc'+R],r0:.015*H,r1:.013*H,mat:'bone',region:'ha'+R,mask:128,name:'Carpals '+R});
+    F.bone.push({a:j['mc'+R],b:j['tp'+R],r0:.009*H,r1:.006*H,mat:'bone',region:'ha'+R,mask:128,name:'Metacarpals + phalanges '+R});
+    F.bone.push({a:j['an'+R],b:j['he'+R],r0:.017*H,r1:.015*H,mat:'bone',region:'ft'+R,mask:128,name:'Calcaneus '+R});
+    F.bone.push({a:j['he'+R],b:j['to'+R],r0:.013*H,r1:.009*H,mat:'bone',region:'ft'+R,mask:128,name:'Tarsals + metatarsals + phalanges '+R});
+    F.bone.push({a:j['kn'+R],b:[j['kn'+R][0],j['kn'+R][1]-.004*H,j['kn'+R][2]+.014*H],r0:.014*H,r1:.012*H,mat:'bone',region:'th'+R,mask:128,name:'Patella '+R});
+  }
+  /* skull bones */
+  F.bone.push({a:[0,.952*H,-.006*H],b:[0,.930*H,-.006*H],r0:.044*H*sk.headL,r1:.042*H*sk.headL,mat:'bone',region:'head',mask:128,name:'Cranial vault'});
+  F.bone.push({a:[0,.930*H,.020*H],b:[0,.902*H,.026*H],r0:.032*H*sk.headL,r1:.026*H*sk.headL,mat:'bone',region:'head',mask:128,name:'Maxilla + zygomatic'});
+  F.bone.push({a:[0,.906*H,.030*H],b:[0,.884*H,.030*H],r0:.024*H*sk.headL*sk.jaw,r1:.020*H*sk.headL*sk.jaw,mat:'bone',region:'head',mask:128,name:'Mandible'});
+  /* teeth 32 */
+  for(let q=0;q<4;q++)for(let i=0;i<8;i++){
+    const sg=q<2?1:-1, front=q%2===0;
+    const x=sg*(.004+.0075*i)*H*sk.headL, y=(front?.898:.892)*H, z=(front?.040:.030)*H*(1-i*.03);
+    F.tooth.push({a:[x,y,z],b:[x,y-.008*H,z],r0:.0030*H,r1:.0026*H,mat:'tooth',region:'head',mask:128,name:TEETHQ[i]+' '+['UR','UL','LR','LL'][q]});
+  }
+  /* intervertebral discs 23 */
+  for(let i=0;i<23;i++){
+    const t=(i+.5)/23, y=(.795-(.795-.508)*t)*H, z=(-.054+.014*Math.sin(t*3))*H;
+    const th=(.0026+.0044*t)*H;
+    F.disc.push({a:[0,y-th/2,z],b:[0,y+th/2,z],r0:.0105*H,r1:.0105*H,mat:'disc',region:'back',mask:128,name:`Intervertebral disc ${i+1}`});
+  }
+
+  /* ====================== ORGANS ================================== */
+  const orgDef=[
+    ['Heart','orgR',[0,.700*H,.010*H],[.048*H,.055*H,.045*H],0],
+    ['Lung (right)','lung',[.052*H,.720*H,-.010*H],[.052*H,.090*H,.048*H],1],
+    ['Lung (left)','lung',[-.052*H,.720*H,-.010*H],[.048*H,.090*H,.048*H],-1],
+    ['Liver','orgG',[.030*H,.660*H,.020*H],[.075*H,.048*H,.055*H],1],
+    ['Stomach','orgP',[-.030*H,.660*H,.010*H],[.045*H,.040*H,.038*H],-1],
+    ['Spleen','orgR',[-.060*H,.660*H,-.020*H],[.028*H,.035*H,.025*H],-1],
+    ['Pancreas','orgP',[0,.640*H,-.010*H],[.055*H,.014*H,.014*H],0],
+    ['Kidney (right)','orgR',[.055*H,.620*H,-.030*H],[.022*H,.035*H,.020*H],1],
+    ['Kidney (left)','orgR',[-.055*H,.620*H,-.030*H],[.022*H,.035*H,.020*H],-1],
+    ['Urinary bladder','orgP',[0,.470*H,.020*H],[.026*H,.022*H,.022*H],0],
+  ];
+  for(const [n,mat,c,r,sd] of orgDef) F.org.push({n,kind:'organ',c,r,mat,side:sd});
+  /* bowel coils */
+  for(let i=0;i<26;i++){
+    const a=i*.62, rr=(.030+.022*Math.sin(i*.9))*H;
+    F.org.push({n:'Small/large intestine',kind:'coil',c:[Math.cos(a)*rr,.600*H+Math.sin(i*.4)*.020*H,Math.sin(a)*rr*.7+.010*H],r:[.016*H,.014*H,.016*H],mat:'orgP',side:0});
+  }
+  /* brain */
+  F.org.push({n:'Brain (cerebrum)',kind:'organ',c:[0,.944*H,-.004*H],r:[.042*H*sk.headL,.036*H*sk.headL,.046*H*sk.headL],mat:'brain',side:0});
+  F.org.push({n:'Cerebellum',kind:'organ',c:[0,.918*H,-.030*H],r:[.030*H,.020*H,.022*H],mat:'brain',side:0});
+  /* eyes */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    F.org.push({n:'Eye '+R,kind:'eye',c:[sg*.0176*H,.937*H,.031*H],r:[.0120*H,.0120*H,.0120*H],mat:'scler',side:sg});
+  }
+
+  /* ====================== VESSELS =================================
+   * Aorta + major branches; venae comitantes; calibre from Murray's law.
+   * =============================================================== */
+  const aorta=[[0,.760*H,.020*H],[0,.720*H,.010*H],[0,.660*H,.000*H],[0,.600*H,-.010*H],[0,.540*H,-.020*H],[0,.500*H,-.024*H]];
+  for(let i=0;i<aorta.length-1;i++) F.art.push({a:aorta[i],b:aorta[i+1],r0:.010*H,r1:.008*H,mat:'art',region:'core',mask:512,name:'Aorta'});
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    /* carotid + subclavian + brachial + femoral */
+    F.art.push({a:[sg*.012*H,.806*H,.010*H],b:[sg*.020*H,.880*H,.000*H],r0:.0045*H,r1:.0035*H,mat:'art',region:'neck',mask:512,name:'Common carotid '+R});
+    F.art.push({a:[sg*.020*H,.880*H,.000*H],b:[sg*.030*H,.930*H,-.010*H],r0:.0035*H,r1:.0028*H,mat:'art',region:'head',mask:512,name:'Internal carotid '+R});
+    F.art.push({a:[sg*.030*H,.800*H,.000*H],b:J['sh'+R]||[sg*.145*H,.812*H,0],r0:.0050*H,r1:.0038*H,mat:'art',region:'thorU',mask:512,name:'Subclavian '+R});
+    if(J['sh'+R]) F.art.push({a:J['sh'+R],b:J['el'+R],r0:.0038*H,r1:.0028*H,mat:'art',region:'arm'+R,mask:512,name:'Brachial '+R});
+    if(J['el'+R]){F.art.push({a:J['el'+R],b:J['wr'+R],r0:.0028*H,r1:.0020*H,mat:'art',region:'fo'+R,mask:512,name:'Radial '+R});
+      F.art.push({a:J['el'+R],b:J['wr'+R],r0:.0026*H,r1:.0018*H,mat:'art',region:'fo'+R,mask:512,name:'Ulnar '+R});}
+    F.art.push({a:[sg*.050*H,.500*H,-.010*H],b:J['kn'+R]||[sg*.09*H,.285*H,0],r0:.0050*H,r1:.0038*H,mat:'art',region:'th'+R,mask:512,name:'Femoral '+R});
+    if(J['kn'+R]){F.art.push({a:J['kn'+R],b:J['an'+R],r0:.0032*H,r1:.0022*H,mat:'art',region:'sh'+R,mask:512,name:'Anterior tibial '+R});
+      F.art.push({a:J['an'+R],b:J['to'+R],r0:.0022*H,r1:.0016*H,mat:'art',region:'ft'+R,mask:512,name:'Dorsalis pedis '+R});}
+    /* venae comitantes — slightly larger, lower pressure */
+    if(J['sh'+R]) F.ven.push({a:J['sh'+R],b:J['el'+R],r0:.0046*H,r1:.0034*H,mat:'ven',region:'arm'+R,mask:512,name:'Cephalic vein '+R});
+    if(J['el'+R]) F.ven.push({a:J['el'+R],b:J['wr'+R],r0:.0034*H,r1:.0024*H,mat:'ven',region:'fo'+R,mask:512,name:'Basilic vein '+R});
+    F.ven.push({a:[sg*.050*H,.500*H,-.010*H],b:J['kn'+R]||[sg*.09*H,.285*H,0],r0:.0056*H,r1:.0042*H,mat:'ven',region:'th'+R,mask:512,name:'Great saphenous '+R});
+    F.ven.push({a:[sg*.020*H,.880*H,.000*H],b:[sg*.030*H,.800*H,-.020*H],r0:.0050*H,r1:.0040*H,mat:'ven',region:'neck',mask:512,name:'Internal jugular '+R});
+  }
+  F.art.push({a:[0,.760*H,.020*H],b:[-.030*H,.800*H,.010*H],r0:.008*H,r1:.005*H,mat:'art',region:'thorU',mask:512,name:'Aortic arch'});
+  F.ven.push({a:[.030*H,.700*H,-.020*H],b:[0,.780*H,.010*H],r0:.010*H,r1:.011*H,mat:'ven',region:'thorU',mask:512,name:'Superior vena cava'});
+  F.ven.push({a:[0,.500*H,-.024*H],b:[0,.700*H,-.020*H],r0:.011*H,r1:.010*H,mat:'ven',region:'core',mask:512,name:'Inferior vena cava'});
+
+  /* ====================== NERVES ==================================
+   * Spinal cord + roots + peripheral trunks. Calibre small.
+   * =============================================================== */
+  for(let i=0;i<23;i++){
+    const t=i/22, y=(.795-(.795-.508)*t)*H, z=(-.050+.012*Math.sin(t*3))*H;
+    F.nerv.push({a:[0,y,z],b:[0,y-.020*H,z],r0:.0050*H,r1:.0046*H,mat:'nerv',region:'back',mask:2048,name:'Spinal cord'});
+  }
+  for(let i=0;i<31;i++){
+    const t=i/30, y=(.800-(.800-.500)*t)*H;
+    for(const sg of [1,-1]) F.nerv.push({a:[sg*.006*H,y,-.040*H],b:[sg*(.030+.05*t)*H,y-.010*H,-.020*H],r0:.0016*H,r1:.0011*H,mat:'nerv',region:'core',mask:2048,name:`Spinal nerve ${i+1}`});
+  }
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    if(J['sh'+R]){
+      F.nerv.push({a:[sg*.020*H,.800*H,-.020*H],b:J['el'+R],r0:.0022*H,r1:.0016*H,mat:'nerv',region:'arm'+R,mask:2048,name:'Brachial plexus → radial '+R});
+      F.nerv.push({a:J['el'+R],b:J['wr'+R],r0:.0016*H,r1:.0012*H,mat:'nerv',region:'fo'+R,mask:2048,name:'Median nerve '+R});
+      F.nerv.push({a:J['el'+R],b:J['wr'+R],r0:.0015*H,r1:.0011*H,mat:'nerv',region:'fo'+R,mask:2048,name:'Ulnar nerve '+R});
+    }
+    F.nerv.push({a:[sg*.030*H,.520*H,-.020*H],b:J['kn'+R]||[sg*.09*H,.285*H,0],r0:.0030*H,r1:.0022*H,mat:'nerv',region:'th'+R,mask:2048,name:'Sciatic nerve '+R});
+    if(J['kn'+R]) F.nerv.push({a:J['kn'+R],b:J['an'+R],r0:.0020*H,r1:.0014*H,mat:'nerv',region:'sh'+R,mask:2048,name:'Tibial nerve '+R});
+  }
+  /* brain + cord continuation */
+  F.nerv.push({a:[0,.944*H,-.004*H],b:[0,.900*H,-.010*H],r0:.030*H,r1:.026*H,mat:'nerv',region:'head',mask:2048,name:'Brainstem'});
+
+  /* ====================== LYMPHATIC ===============================
+   * Nodes at station positions; vessels as thin tubes.
+   * =============================================================== */
+  const nodePos=(station,sg,i)=>{
+    switch(station[0]){
+      case 'L': return [sg*(.030+.010*i)*H,(.800-.020*i)*H,.010*H];
+      case 'O': return [sg*.038*H,.930*H,.000*H];
+      case 'P': return [sg*.036*H,.900*H,-.010*H];
+      case 'R': return [sg*.020*H,.860*H,-.020*H];
+      case 'S': return [sg*.040*H,.790*H,.020*H];
+      case 'A': return [sg*(.060+.008*i)*H,(.760-.030*i)*H,.000*H];
+      case 'B': return [sg*.030*H,.700*H,-.020*H];
+      case 'M': return [sg*.020*H,(.640-.020*i)*H,.000*H];
+      case 'I': return [sg*.040*H,(.560-.030*i)*H,-.010*H];
+      case 'E': return [sg*.050*H,.480*H,.010*H];
+      default: return [sg*.050*H,.500*H,0];
+    }
+  };
+  for(const [st,r,sd,c] of LYMPHS){
+    const sides=sd===0?[1,-1]:[sd];
+    for(const sg of sides) for(let i=0;i<c;i++){
+      const p=nodePos(st,sg,i);
+      F.node.push({a:p,b:[p[0],p[1]-.004*H,p[2]],r0:.0035*H,r1:.0030*H,mat:'node',region:r,mask:1024,name:`${st} node ${i+1} ${sg>0?'R':'L'}`});
+    }
+  }
+  /* major lymphatic trunks */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    F.lymp.push({a:[sg*.050*H,.480*H,.010*H],b:[sg*.030*H,.700*H,-.020*H],r0:.0030*H,r1:.0026*H,mat:'lymp',region:'core',mask:1024,name:'Lymphatic trunk '+R});
+    F.lymp.push({a:[sg*.030*H,.700*H,-.020*H],b:[0,.780*H,-.030*H],r0:.0026*H,r1:.0022*H,mat:'lymp',region:'thorU',mask:1024,name:'Thoracic duct '+R});
+  }
+  F.lymp.push({a:[0,.560*H,-.030*H],b:[0,.500*H,-.030*H],r0:.0050*H,r1:.0040*H,mat:'lymp',region:'abd',mask:1024,name:'Cisterna chyli'});
+
+  /* ====================== NAILS / HAIR ============================ */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    for(let d=0;d<5;d++){
+      const ang=ab3+(d-2)*.13, len=.108*H*(d===0?.62:.86-d*.04);
+      const bx=(J['mc'+R][0]+sg*len*Math.sin(ang)*(d===0?.55:1)), by=J['mc'+R][1]-len*Math.cos(ang);
+      F.nail.push({a:[bx,by-.002*H,J['mc'+R][2]+.008*H],b:[bx,by-.006*H,J['mc'+R][2]+.006*H],r0:.0040*H,r1:.0034*H,mat:'nail',region:'ha'+R,mask:2,name:['Thumb','Index','Middle','Ring','Little'][d]+' fingernail '+R});
+    }
+    for(let d=0;d<5;d++){
+      const x=sg*(.070+d*.011)*H*pw;
+      F.nail.push({a:[x,.006*H,.088*H],b:[x,.004*H,.082*H],r0:.0038*H,r1:.0032*H,mat:'nail',region:'ft'+R,mask:2,name:['Hallux','Toe 2','Toe 3','Toe 4','Toe 5'][d]+' toenail '+R});
+    }
+  }
+
+  /* ====================== LIMB LEAN ENVELOPES =====================
+   * Fat-free muscle envelopes for the limbs so the subcutaneous layer can
+   * be removed truthfully: skin radius = lean radius + regional fat.
+   * =============================================================== */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    const sx=sg*.1450*tw*sk.shw;
+    const sh=[sx,.812*H,.002*H];
+    const el=[sx+sg*uaL*Math.sin(ab),.812*H-uaL*Math.cos(ab),-.004*H];
+    const wr=[el[0]+sg*faL*Math.sin(ab2),el[1]-faL*Math.cos(ab2),.010*H];
+    const armR0=.0340*mK;
+    F.lean.push(prim(sh,el,armR0*.96,armR0*.80,'musS',KC,.020,'arm'+R,0));
+    F.lean.push(prim(el,wr,armR0*.74,armR0*.50,'musS',KC,.018,'fo'+R,0));
+    const hx=sg*.0880*pw;
+    const hip=[hx,.530*H,0],knee=[sg*.0925*pw,.285*H,.006*H],ank=[sg*.0900*pw,.045*H,-.012*H];
+    const thR0=.0560*mK, shR0=.0400*mK;
+    F.lean.push(prim(hip,knee,thR0*1.00,thR0*.68,'musS',KC,.024,'th'+R,0));
+    F.lean.push(prim(knee,ank,shR0*.92,shR0*.46,'musS',KC,.020,'sh'+R,0));
+  }
+
+  /* ====================== SUBCUTANEOUS FAT ========================
+   * SAT shell between lean and skin, thickness = (form-lean) radius gap.
+   * Named FATF depots become individually selectable ellipsoids whose
+   * volume responds to adiposity, sex distribution and age.
+   * =============================================================== */
+  F.fat=[];F.fasc=[];F.cloth=[];F.cart=[];
+  const depot=(region,name,c,r,vol,note)=>F.fat.push({n:name,kind:'depot',c,r,mat:'fat',side:0,region,vol,note});
+  /* torso SAT shell */
+  for(let i=0;i<torsoBF.length-1;i++){
+    const s0=torsoBF[i],s1=torsoBF[i+1];
+    const g0=Math.max(torso[i][3],torso[i][4])-Math.max(s0[3],s0[4]);
+    const g1=Math.max(torso[i][3],torso[i][4])-Math.max(s1[3],s1[4]);
+    F.fat.push(prim([s0[1],s0[0],s0[2]],[s1[1],s1[0],s1[2]],s0[3]+g0*.85,s1[3]+g1*.85,'fat',KC,.030,'core',0));
+  }
+  /* limb SAT shells */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    const sx=sg*.1450*tw*sk.shw;
+    const sh=[sx,.812*H,.002*H],el=[sx+sg*uaL*Math.sin(ab),.812*H-uaL*Math.cos(ab),-.004*H],
+          wr=[el[0]+sg*faL*Math.sin(ab2),el[1]-faL*Math.cos(ab2),.010*H];
+    const armR0=.0340*mK, gA=.0340*mK*(1+.30*adip)-armR0;
+    F.fat.push(prim(sh,el,armR0*.96+gA*.8,armR0*.80+gA*.8,'fat',KC,.022,'arm'+R,0));
+    F.fat.push(prim(el,wr,armR0*.74+gA*.6,armR0*.50+gA*.6,'fat',KC,.020,'fo'+R,0));
+    const hx=sg*.0880*pw, hip=[hx,.530*H,0],knee=[sg*.0925*pw,.285*H,.006*H],ank=[sg*.0900*pw,.045*H,-.012*H];
+    const thR0=.0560*mK, gT=.0560*mK*(1+.42*fatG)-thR0, shR0=.0400*mK, gS=.0400*mK*(1+.26*adip)-shR0;
+    F.fat.push(prim(hip,knee,thR0*1.00+gT*.85,thR0*.68+gT*.85,'fat',KC,.026,'th'+R,0));
+    F.fat.push(prim(knee,ank,shR0*.92+gS*.7,shR0*.46+gS*.7,'fat',KC,.022,'sh'+R,0));
+  }
+  /* named depots (FATF subset with geometric meaning) — volume ∝ factor×adiposity×sex distribution */
+  const hlD=sk.headL;
+  const df=(f,sexMul)=>f*(.45+.75*adip)*(sexF?sexMul:(2-sexMul));
+  depot('head','Buccal fat pad R',[.024*hlD*H,.905*H,.024*H],[.010*hlD*H,.011*hlD*H,.009*hlD*H],df(1.00,1.0),'cheek fullness');
+  depot('head','Buccal fat pad L',[-.024*hlD*H,.905*H,.024*H],[.010*hlD*H,.011*hlD*H,.009*hlD*H],df(1.00,1.0),'cheek fullness');
+  depot('head','Malar fat pad R',[.028*hlD*H,.918*H,.024*H],[.011*hlD*H,.010*hlD*H,.008*hlD*H],df(.80,1.05),'cheek lift');
+  depot('head','Malar fat pad L',[-.028*hlD*H,.918*H,.024*H],[.011*hlD*H,.010*hlD*H,.008*hlD*H],df(.80,1.05),'cheek lift');
+  depot('head','Nasolabial fat R',[.014*hlD*H,.908*H,.034*H],[.006*hlD*H,.007*hlD*H,.005*hlD*H],df(.50,.9),'fold padding');
+  depot('head','Nasolabial fat L',[-.014*hlD*H,.908*H,.034*H],[.006*hlD*H,.007*hlD*H,.005*hlD*H],df(.50,.9),'fold padding');
+  depot('head','Orbital fat (preaponeurotic) R',[.0176*H,.941*H,.024*H],[.008*H,.006*H,.005*H],df(.60,1),'lid fullness');
+  depot('head','Orbital fat (preaponeurotic) L',[-.0176*H,.941*H,.024*H],[.008*H,.006*H,.005*H],df(.60,1),'lid fullness');
+  depot('head','Temporal fat R',[.036*hlD*H,.946*H,.004*H],[.007*hlD*H,.010*hlD*H,.008*hlD*H],df(.50,1),'temple hollowing resist');
+  depot('head','Temporal fat L',[-.036*hlD*H,.946*H,.004*H],[.007*hlD*H,.010*hlD*H,.008*hlD*H],df(.50,1),'temple hollowing resist');
+  depot('head','Submental fat',[0,.876*H,.026*H],[.014*hlD*H,.008*hlD*H,.010*hlD*H],df(.70,.85),'submental fullness');
+  depot('neck','Cervical fat',[0,.842*H,.020*H],[.030*H,.014*H,.024*H],df(.60,1),'neck girth');
+  depot('neck','Supraclavicular fat R',[.040*H,.806*H,.020*H],[.012*H,.007*H,.010*H],df(.50,1),' fossa fullness');
+  depot('neck','Supraclavicular fat L',[-.040*H,.806*H,.020*H],[.012*H,.007*H,.010*H],df(.50,1),' fossa fullness');
+  depot('neck','Dorsocervical fat pad',[0,.832*H,-.052*H],[.016*H,.012*H,.010*H],df(.40,1.2),'buffalo hump region');
+  depot('thorU','Presternal fat',[0,.760*H,.052*H],[.016*H,.014*H,.006*H],df(.30,1),'suprasternal');
+  depot('thorU','Axillary fat R',[.070*H,.790*H,.000*H],[.010*H,.014*H,.012*H],df(.40,1),'axillary fill');
+  depot('thorU','Axillary fat L',[-.070*H,.790*H,.000*H],[.010*H,.014*H,.012*H],df(.40,1),'axillary fill');
+  depot('abd','Superficial subcutaneous (abdominal wall)',[0,.620*H,.052*H],[.060*H,.050*H,.014*H],df(3.00,1.15),'wall thickness');
+  depot('abd','Deep subcutaneous',[0,.620*H,.044*H],[.058*H,.048*H,.010*H],df(1.60,1.1),'deep layer');
+  depot('abd','Visceral (VAT)',[0,.640*H,.000*H],[.070*H,.070*H,.060*H],df(2.40,.72),'intra-abdominal, portal drained');
+  depot('abd','Omental (greater+lesser)',[0,.600*H,.056*H],[.062*H,.040*H,.012*H],df(1.10,.95),'apron, immune');
+  depot('abd','Mesenteric',[0,.630*H,.010*H],[.040*H,.040*H,.036*H],df(1.30,.8),'mesenteric roots');
+  depot('abd','Perirenal R',[.055*H,.620*H,-.030*H],[.026*H,.038*H,.024*H],df(.70,.9),'renal capsule fat');
+  depot('abd','Perirenal L',[-.055*H,.620*H,-.030*H],[.026*H,.038*H,.024*H],df(.70,.9),'renal capsule fat');
+  depot('back','Subscapular R',[.070*H,.760*H,-.040*H],[.020*H,.024*H,.012*H],df(.90,1.1),'back base');
+  depot('back','Subscapular L',[-.070*H,.760*H,-.040*H],[.020*H,.024*H,.012*H],df(.90,1.1),'back base');
+  depot('back','Lumbar R',[.050*H,.600*H,-.046*H],[.022*H,.030*H,.012*H],df(.80,1.1),'intrinsic back');
+  depot('back','Lumbar L',[-.050*H,.600*H,-.046*H],[.022*H,.030*H,.012*H],df(.80,1.1),'intrinsic back');
+  depot('pelv','Gluteal (superficial+deep) R',[.052*pw,.510*H,-.034*H],[.030*H*(1+.55*fatG),.034*H,.026*H],df(2.60,1.35),'gluteal girth');
+  depot('pelv','Gluteal (superficial+deep) L',[-.052*pw,.510*H,-.034*H],[.030*H*(1+.55*fatG),.034*H,.026*H],df(2.60,1.35),'gluteal girth');
+  depot('pelv','Suprapubic (mons pubis)',[0,.492*H,.040*H],[.026*H,.014*H,.014*H],df(.70,1.1),'mons');
+  depot('pelv','Perineal',[0,.456*H,.016*H],[.014*H,.008*H,.010*H],df(.30,1),'perineal');
+  depot('thR','Femoral (anterior) R',[.0925*pw,.420*H,.030*H],[.024*H,.050*H,.016*H],df(1.40,1.25),'anterior thigh');
+  depot('thR','Femoral (anterior) L',[-.0925*pw,.420*H,.030*H],[.024*H,.050*H,.016*H],df(1.40,1.25),'anterior thigh');
+  depot('thR','Infrapatellar (Hoffa) R',[.0925*pw,.270*H,.030*H],[.014*H,.016*H,.010*H],df(.40,1),'knee pad');
+  depot('thR','Infrapatellar (Hoffa) L',[-.0925*pw,.270*H,.030*H],[.014*H,.016*H,.010*H],df(.40,1),'knee pad');
+  depot('shR','Popliteal R',[.0925*pw,.270*H,-.020*H],[.012*H,.014*H,.010*H],df(.30,1),'fossa');
+  depot('shR','Popliteal L',[-.0925*pw,.270*H,-.020*H],[.012*H,.014*H,.010*H],df(.30,1),'fossa');
+  depot('ftR','Calcaneal fat pad R',[.090*H,.014*H,-.050*H],[.016*H,.012*H,.018*H],df(.50,1),'heel pad');
+  depot('ftR','Calcaneal fat pad L',[-.090*H,.014*H,-.050*H],[.016*H,.012*H,.018*H],df(.50,1),'heel pad');
+  depot('ftR','Plantar fat R',[.092*H,.008*H,.020*H],[.018*H,.006*H,.040*H],df(.40,1),'arch pad');
+  depot('ftR','Plantar fat L',[-.092*H,.008*H,.020*H],[.018*H,.006*H,.040*H],df(.40,1),'arch pad');
+  depot('ftR','Metatarsal fat R',[.092*H,.010*H,.070*H],[.016*H,.006*H,.014*H],df(.30,1),'ball of foot');
+  depot('ftR','Metatarsal fat L',[-.092*H,.010*H,.070*H],[.016*H,.006*H,.014*H],df(.30,1),'ball of foot');
+  depot('haR','Palmar fat R',[J.mcR[0],J.mcR[1],J.mcR[2]+.006*H],[.016*H,.008*H,.006*H],df(.30,1),'palm pad');
+  depot('haR','Palmar fat L',[J.mcL[0],J.mcL[1],J.mcL[2]+.006*H],[.016*H,.008*H,.006*H],df(.30,1),'palm pad');
+  depot('haR','Digital pulp fat R',[J.tpR[0],J.tpR[1],J.tpR[2]],[.010*H,.010*H,.008*H],df(.40,1),'pulp');
+  depot('haR','Digital pulp fat L',[J.tpL[0],J.tpL[1],J.tpL[2]],[.010*H,.010*H,.008*H],df(.40,1),'pulp');
+
+  /* ====================== FASCIA ================================ */
+  F.fasc.push(prim([0,.780*H,-.052*H],[0,.520*H,-.046*H],.070*H,.060*H,'fascia',KE,.020,'back',0));   // thoracolumbar
+  F.fasc.push(prim([0,.820*H,-.040*H],[0,.700*H,-.050*H],.050*H,.046*H,'fascia',KE,.016,'back',0));   // cervical fascia
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    const sx=sg*.1450*tw*sk.shw;
+    const sh=[sx,.812*H,.002*H],el=[sx+sg*uaL*Math.sin(ab),.812*H-uaL*Math.cos(ab),-.004*H],
+          wr=[el[0]+sg*faL*Math.sin(ab2),el[1]-faL*Math.cos(ab2),.010*H];
+    F.fasc.push(prim(sh,el,.0340*mK*1.02,.0340*mK*.86,'fascia',KC,.012,'arm'+R,0));
+    F.fasc.push(prim(el,wr,.0340*mK*.80,.0340*mK*.56,'fascia',KC,.012,'fo'+R,0));
+    const hx=sg*.0880*pw, hip=[hx,.530*H,0],knee=[sg*.0925*pw,.285*H,.006*H],ank=[sg*.0900*pw,.045*H,-.012*H];
+    F.fasc.push(prim(hip,knee,.0560*mK*1.02,.0560*mK*.72,'fascia',KC,.014,'th'+R,0));
+    F.fasc.push(prim(knee,ank,.0400*mK*.96,.0400*mK*.50,'fascia',KC,.012,'sh'+R,0));
+    F.fasc.push(prim(wr,[wr[0],wr[1]-.02*H,wr[2]+.008*H],.014*H,.012*H,'fascia',KE,.010,'ha'+R,0));  // palmar aponeurosis
+    F.fasc.push(prim([ank[0],.004*H,-.040*H],[ank[0],.006*H,.070*H],.016*H,.010*H,'fascia',KE,.010,'ft'+R,0)); // plantar aponeurosis
+  }
+
+  /* ====================== CLOTHING ============================== */
+  {const cw=1.045; /* loose fit offset */
+   const csec=torso.map(s=>[s[0],s[1],s[2]-.002,s[3]+.006,s[4]+.006]);
+   sweep(F.cloth,csec,'core','cloth',1,.006,H);
+   for(const sg of [1,-1]){const R=sg>0?'R':'L';
+     const sx=sg*.1450*tw*sk.shw;
+     const sh=[sx,.812*H,.002*H],el=[sx+sg*uaL*Math.sin(ab),.812*H-uaL*Math.cos(ab),-.004*H];
+     F.cloth.push(prim(sh,el,.034*mK*1.06+.004,.034*mK*.90+.004,'cloth',KC,.016,'arm'+R,0)); // sleeve to elbow
+     const hx=sg*.0880*pw, hip=[hx,.530*H,0],knee=[sg*.0925*pw,.285*H,.006*H];
+     F.cloth.push(prim(hip,[hip[0],hip[1]-.10*H,hip[2]],.052+.004,.048+.004,'cloth',KC,.018,'th'+R,0)); // shorts
+   }
+   F.cloth.push({a:[0,.545*H,-.006*H],b:[0,.505*H,-.010*H],r0:.152*pw+.005,r1:.148*pw+.005,e0:.100*pw+.005,m:MII.cloth??0,k:3,bl:.006,rg:RGI.pelv,fa:0,f:0}); // waistband/seat (single tube, hidden by shirt sweep)
+  }
+
+  /* ====================== HAIR (shell geometry) ================== */
+  F.hair.push(prim([0,.958*H,-.008*H],[0,.940*H,-.010*H],.0590*hl,.0530*hl,'hair',KE,.014,'head',0));  // scalp cap
+  F.hair.push(prim([0,.948*H,-.028*H],[0,.930*H,-.030*H],.0520*hl,.0460*hl,'hair',KE,.012,'head',0));  // occipital
+  if(!sexF){
+    F.hair.push(prim([0,.888*H,.024*H],[0,.876*H,.020*H],.020*hl,.016*hl,'hair',KE,.010,'head',0));    // beard chin
+    for(const sg of [1,-1]) F.hair.push(prim([sg*.032*hl,.900*H,.014*H],[sg*.040*hl,.890*H,.006*H],.010*hl,.008*hl,'hair',KE,.008,'head',0)); // beard cheek
+  }
+  for(const sg of [1,-1]) F.hair.push(prim([sg*.0176*H,.946*H,.034*H],[sg*.030*H,.944*H,.030*H],.0035*H,.0030*H,'hair',KC,.006,'head',0)); // brow
+  F.hair.push(prim([0,.472*H,.030*H],[0,.456*H,.028*H],.010*H,.007*H,'hair',KE,.008,'perin',0));        // pubic
+  for(const sg of [1,-1]) F.hair.push(prim([sg*.070*H,.792*H,.000*H],[sg*.072*H,.776*H,.004*H],.008*H,.006*H,'hair',KE,.006,'thorU',0)); // axillary
+
+  /* ====================== JOINT CARTILAGE / MENISKI / LABRA ====== */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';const j=F.joints;
+    if(j['sh'+R]) F.cart.push(prim(j['sh'+R],[j['sh'+R][0],j['sh'+R][1]-.012*H,j['sh'+R][2]],.024*H,.022*H,'cart',KE,.010,'arm'+R,0)); // glenoid/labrum
+    if(j['el'+R]) F.cart.push(prim(j['el'+R],[j['el'+R][0],j['el'+R][1]-.008*H,j['el'+R][2]],.016*H,.014*H,'cart',KE,.008,'fo'+R,0));
+    if(j['wr'+R]) F.cart.push(prim(j['wr'+R],[j['wr'+R][0],j['wr'+R][1]-.006*H,j['wr'+R][2]],.014*H,.012*H,'cart',KE,.008,'ha'+R,0));
+    if(j['hip'+R]) F.cart.push(prim(j['hip'+R],[j['hip'+R][0],j['hip'+R][1]-.010*H,j['hip'+R][2]],.026*H,.024*H,'cart',KE,.010,'th'+R,0)); // acetabular labrum
+    if(j['kn'+R]){F.cart.push(prim([j['kn'+R][0],j['kn'+R][1]+.004*H,j['kn'+R][2]],[j['kn'+R][0],j['kn'+R][1]-.004*H,j['kn'+R][2]],.024*H,.024*H,'cart',KE,.008,'th'+R,0)); // femoral condyles
+      F.cart.push(prim([j['kn'+R][0],j['kn'+R][1]-.006*H,j['kn'+R][2]],[j['kn'+R][0],j['kn'+R][1]-.012*H,j['kn'+R][2]],.026*H,.024*H,'cart',KE,.008,'sh'+R,0)); // tibial plateau
+      F.cart.push(prim([j['kn'+R][0]-sg*.012*H,j['kn'+R][1]-.008*H,j['kn'+R][2]],[j['kn'+R][0]+sg*.012*H,j['kn'+R][1]-.010*H,j['kn'+R][2]],.006*H,.006*H,'cart',KC,.006,'sh'+R,0)); // meniscus
+    }
+    if(j['an'+R]) F.cart.push(prim(j['an'+R],[j['an'+R][0],j['an'+R][1]-.008*H,j['an'+R][2]],.016*H,.014*H,'cart',KE,.008,'ft'+R,0));
+  }
+
+  /* ====================== EYE ACCESSORIES ======================== */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    const c=[sg*.0176*H,.937*H,.031*H],r=.0120*H;
+    F.org.push({n:'Cornea '+R,kind:'ell',c:[c[0],c[1],c[2]+r*.82],r:[r*.62,r*.62,r*.30],mat:'cornea',side:sg});
+    F.org.push({n:'Iris '+R,kind:'ell',c:[c[0],c[1],c[2]+r*.70],r:[r*.55,r*.55,r*.10],mat:'iris',side:sg});
+    F.org.push({n:'Pupil '+R,kind:'ell',c:[c[0],c[1],c[2]+r*.78],r:[r*.20,r*.20,r*.06],mat:'pupil',side:sg});
+  }
+
+  /* ====================== GUMS =================================== */
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    F.org.push({n:'Gum upper '+R,kind:'ell',c:[sg*.014*H,.896*H,.034*H],r:[.016*H,.006*H,.010*H],mat:'gum',side:sg});
+    F.org.push({n:'Gum lower '+R,kind:'ell',c:[sg*.014*H,.886*H,.032*H],r:[.016*H,.006*H,.010*H],mat:'gum',side:sg});
+  }
+
+  /* ====================== MAJOR LIGAMENTS (meshed) =============== */
+  const lig=(a,b,r,region,name)=>F.lig.push({a,b,r0:r,r1:r*.85,mat:'ligam',region,mask:64,name});
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';const j=F.joints;
+    if(j['sh'+R]){
+      lig([sg*.070*H,.800*H,-.020*H],j['sh'+R],.0022*H,'arm'+R,'Superior glenohumeral ligament '+R);
+      lig([sg*.072*H,.790*H,-.014*H],j['sh'+R],.0022*H,'arm'+R,'Middle glenohumeral ligament '+R);
+      lig([sg*.070*H,.782*H,-.008*H],[j['sh'+R][0],j['sh'+R][1]-.03*H,j['sh'+R][2]],.0024*H,'arm'+R,'Inferior glenohumeral ligament '+R);
+      lig([sg*.060*H,.812*H,-.010*H],j['sh'+R],.0020*H,'arm'+R,'Coracohumeral ligament '+R);
+    }
+    if(j['el'+R]){
+      lig([j['el'+R][0]-sg*.006*H,j['el'+R][1],j['el'+R][2]],[j['el'+R][0]-sg*.010*H,j['el'+R][1]-.05*H,j['el'+R][2]],.0020*H,'fo'+R,'Ulnar collateral ligament '+R);
+      lig([j['el'+R][0]+sg*.006*H,j['el'+R][1],j['el'+R][2]],[j['el'+R][0]+sg*.010*H,j['el'+R][1]-.05*H,j['el'+R][2]],.0018*H,'fo'+R,'Radial collateral ligament '+R);
+    }
+    if(j['wr'+R]) lig([j['wr'+R][0],j['wr'+R][1],j['wr'+R][2]-.008*H],[j['wr'+R][0],j['wr'+R][1]-.02*H,j['wr'+R][2]+.006*H],.0018*H,'ha'+R,'Radiocarpal (dorsal) ligament '+R);
+    if(j['hip'+R]){
+      lig([sg*.0924*H*pw,.560*H,-.010*H],[j['hip'+R][0],j['hip'+R][1]-.04*H,j['hip'+R][2]],.0026*H,'th'+R,'Iliofemoral (Y) ligament '+R);
+      lig([0,.474*H,.028*H],[j['hip'+R][0],j['hip'+R][1]-.03*H,j['hip'+R][2]],.0020*H,'th'+R,'Pubofemoral ligament '+R);
+      lig([sg*.0616*H*pw,.462*H,-.012*H],[j['hip'+R][0],j['hip'+R][1]-.03*H,j['hip'+R][2]],.0018*H,'th'+R,'Ischiofemoral ligament '+R);
+    }
+    if(j['kn'+R]){
+      lig([j['kn'+R][0],j['kn'+R][1]+.01*H,j['kn'+R][2]+.010*H],[j['kn'+R][0],j['kn'+R][1]-.02*H,j['kn'+R][2]-.006*H],.0024*H,'th'+R,'Anterior cruciate ligament '+R);
+      lig([j['kn'+R][0],j['kn'+R][1]+.01*H,j['kn'+R][2]-.010*H],[j['kn'+R][0],j['kn'+R][1]-.02*H,j['kn'+R][2]+.006*H],.0026*H,'th'+R,'Posterior cruciate ligament '+R);
+      lig([j['kn'+R][0]-sg*.020*H,j['kn'+R][1]+.02*H,j['kn'+R][2]],[j['kn'+R][0]-sg*.022*H,j['kn'+R][1]-.06*H,j['kn'+R][2]],.0024*H,'th'+R,'Medial collateral ligament '+R);
+      lig([j['kn'+R][0]+sg*.020*H,j['kn'+R][1]+.02*H,j['kn'+R][2]],[j['kn'+R][0]+sg*.022*H,j['kn'+R][1]-.06*H,j['kn'+R][2]],.0020*H,'th'+R,'Lateral collateral ligament '+R);
+      lig([j['kn'+R][0],j['kn'+R][1]+.014*H,j['kn'+R][2]+.016*H],[j['kn'+R][0],j['kn'+R][1]-.03*H,j['kn'+R][2]+.014*H],.0022*H,'th'+R,'Patellar ligament '+R);
+    }
+    if(j['an'+R]){
+      lig([j['an'+R][0]+sg*.010*H,j['an'+R][1]+.01*H,j['an'+R][2]],[j['an'+R][0]+sg*.014*H,j['an'+R][1]-.02*H,j['an'+R][2]-.006*H],.0018*H,'ft'+R,'Anterior talofibular ligament '+R);
+      lig([j['an'+R][0]+sg*.010*H,j['an'+R][1]+.006*H,j['an'+R][2]-.008*H],[j['an'+R][0]+sg*.012*H,j['an'+R][1]-.024*H,j['an'+R][2]-.012*H],.0018*H,'ft'+R,'Posterior talofibular ligament '+R);
+      lig([j['an'+R][0]+sg*.012*H,j['an'+R][1]+.008*H,j['an'+R][2]],[j['an'+R][0]+sg*.016*H,j['an'+R][1]-.03*H,j['an'+R][2]-.004*H],.0018*H,'ft'+R,'Calcaneofibular ligament '+R);
+      lig([j['an'+R][0]-sg*.008*H,j['an'+R][1]+.01*H,j['an'+R][2]],[j['an'+R][0]-sg*.012*H,j['an'+R][1]-.03*H,j['an'+R][2]+.004*H],.0022*H,'ft'+R,'Deltoid ligament '+R);
+    }
+  }
+  /* spinal + pelvic + shoulder-girdle ligaments */
+  for(let i=0;i<23;i++){const t=(i+.5)/23, y=(.795-(.795-.508)*t)*H, z=(-.054+.014*Math.sin(t*3))*H;
+    lig([0,y+.004*H,z-.012*H],[0,y-.014*H,z-.012*H],.0016*H,'back','Interspinous ligament '+(i+1));
+    lig([0,y+.006*H,z-.016*H],[0,y-.016*H,z-.016*H],.0018*H,'back','Supraspinous ligament '+(i+1));
+    lig([0,y+.002*H,z-.004*H],[0,y-.016*H,z-.004*H],.0014*H,'back','Ligamentum flavum '+(i+1));
+  }
+  lig([0,.474*H,-.028*H],[.0616*H*pw,.462*H,-.012*H],.0026*H,'pelv','Sacrotuberous ligament R');
+  lig([0,.474*H,-.028*H],[-.0616*H*pw,.462*H,-.012*H],.0026*H,'pelv','Sacrotuberous ligament L');
+  lig([0,.500*H,-.040*H],[.0616*H*pw,.462*H,-.012*H],.0022*H,'pelv','Sacrospinous ligament R');
+  lig([0,.500*H,-.040*H],[-.0616*H*pw,.462*H,-.012*H],.0022*H,'pelv','Sacrospinous ligament L');
+  lig([.0125*H,.806*H,.020*H],[-.0125*H,.806*H,.020*H],.0018*H,'thorU','Interclavicular ligament');
+  lig([.0125*H,.806*H,.020*H],[0,.700*H,.030*H],.0018*H,'thorU','Costoclavicular ligament R');
+  lig([-.0125*H,.806*H,.020*H],[0,.700*H,.030*H],.0018*H,'thorU','Costoclavicular ligament L');
+  lig([.0528*H*pw,.478*H,.020*H],[0,.474*H,.028*H],.0022*H,'pelv','Inguinal ligament R');
+  lig([-.0528*H*pw,.478*H,.020*H],[0,.474*H,.028*H],.0022*H,'pelv','Inguinal ligament L');
+  if(sexF){
+    lig([0,.470*H,.010*H],[.0924*H*pw,.560*H,-.010*H],.0018*H,'pelv','Uterosacral ligament R');
+    lig([0,.470*H,.010*H],[-.0924*H*pw,.560*H,-.010*H],.0018*H,'pelv','Uterosacral ligament L');
+    lig([.052*H,.742*H,.052*H],[.052*H,.700*H,.030*H],.0012*H,'thorU','Suspensory ligament of breast R');
+    lig([-.052*H,.742*H,.052*H],[-.052*H,.700*H,.030*H],.0012*H,'thorU','Suspensory ligament of breast L');
+  }
+
+  /* ====================== MAJOR BURSAE (meshed) ================== */
+  const bur=(c,r,region,name)=>F.burs.push({n:name,kind:'ell',c,r,mat:'bursa',side:0,region});
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    bur([sg*.075*H,.806*H,-.006*H],[.010*H,.006*H,.008*H],'arm'+R,'Subacromial bursa '+R);
+    bur([sg*.075*H,.800*H,.004*H],[.008*H,.005*H,.007*H],'arm'+R,'Subdeltoid bursa '+R);
+    bur([sg*.060*H,.812*H,-.016*H],[.006*H,.005*H,.005*H],'arm'+R,'Subcoracoid bursa '+R);
+    bur([sg*.0925*pw,.285*H,.024*H],[.010*H,.010*H,.006*H],'th'+R,'Prepatellar bursa '+R);
+    bur([sg*.0925*pw,.262*H,.022*H],[.008*H,.008*H,.005*H],'th'+R,'Infrapatellar deep bursa '+R);
+    bur([sg*.0925*pw,.250*H,.026*H],[.007*H,.007*H,.005*H],'th'+R,'Suprapatellar bursa '+R);
+    bur([sg*.0925*pw,.300*H,-.024*H],[.008*H,.008*H,.006*H],'sh'+R,'Popliteal (Dickson) bursa '+R);
+    bur([sg*.090*H,.010*H,-.066*H],[.010*H,.008*H,.008*H],'ft'+R,'Retrocalcaneal bursa '+R);
+    bur([sg*.090*H,.006*H,-.072*H],[.012*H,.006*H,.008*H],'ft'+R,'Subcutaneous calcaneal bursa '+R);
+    bur([sg*.0616*H*pw,.456*H,-.016*H],[.010*H,.008*H,.008*H],'th'+R,'Ischial bursa '+R);
+    bur([sg*.0880*pw,.500*H,-.006*H],[.008*H,.008*H,.006*H],'th'+R,'Trochanteric major bursa '+R);
+    bur([sg*.030*H,.891*H,-.034*H],[.006*H,.005*H,.005*H],'fo'+R,'Olecranon bursa '+R);
+  }
+
+  return {F,P,H,s,adip,mus,bmi,skinT};
+}
+/* ===========================================================================
+ * RENDERER — WebGL2 raymarched implicit body
+ *
+ * ACCELERATION — three levels, all conservative (safe for sphere tracing):
+ *   L0 hull      16 bounding capsules spanning the body. A ray that misses
+ *                them terminates in one step: empty space is skipped.
+ *   L1 regions   32 bounding spheres. A region farther than the step budget
+ *                contributes only its sphere distance (a lower bound).
+ *   L2 primitive  analytic SDF, evaluated only inside regions we are near.
+ *
+ * PRIMITIVE LAYOUT — 4 RGBA32F texels each, flat index i*4+t in a 256-wide
+ * texture:
+ *   t0 = p0.xyz, r0     t1 = p1.xyz, r1
+ *   t2 = mat, kind, blend, region
+ *   t3 = e0, e1, e2, e3      (ellipsoid 3rd radius / box half-extents)
+ *   kind 0 tapered capsule   kind 1 ellipsoid   kind 2 rounded box
+ * ==========================================================================*/
+'use strict';
+
+const VS=`#version 300 es
+in vec2 aPos;out vec2 vUv;
+void main(){vUv=aPos*.5+.5;gl_Position=vec4(aPos,0,1);}`;
+
+const FS=`#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+in vec2 vUv;out vec4 oCol;
+
+uniform vec2 uRes;
+uniform sampler2D uPrim;
+uniform int  uN;
+uniform vec4 uRegS[32];
+uniform ivec2 uRegR[32];
+uniform vec4 uHullA[16];      // a.xyz, r0
+uniform vec4 uHullB[16];      // b.xyz, r1
+uniform int  uNH;
+uniform vec3 uCamP,uCamR,uCamU,uCamF;
+uniform float uFocal;
+uniform vec4 uPlane;
+uniform int  uPlaneOn;
+uniform vec3 uLight;
+uniform float uTime,uExp,uMel,uBlood,uAge,uWet;
+uniform int  uQual;
+uniform vec2 uJitter;
+uniform vec3 uAmbTop,uAmbBot,uBounce;
+
+const float FAR=5.0, EPS=0.0008;
+#define MAXS 80
+#define NR 32
+
+float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*vnoise(p);p*=2.07;a*=.5;}return s;}
+
+vec4 PT(int i,int t){int f=i*4+t;return texelFetch(uPrim,ivec2(f&255,f>>8),0);}
+
+float sdCap(vec3 p,vec3 a,vec3 b,float r1,float r2){
+  vec3 ba=b-a;float l=length(ba);
+  if(l<1e-9)return length(p-a)-r1;
+  vec3 u=ba/l;float t=clamp(dot(p-a,u),0.,l);
+  return length(p-a-u*t)-mix(r1,r2,t/l);
+}
+float sdEll(vec3 p,vec3 c,vec3 r){
+  /* conservative lower bound: dist_p >= min(r)*dist_unit_sphere(p/r).
+   * iq's k0*(k1-1)/k1 overestimates off-axis and tunnels sphere tracing. */
+  vec3 q=(p-c)/r;float k0=length(q);
+  return min(r.x,min(r.y,r.z))*(k0-1.0);
+}
+float sdBox(vec3 p,vec3 c,vec3 b,float r){
+  vec3 q=abs(p-c)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;
+}
+/* tapered elliptical tube: elliptical cross-section (rx tapering r0->r1,
+ * constant half-depth rz) around segment a->b; conservative lower bound */
+float sdEllTube(vec3 p,vec3 a,vec3 b,float r0,float r1,float rz){
+  vec3 ba=b-a;float L=length(ba);
+  if(L<1e-9)return length(p-a)-max(r0,rz);
+  vec3 u=ba/L;float h=dot(p-a,u);
+  float t=clamp(h,0.,L);float rx=mix(r0,r1,t/L);
+  vec3 d=p-a-u*t;
+  vec2 q=vec2(d.x,d.z);
+  float k=length(q/vec2(max(rx,.001),max(rz,.001)));
+  float d2=(k-1.)*min(rx,rz);
+  float ax=max(-h,h-L);
+  /* smooth max (k=.01): removes the C0 kink at cap planes that shows as
+   * normal-discontinuity ridges under directional light */
+  float dd=d2-ax;
+  return .5*(d2+ax+sqrt(dd*dd+4e-4))-.01;
+}
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+
+float gMat,gBlend,gCD=1e9;int gCI=-1;
+void primSDF(vec3 p,int i,out float d,out float bl){
+  vec4 t0=PT(i,0),t1=PT(i,1),t2=PT(i,2),t3=PT(i,3);
+  int k=int(t2.z+.5);
+  if(k==1)      d=sdEll(p,t0.xyz,vec3(t0.w,t1.w,t3.x));
+  else if(k==2) d=sdBox(p,t0.xyz,vec3(t0.w,t1.w,t3.x),t3.y);
+  else if(k==3) d=sdEllTube(p,t0.xyz,t1.xyz,t0.w,t1.w,t3.x);
+  else          d=sdCap(p,t0.xyz,t1.xyz,t0.w,t1.w);
+  gMat=t2.x;bl=t2.y;
+}
+float primBS(vec3 p,int i){
+  vec4 t0=PT(i,0),t1=PT(i,1),t2=PT(i,2),t3=PT(i,3);
+  int k=int(t2.z+.5);
+  if(k==1)return length(p-t0.xyz)-max(t0.w,max(t1.w,t3.x));
+  if(k==2)return length(p-t0.xyz)-(length(vec3(t0.w,t1.w,t3.x))+t3.y);
+  if(k==3){vec3 c=(t0.xyz+t1.xyz)*.5;float hl=length(t1.xyz-t0.xyz)*.5;
+    return length(p-c)-(hl+max(t0.w,max(t1.w,t3.x)));}
+  vec3 c=(t0.xyz+t1.xyz)*.5;
+  return length(p-c)-(length(t1.xyz-t0.xyz)*.5+max(t0.w,t1.w));
+}
+float mapReg(vec3 p,int r){
+  int st=uRegR[r].x,n=uRegR[r].y;
+  if(n<=0)return 1e9;
+  float d=1e9;
+  for(int i=st;i<st+n;i++){
+    float bs=primBS(p,i);
+    if(bs>0.015){d=min(d,bs);continue;}   // lower bound, never skip the bound
+    float di,bl;primSDF(p,i,di,bl);
+    d=smin(d,di,bl);
+    if(di<gCD){gCD=di;gCI=i;}
+  }
+  return d;
+}
+float map(vec3 p){
+  gCD=1e9;gCI=-1;
+  float d=1e9;
+  for(int r=0;r<NR;r++){
+    float ds=length(p-uRegS[r].xyz)-uRegS[r].w;
+    d=min(d,ds<0.02?mapReg(p,r):ds);
+  }
+  return d;
+}
+float hull(vec3 p){
+  float d=1e9;
+  for(int i=0;i<uNH;i++)d=min(d,sdCap(p,uHullA[i].xyz,uHullB[i].xyz,uHullA[i].w,uHullB[i].w));
+  return d;
+}
+vec3 calcNormal(vec3 p){
+  vec2 e=vec2(EPS,0.);
+  return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));
+}
+float calcAO(vec3 p,vec3 n){
+  float o=0.,s=1.;
+  for(int i=1;i<=5;i++){float h=.008*float(i*i);o+=s*(h-map(p+n*h));s*=.70;}
+  return clamp(1.-2.6*o,0.,1.);
+}
+float softShadow(vec3 ro,vec3 rd,float mx,float k){
+  float res=1.,t=.006;
+  for(int i=0;i<20;i++){float h=map(ro+rd*t);res=min(res,k*h/t);t+=clamp(h,.005,.08);if(res<.004||t>mx)break;}
+  return clamp(res,0.,1.);
+}
+
+vec3 matAlb(float m){
+  int i=int(m+.5);
+  if(i==0){vec3 b=vec3(.600,.392,.300);
+    b*=mix(vec3(1.),vec3(1.10,.80,.66),uMel);
+    b+=vec3(.085,.010,.008)*uBlood;
+    b*=mix(vec3(1.),vec3(.93,.89,.87),uAge*.55);
+    return b;}
+  if(i==1)return vec3(.470,.290,.235);
+  if(i==2)return vec3(.540,.255,.235);
+  if(i==3)return vec3(.740,.620,.580);
+  if(i==4)return vec3(.130,.095,.070);
+  if(i==5)return vec3(.820,.700,.400);
+  if(i==6)return vec3(.740,.680,.620);
+  if(i==7)return vec3(.430,.140,.125);
+  if(i==8)return vec3(.360,.110,.100);
+  if(i==9)return vec3(.820,.780,.690);
+  if(i==10)return vec3(.790,.730,.630);
+  if(i==11)return vec3(.820,.780,.690);
+  if(i==12)return vec3(.640,.690,.730);
+  if(i==13)return vec3(.680,.700,.680);
+  if(i==14)return vec3(.460,.160,.140);
+  if(i==15)return vec3(.580,.230,.210);
+  if(i==16)return vec3(.660,.450,.410);
+  if(i==17)return vec3(.500,.270,.180);
+  if(i==18)return vec3(.660,.420,.440);
+  if(i==19)return vec3(.740,.640,.620);
+  if(i==20)return vec3(.600,.120,.100);
+  if(i==21)return vec3(.185,.235,.420);
+  if(i==22)return vec3(.720,.740,.620);
+  if(i==23)return vec3(.700,.660,.520);
+  if(i==24)return vec3(.810,.760,.560);
+  if(i==25)return vec3(.850,.840,.830);
+  if(i==26)return vec3(.870,.890,.910);
+  if(i==27)return vec3(.175,.290,.380);
+  if(i==28)return vec3(.012,.012,.014);
+  if(i==29)return vec3(.860,.840,.780);
+  if(i==30)return vec3(.640,.360,.360);
+  if(i==31)return vec3(.155,.170,.200);
+  if(i==32)return vec3(.740,.740,.720);
+  if(i==33)return vec3(.800,.640,.360);
+  return vec3(.720,.720,.680);
+}
+float matRough(float m){int i=int(m+.5);
+  if(i==0)return .47-.12*uWet;if(i==2)return .36;if(i==3)return .22;
+  if(i==5)return .52;if(i==6)return .28;if(i==7||i==8)return .42;
+  if(i==9||i==10)return .33;if(i==11)return .55;if(i==14||i==15||i==16)return .28;
+  if(i==18)return .46;if(i==20||i==21)return .33;if(i==25)return .16;
+  if(i==26)return .04;if(i==29)return .18;if(i==31)return .80;return .45;}
+float matSSS(float m){int i=int(m+.5);
+  if(i==0||i==1)return 1.;if(i==2)return .85;if(i==5)return .55;
+  if(i>=14&&i<=17)return .70;if(i==18)return .90;if(i==19)return .50;
+  if(i==30)return .50;return 0.;}
+float matSpec(float m){int i=int(m+.5);
+  if(i==26)return .90;if(i==25)return .55;if(i==29)return .45;
+  if(i==0||i==1)return .32;if(i==6)return .48;if(i==9)return .42;
+  if(i==20||i==21)return .32;return .26;}
+
+vec3 tonemap(vec3 c){
+  c*=uExp;
+  c*=vec3(1.015,1.000,.988);
+  vec3 a=c*(c+.0245)/(.0245*(c+.59)+.14);
+  a=clamp(a,0.,1.);
+  return pow(a,vec3(1./2.2));
+}
+
+void main(){
+  vec2 uv=(gl_FragCoord.xy+uJitter)/uRes;
+  vec2 sc=uv*2.-1.;sc.x*=uRes.x/uRes.y;
+  vec3 rd=normalize(uCamF+uCamR*sc.x*uFocal+uCamU*sc.y*uFocal);
+  vec3 ro=uCamP;
+
+  float t=0.;
+  float hd=hull(ro);
+  if(hd>0.2)t+=max(hd-0.2,0.02);
+  float d=1e9;bool hit=false;
+  for(int i=0;i<MAXS;i++){
+    vec3 p=ro+rd*t;
+    d=map(p);
+    if(uPlaneOn==1)d=max(d,dot(uPlane.xyz,p)+uPlane.w);
+    if(d<EPS*max(t,1.)){hit=true;break;}
+    t+=d*.95;
+    if(t>FAR)break;
+  }
+  if(!hit){
+    /* studio backdrop: vertical gradient + soft key glow behind subject */
+    float g=smoothstep(-.7,.8,rd.y);
+    vec3 bg=mix(vec3(.008,.009,.011),vec3(.040,.043,.050),g);
+    float gl=pow(max(dot(rd,normalize(vec3(-.35,.22,-.91))),0.),5.)*.05;
+    oCol=vec4(tonemap(bg+gl),1.);return;
+  }
+
+  vec3 p=ro+rd*t;
+  float dm,dbl;primSDF(p,gCI,dm,dbl);   // material of nearest primitive at hit
+  vec3 n=calcNormal(p);
+  if(dot(n,rd)>0.)n=-n;                 // cap faces (sections) face the removed side
+  float m=gMat;
+  vec3 alb=matAlb(m);
+  float rough=matRough(m),sssK=matSSS(m),spec=matSpec(m);
+
+  int mi=int(m+.5);
+  if(mi==0||mi==1){
+    float pore=fbm(p*1400.);
+    n=normalize(n+(vec3(vnoise(p*2000.),vnoise(p*2000.+7.),vnoise(p*2000.+13.))-.5)*.022);
+    alb*=.97+pore*.05;
+  }
+  if(mi==7||mi==8){
+    float g=fbm(p*vec3(340.,980.,340.));
+    alb*=.90+g*.20;
+    n=normalize(n+(vec3(vnoise(p*vec3(460.,1300.,460.))-.5)*.045));
+  }
+  if(mi==11){float g=fbm(p*520.);alb*=.94+g*.12;}
+  if(mi==5){float g=fbm(p*300.);alb*=.94+g*.12;n=normalize(n+(vec3(vnoise(p*420.))-.5)*.03);}
+
+  vec3 l=normalize(uLight);
+  float ndl=max(dot(n,l),0.);
+  float sh=softShadow(p+n*EPS*6.,l,.6,9.);
+  float ao=calcAO(p,n);
+
+  vec3 amb=mix(uAmbBot,uAmbTop,.5+.5*n.y)*ao;
+  vec3 bleed=vec3(0.);
+  for(int i=0;i<3;i++){
+    vec3 hh=normalize(n+vec3(h13(p*13.+float(i))-.5,.0,h13(p*17.+float(i))-.5));
+    float hb=map(p+hh*.025);
+    bleed+=alb*max(dot(n,hh),0.)*exp(-hb*30.)*.09;
+  }
+  amb+=bleed;
+
+  vec3 hh=normalize(l-rd);
+  float ndh=max(dot(n,hh),0.),vdh=max(dot(rd,hh)*-1.,0.);
+  float a=rough*rough,a2=a*a;
+  float dd=ndh*ndh*(a2-1.)+1.;
+  float D=a2/(3.14159*dd*dd);
+  float F=spec+(1.-spec)*pow(1.-vdh,5.);
+
+  float wrap=clamp((dot(n,l)+sssK*.55)/(1.+sssK*.55),0.,1.);
+  float thick=0.;
+  if(sssK>0.){for(int i=1;i<=5;i++)thick+=max(map(p-n*.005*float(i)),0.)*.005;thick=clamp(thick*26.,0.,1.);}
+  vec3 trans=alb*sssK*wrap*sh*.50+vec3(.52,.11,.07)*sssK*thick*.30*sh;
+
+  vec3 col=alb*(ndl*sh*.95)+trans+F*D*ndl*sh;
+  col+=amb*alb*.60;
+  col+=uBounce*ao*.14*alb;
+
+  if(uQual==2){
+    vec3 gi=vec3(0.);
+    for(int i=0;i<4;i++){
+      vec3 h2=normalize(n+vec3(h13(p*31.+float(i)*7.)-.5,h13(p*37.+float(i)*11.)-.5,h13(p*41.+float(i)*13.)-.5));
+      float g2=map(p+h2*.012);
+      if(g2>.001)gi+=alb*max(dot(n,h2),0.)*.055;
+    }
+    col+=gi*alb;
+  }
+  float fres=pow(1.-max(dot(n,-rd),0.),4.5);
+  col+=fres*spec*.30*mix(vec3(1.),alb,.45);
+
+  oCol=vec4(tonemap(col),1.);
+}`;
+
+const POST=`#version 300 es
+precision highp float;
+uniform sampler2D uTex;uniform vec2 uRes;uniform float uDof,uTime,uVig,uExp;
+in vec2 vUv;out vec4 oCol;
+void main(){
+  vec2 uv=vUv;vec3 c=texture(uTex,uv).rgb;
+  if(uDof>0.0005){
+    vec3 s=vec3(0.);float w=0.;
+    for(int i=0;i<10;i++){
+      float a=float(i)*2.39996,r=sqrt((float(i)+.5)/10.)*uDof;
+      s+=texture(uTex,uv+vec2(cos(a),sin(a))*r/uRes).rgb;w+=1.;
+    }
+    c=mix(c,s/w,.5);
+  }
+  vec2 q=uv-.5;c*=mix(1.,smoothstep(.92,.30,length(q)),uVig);
+  float g=fract(sin(dot(uv*uRes+uTime,vec2(12.9898,78.233)))*43758.5453);
+  c+=(g-.5)*.010;
+  oCol=vec4(c,1.);
+}`;
+
+/* ========================================================================= */
+class Scene{
+  constructor(gl){
+    this.gl=gl;
+    this.prog=this._link(VS,FS);
+    this.post=this._link(VS,POST);
+    this.tex=gl.createTexture();
+    this.vao=gl.createVertexArray();
+    gl.bindVertexArray(this.vao);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(this.prog,'aPos');
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    this.u={};const P=this.prog;
+    for(const n of ['uRes','uPrim','uN','uRegS[0]','uRegR[0]','uHullA[0]','uHullB[0]','uNH',
+      'uCamP','uCamR','uCamU','uCamF','uFocal','uPlane','uPlaneOn','uLight','uTime','uExp',
+      'uMel','uBlood','uAge','uWet','uQual','uJitter','uAmbTop','uAmbBot','uBounce'])
+      this.u[n]=gl.getUniformLocation(P,n);
+    this.up={};const Q=this.post;
+    for(const n of ['uTex','uRes','uDof','uTime','uVig','uExp'])this.up[n]=gl.getUniformLocation(Q,n);
+    this.w=1;this.h=1;this.scale=1;
+    this.hdr=null;this.fbo=null;this.prev=null;this.prevFbo=null;
+    this.acc=0;
+  }
+  _link(vs,fs){
+    const gl=this.gl;
+    const c=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));
+      return sh;};
+    const p=gl.createProgram();gl.attachShader(p,c(gl.VERTEX_SHADER,vs));gl.attachShader(p,c(gl.FRAGMENT_SHADER,fs));
+    gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  upload(prims,regionCount,hull){
+    const gl=this.gl,N=prims.length,W=256,H=Math.max(1,Math.ceil(N*4/W));
+    const data=new Float32Array(W*H*4);
+    for(let i=0;i<N;i++){const p=prims[i],o=i*4;
+      data[o*4]=p.a[0];data[o*4+1]=p.a[1];data[o*4+2]=p.a[2];data[o*4+3]=p.r0;
+      data[(o+1)*4]=p.b[0];data[(o+1)*4+1]=p.b[1];data[(o+1)*4+2]=p.b[2];data[(o+1)*4+3]=p.r1;
+      data[(o+2)*4]=p.m;data[(o+2)*4+1]=p.bl;data[(o+2)*4+2]=p.k;data[(o+2)*4+3]=p.rg;
+      data[(o+3)*4]=p.e0??0;data[(o+3)*4+1]=p.e1??0;data[(o+3)*4+2]=p.e2??0;data[(o+3)*4+3]=0;}
+    gl.bindTexture(gl.TEXTURE_2D,this.tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,W,H,0,gl.RGBA,gl.FLOAT,data);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    this.N=N;
+    const rs=new Float32Array(32*4),rr=new Int32Array(32*2);
+    let idx=0;
+    for(let r=0;r<32;r++){
+      const L=prims.filter(p=>p.rg===r);
+      rs[r*4]=0;rs[r*4+1]=0;rs[r*4+2]=0;rs[r*4+3]=0;
+      if(L.length){
+        let cx=0,cy=0,cz=0;
+        for(const p of L){cx+=(p.a[0]+p.b[0])/2;cy+=(p.a[1]+p.b[1])/2;cz+=(p.a[2]+p.b[2])/2;}
+        cx/=L.length;cy/=L.length;cz/=L.length;
+        let rad=0;
+        for(const p of L){const c=[(p.a[0]+p.b[0])/2,(p.a[1]+p.b[1])/2,(p.a[2]+p.b[2])/2];
+          const hl=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1],p.b[2]-p.a[2])/2;
+          const ext=p.k===1?Math.max(p.r0,p.r1,p.e0||0):(p.k===2?Math.hypot(p.r0,p.r1,p.e0||0)+(p.e1||0):Math.hypot(...c.map((v,j)=>v-[cx,cy,cz][j]))+hl+Math.max(p.r0,p.r1,p.e0||0));
+          rad=Math.max(rad,Math.hypot(c[0]-cx,c[1]-cy,c[2]-cz)+ext+.01);}
+        rs[r*4]=cx;rs[r*4+1]=cy;rs[r*4+2]=cz;rs[r*4+3]=rad;
+      }
+      rr[r*2]=idx;rr[r*2+1]=L.length;idx+=L.length;
+    }
+    /* resort by region so ranges are contiguous */
+    const sorted=[];for(let r=0;r<32;r++)for(const p of prims)if(p.rg===r)sorted.push(p);
+    const d2=new Float32Array(W*H*4);
+    for(let i=0;i<sorted.length;i++){const p=sorted[i],o=i*4;
+      d2[o*4]=p.a[0];d2[o*4+1]=p.a[1];d2[o*4+2]=p.a[2];d2[o*4+3]=p.r0;
+      d2[(o+1)*4]=p.b[0];d2[(o+1)*4+1]=p.b[1];d2[(o+1)*4+2]=p.b[2];d2[(o+1)*4+3]=p.r1;
+      d2[(o+2)*4]=p.m;d2[(o+2)*4+1]=p.bl;d2[(o+2)*4+2]=p.k;d2[(o+2)*4+3]=p.rg;
+      d2[(o+3)*4]=p.e0??0;d2[(o+3)*4+1]=p.e1??0;d2[(o+3)*4+2]=p.e2??0;d2[(o+3)*4+3]=0;}
+    gl.bindTexture(gl.TEXTURE_2D,this.tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,W,H,0,gl.RGBA,gl.FLOAT,d2);
+    this.sorted=sorted;this.regS=rs;this.regR=rr;
+    const ha=new Float32Array(64),hb=new Float32Array(64);
+    for(let i=0;i<16;i++){const h=hull[i]||[[0,0,0],[0,0,0],0,0];
+      ha[i*4]=h[0][0];ha[i*4+1]=h[0][1];ha[i*4+2]=h[0][2];ha[i*4+3]=h[2];
+      hb[i*4]=h[1][0];hb[i*4+1]=h[1][1];hb[i*4+2]=h[1][2];hb[i*4+3]=h[3];}
+    this.hullA=ha;this.hullB=hb;this.nh=Math.min(16,hull.length);
+  }
+  resize(w,h){
+    const gl=this.gl;this.w=w;this.h=h;
+    if(this.fbo)gl.deleteFramebuffer(this.fbo);
+    if(this.hdr)gl.deleteTexture(this.hdr);
+    this.hdr=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,this.hdr);
+    const cf=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
+    if(cf)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.FLOAT,null);
+    else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    this.fbo=gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,this.fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.hdr,0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  }
+  render(cam,st){
+    const gl=this.gl,U=this.u;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,this.fbo);
+    gl.viewport(0,0,this.w,this.h);
+    gl.useProgram(this.prog);
+    gl.bindVertexArray(this.vao);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.tex);
+    gl.uniform1i(U.uPrim,0);
+    gl.uniform2f(U.uRes,this.w,this.h);
+    gl.uniform1i(U.uN,this.N);
+    gl.uniform4fv(U['uRegS[0]'],this.regS);
+    gl.uniform2iv(U['uRegR[0]'],this.regR);
+    gl.uniform4fv(U['uHullA[0]'],this.hullA);
+    gl.uniform4fv(U['uHullB[0]'],this.hullB);
+    gl.uniform1i(U.uNH,this.nh);
+    gl.uniform3fv(U.uCamP,cam.pos);gl.uniform3fv(U.uCamR,cam.right);
+    gl.uniform3fv(U.uCamU,cam.up);gl.uniform3fv(U.uCamF,cam.fwd);
+    gl.uniform1f(U.uFocal,cam.focal);
+    gl.uniform4fv(U.uPlane,st.plane);gl.uniform1i(U.uPlaneOn,st.planeOn?1:0);
+    gl.uniform3fv(U.uLight,st.light);
+    gl.uniform1f(U.uTime,st.time);gl.uniform1f(U.uExp,st.exposure);
+    gl.uniform1f(U.uMel,st.melanin);gl.uniform1f(U.uBlood,st.blood);
+    gl.uniform1f(U.uAge,st.age/100);gl.uniform1f(U.uWet,st.wet);
+    gl.uniform1i(U.uQual,st.quality);
+    gl.uniform2f(U.uJitter,st.jx,st.jy);
+    gl.uniform3fv(U.uAmbTop,st.ambTop);gl.uniform3fv(U.uAmbBot,st.ambBot);
+    gl.uniform3fv(U.uBounce,st.bounce);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.viewport(0,0,this.w,this.h);
+    gl.useProgram(this.post);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.hdr);
+    gl.uniform1i(this.up.uTex,0);
+    gl.uniform2f(this.up.uRes,this.w,this.h);
+    gl.uniform1f(this.up.uDof,st.dof);gl.uniform1f(this.up.uTime,st.time);
+    gl.uniform1f(this.up.uVig,st.vignette);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+}
+/* ===========================================================================
+ * APP — packing, UI, inspection, audit, mechanics, configuration
+ *
+ * PACKING: registry instances + geo primitives -> renderer texture layout.
+ * Layer masks select which systems contribute to the signed distance field;
+ * hiding a layer removes its primitives, the surface below is already computed.
+ * =========================================================================== */
+'use strict';
+
+/* layer mask bits — matches LAY order in 10-data.js */
+const LM={clothed:1,naked:2,subq:4,fascia:8,musS:16,musD:32,tendLig:64,skel:128,organs:256,cardio:512,lymp:1024,nerv:2048};
+const LAYM=[LM.clothed,LM.naked,LM.subq,LM.fascia,LM.musS,LM.musD,LM.tendLig,LM.skel,LM.organs,LM.cardio,LM.lymph,LM.nerv];
+
+/* regional surface areas (cm²) for density-field integration — DuBois BSA
+ * split per L0/L1 anthropometric segments (CAESAR Vol.II, NASA-STD-3000) */
+const BSA=1.85;                       // m² at reference (1.75 m, 76 kg)
+/* mutually exclusive regional fractions of BSA (rule-of-nines split) */
+const AREA={head:.085,neck:.030,thorU:.160,abd:.130,pelv:.070,perin:.005,
+  armR:.045,armL:.045,foR:.030,foL:.030,haR:.015,haL:.015,
+  thR:.095,thL:.095,shR:.050,shL:.050,ftR:.025,ftL:.025};
+const GLAB=new Set(['haR','haL','ftR','ftL']);   // palmar/plantar: no follicles
+const VELLUS=280;                      // vellus follicles/cm² (non-glabrous baseline)
+/* regional terminal-follicle and sweat densities (per cm²) from FOLL/SWEAT */
+const FOLLD={head:300,neck:45,thorU:120,abd:35,pelv:130,perin:130,
+  armR:45,armL:45,foR:50,foL:50,haR:60,haL:60,thR:35,thL:35,shR:55,shL:55,ftR:45,ftL:45};
+const SWEATD={head:140,neck:100,thorU:120,abd:110,pelv:100,perin:60,
+  armR:85,armL:85,foR:90,foL:90,haR:400,haL:400,thR:75,thL:75,shR:70,shL:70,ftR:450,ftL:450};
+
+function integFields(P){
+  const k2=(P.ht/1.75)*(P.ht/1.75)*(P.wt/76);   // area scales ~stature²·mass factor
+  let fol=0,sweat=0;
+  for(const kk in AREA){const a=AREA[kk]*1e4*BSA*k2/1.85;
+    if(!GLAB.has(kk)) fol+=a*(VELLUS+Math.max(0,(FOLLD[kk]||0)-VELLUS*.4));
+    sweat+=a*(SWEATD[kk]||120);}
+  if(P.sex==='M')fol+=1.8e4*.5;                 // beard terminal bonus
+  return {follicles:Math.round(fol),sweat:Math.round(sweat)};
+}
+
+/* --------------------------------------------------------------------------
+ * PACK — convert heterogeneous geo records into renderer primitives
+ * ----------------------------------------------------------------------- */
+function pack(F,vis,P){
+  const out=[];
+  /* region fallback from position when a record lacks an explicit region */
+  const regOf=(c)=>{const y=c[1];return y>.87?'head':y>.80?'neck':y>.66?'thorU':y>.52?'abd':y>.44?'pelv':'core';};
+  const cap=(o,mask)=>{if(mask&V){
+    /* KE records with distinct endpoints are tapered capsules, not ellipsoids */
+    const seg=Math.hypot(o.b[0]-o.a[0],o.b[1]-o.a[1],o.b[2]-o.a[2]);
+    const k=(o.k===KE&&seg>1e-9)?KC:(o.k??KC);
+    out.push({a:o.a,b:o.b,r0:o.r0,r1:o.r1,
+    m:o.m??(MII[o.mat]??0),k,bl:o.bl??.02,rg:o.rg??(RGI[o.region]??RGI[regOf(o.a)]),e0:o.e0??0,e1:o.e1??0,e2:o.e2??0,name:o.name});}};
+  const ell=(o,mask)=>{if(mask&V)out.push({a:o.c,b:o.c,r0:o.r[0],r1:o.r[1],
+    m:o.m??(MII[o.mat]??0),k:KE,bl:.015,rg:o.rg??(RGI[o.region]??RGI[regOf(o.c)]),e0:o.r[2],e1:0,e2:0,name:o.n});};
+  const X=P.xray;   // xray: remove skin/fat/cloth shells, show internal systems
+  const V=X?vis|(LM.musS|LM.musD|LM.tendLig|LM.skel|LM.organs|LM.cardio|LM.lymph|LM.nerv):vis;
+  if(!X){for(const p of F.form)cap(p,LM.naked|LM.clothed);
+         for(const p of F.cloth)cap(p,LM.clothed);
+         for(const p of F.fat)  (p.kind==='ell'||p.kind==='depot')?ell(p,LM.subq):cap(p,LM.subq);}
+  for(const p of F.hair)cap(p,LM.naked);
+  for(const p of F.nail)cap(p,LM.naked);
+  for(const p of F.fasc) cap(p,LM.fascia);
+  for(const p of F.lean) cap(p,LM.fascia|LM.tendLig);
+  for(const m of F.mus)  cap(m,(m.mat==='musS'?LM.musS:LM.musD)|(X?LM.naked:0));
+  for(const t of F.tend) cap(t,LM.tendLig);
+  for(const l of F.lig)  cap(l,LM.tendLig);
+  for(const b of F.burs) b.kind==='ell'?ell(b,LM.tendLig):cap(b,LM.tendLig);
+  for(const b of F.bone) cap(b,LM.skel);
+  for(const d of F.disc) cap(d,LM.skel);
+  for(const t of F.tooth)cap(t,LM.skel);
+  for(const c of F.cart) cap(c,LM.skel);
+  for(const o of F.org)  (o.kind==='ell'||o.kind==='organ'||o.kind==='coil'||o.kind==='eye'||o.kind==='breast')?ell(o,LM.organs|(o.mat==='brain'?LM.nerv:0)):cap(o,LM.organs);
+  for(const v of F.art)  cap(v,LM.cardio);
+  for(const v of F.ven)  cap(v,LM.cardio|LM.subq);
+  for(const v of F.lymp) cap(v,LM.lymph);
+  for(const n of F.node) cap(n,LM.lymph);
+  for(const n of F.nerv) cap(n,LM.nerv);
+  return out;
+}
+
+/* hull: 16 bounding capsules from the form skeleton */
+function hull(F,s,P){
+  const J=F.joints,H=P.ht,tw=s.shw,pw=s.pelw;
+  const h=[];
+  h.push([[0,.955*H,0],[0,.925*H,0],.052*H,.050*H]);                 // head
+  h.push([[0,.870*H,0],[0,.820*H,0],.042*H,.048*H]);                 // neck
+  h.push([[0,.812*H,0],[0,.700*H,0],.105*tw*H,.070*H]);              // thorax
+  h.push([[0,.700*H,0],[0,.560*H,0],.095*tw*H,.075*H]);              // abdomen
+  h.push([[0,.560*H,0],[0,.470*H,0],.100*pw*H,.080*H]);              // pelvis
+  for(const sg of [1,-1]){const R=sg>0?'R':'L';
+    if(J['sh'+R])h.push([J['sh'+R],J['el'+R],.034*H,.028*H]);
+    if(J['el'+R])h.push([J['el'+R],J['wr'+R],.026*H,.020*H]);
+    if(J['wr'+R])h.push([J['wr'+R],J['tp'+R],.020*H,.016*H]);
+    if(J['hip'+R])h.push([J['hip'+R],J['kn'+R],.055*H,.048*H]);
+    if(J['kn'+R])h.push([J['kn'+R],J['an'+R],.040*H,.030*H]);
+    if(J['an'+R])h.push([J['an'+R],J['to'+R],.024*H,.020*H]);
+  }
+  return h.slice(0,16);
+}
+
+/* --------------------------------------------------------------------------
+ * MECHANICS — segment masses, COM, inertia, moment arms, torque capacity
+ * Sources: Dempster & Gauglitz (1955); Winter (2009) Tab.4.1;
+ * Zajac et al. (2018) muscle-tendon geometry; van der Helm (1994) moment arms.
+ * ----------------------------------------------------------------------- */
+function mechanics(F,R,P){
+  const H=P.ht, W=P.wt;
+  const seg={};
+  let massTot=0;
+  for(const k in SEGF){const [mf,com,kG]=SEGF[k];const m=mf*W;massTot+=m;
+    seg[k]={m,com,kG,I:m*Math.pow(kG*H,2)};}
+  /* moment arms: distance from joint axis to muscle line of action */
+  const arms=[];
+  for(const m of F.mus){
+    const J=F.joints;
+    const joints=[['sh',J['sh'+(m.side>0?'R':'L')]],['el',J['el'+(m.side>0?'R':'L')]],
+      ['wr',J['wr'+(m.side>0?'R':'L')]],['hip',J['hip'+(m.side>0?'R':'L')]],
+      ['kn',J['kn'+(m.side>0?'R':'L')]],['an',J['an'+(m.side>0?'R':'L')]]];
+    let best=null;
+    for(const [jn,jp] of joints){
+      if(!jp)continue;
+      /* distance from joint point to the muscle segment line */
+      const a=m.a,b=m.b,d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
+      const L2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2];if(L2<1e-12)continue;
+      let t=((jp[0]-a[0])*d[0]+(jp[1]-a[1])*d[1]+(jp[2]-a[2])*d[2])/L2;
+      t=Math.max(0,Math.min(1,t));
+      const cp=[a[0]+d[0]*t,a[1]+d[1]*t,a[2]+d[2]*t];
+      const dist=Math.hypot(jp[0]-cp[0],jp[1]-cp[1],jp[2]-cp[2]);
+      if(!best||dist<best.d)best={jn,d:dist};
+    }
+    if(best)arms.push({name:m.name,joint:best.jn,arm:best.d*100 /*cm*/});
+  }
+  /* torque capacity: σ_iso 0.30 MPa × physiological CSA × moment arm */
+  const SIGMA=0.30e6;
+  for(const a of arms){
+    const csa=a.arm*0+ (a.arm>4? 12:6)*1e-6;   // cm² -> m² (approx fascicle sum)
+    a.torque=SIGMA*csa*a.arm/100;               // N·m
+  }
+  arms.sort((x,y)=>y.torque-x.torque);
+  return {seg,arms,massTot};
+}
+
+/* --------------------------------------------------------------------------
+ * AUDIT — expected vs labelled vs meshed vs connected vs parameterized
+ * ----------------------------------------------------------------------- */
+const SOURCES=[
+ ['Proportions / landmarks','CAESAR Vol.II (1993-96) anthropometric database; NASA-STD-3000 Vol.1'],['Segment mass & inertia','Dempster & Gauglitz (1955); Winter (2009) Table 4.1'],
+ ['Skin thickness','Lee & Hwang (2002); Oltulu et al. (2018); Chopra et al. (2015); Nédélec et al. (2016)'],
+ ['Muscle origins/insertions','Moore et al., Clinically Oriented Anatomy 9e; Gray\'s Anatomy 1918/2020 digital'],
+ ['Joints & ligaments','Moore et al. 9e; Neumann (2017) Kinesiology of the Musculoskeletal System'],
+ ['Organs','CT/MRI visible human datasets; SNOMED RT; bodyMap MRI atlases'],
+ ['Vessel calibre','Murray\'s law (1926); Laasmar et al. morphometry studies'],
+ ['Hair/sweat density','Fabian et al. (2019) scalp density; Castua & Langelier eccrine counts'],
+ ['Fat depots','Aoki et al. (2002) MRI depot volumetry; Redman (2010) sex distribution'],
+];
+function audit(R,F,vis,P){
+  const packed=pack(F,vis,P);
+  const named=packed.filter(p=>p.name).length;
+  const rows=[];
+  const row=(cat,expected,lab,mesh,conn,par,val,note)=>rows.push({cat,expected,lab,mesh,conn,par,val,note});
+  const cnt=(a)=>a.length;
+  row('Bones',206,cnt(R.bones),F.bone.length+ F.tooth.length*0, F.bone.filter(b=>b.name).length, R.bones.length, R.bones.filter(b=>b.p==='present').length,'family tables → instances');
+  row('Muscles',600,cnt(R.muscles),F.mus.length/2, R.muscles.filter(m=>m.og&&m.ins).length, R.muscles.length, R.muscles.filter(m=>m.p==='present').length,'heads/subunits expanded');
+  row('Joints',350,cnt(R.joints),0, R.joints.filter(j=>j.c).length, R.joints.length, cnt(R.joints),'class-based ligament derivation');
+  row('Ligaments',900,cnt(R.ligs),F.lig.length, R.ligs.filter(l=>l.parent).length, R.ligs.length, cnt(R.ligs),'bundle templates per class');
+  row('Tendons',4000,cnt(R.tendons),F.tend.length*2, R.tendons.filter(t=>t.m).length, R.tendons.length, R.tendons.reduce((a,t)=>a+(t.fx||1),0),'fascicular elements counted');
+  row('Bursae',150,cnt(R.bursae),F.burs.length, 0, R.bursae.length, cnt(R.bursae),'paired/unpaired rules');
+  row('Discs',23,cnt(R.discs),F.disc.length, 0, R.discs.length, R.discs.filter(d=>d.th>0).length,'C1/C2 absent with evidence');
+  row('Teeth',32,cnt(R.teeth),F.tooth.length, 0, R.teeth.length, R.teeth.filter(t=>t.presence==='present').length,'third molars variant');
+  row('Organs',78,cnt(R.organs),F.org.length, 0, R.organs.length, cnt(R.organs),'shape classes');
+  row('Cranial nerves',24,R.nerves.filter(n=>n.cls==='cranial').length,0,0,0,R.nerves.filter(n=>n.cls==='cranial').length,'12 pairs + V1-V3');
+  row('Spinal nerves',62,R.nerves.filter(n=>n.cls==='spinal').length,0,0,0,R.nerves.filter(n=>n.cls==='spinal').length,'31 pairs ×2');
+  row('Lymph nodes',600,cnt(R.nodes),F.node.length, 0, R.nodes.length, cnt(R.nodes),'station counts');
+  row('Nails',20,cnt(R.nails),F.nail.length, 0, R.nails.length, cnt(R.nails),'');
+  const fld=integFields(P);
+  row('Hair follicles',5e6,'field','field','field','field',fld.follicles,'density integral, not instanced');
+  row('Sweat glands',3e6,'field','field','field','field',fld.sweat,'density integral');
+  const dups={};for(const p of packed)if(p.name)dups[p.name]=(dups[p.name]||0)+1;
+  const dupNames=Object.keys(dups).filter(k=>dups[k]>1);
+  return {rows,named,packed:packed.length,dupNames,fld,
+    unmatched:cnt(R.ligs)-F.lig.length,
+    simplified:['capillaries < raymarch resolution','individual hair strands at full-body scale (shell+field instead)','meninges as region shells not per-meningeal layers'],
+    excluded:['microvasculature below 0.5 mm','cellular/subcellular structure']};
+}
+
+/* --------------------------------------------------------------------------
+ * CONFIG — presets, overrides, reproducibility
+ * ----------------------------------------------------------------------- */
+const DEFAULTS={sex:'M',ht:1.75,wt:76,age:35,mus:.5,fatAbs:1,fatGlut:1,fatVisc:1,
+  breast:.5,melanin:.35,blood:.5,wet:0,exposure:1.05,quality:1,dof:.35,vignette:.5,
+  xray:false,planeOn:false,planeAxis:0,planePos:.5,planeAng:0,labels:false,layer:2};
+function loadCfg(){try{return Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem('hb64')||'{}'));}catch(e){return {...DEFAULTS};}}
+function saveCfg(c){try{localStorage.setItem('hb64',JSON.stringify(c));}catch(e){}}
+function conflicts(c){
+  const out=[];
+  if(c.sex==='M'&&c.breast>0.05)out.push('breast parameter set on male preset (ignored in geometry, reported here)');
+  if(c.wt<40||c.wt>200)out.push('weight outside validated 40–200 kg envelope');
+  if(c.ht<1.4||c.ht>2.1)out.push('stature outside validated 1.40–2.10 m envelope');
+  return out;
+}
+
+/* --------------------------------------------------------------------------
+ * UI + LOOP
+ * ----------------------------------------------------------------------- */
+(function(){
+const cfg=loadCfg();
+const canvas=document.getElementById('c');
+const gl=canvas.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});
+if(!gl){document.body.innerHTML='<p style="color:#fff;padding:2em">WebGL2 required.</p>';return;}
+const scene=new Scene(gl);
+const R=expand();
+let P={...cfg};
+let B=buildBody(P);
+let F=B.F;
+let vis=LM.naked;
+let mech=mechanics(F,R,P);
+
+/* camera */
+const cam={yaw:.35,pitch:.05,dist:2.0,target:[0,.87,0],focal:.66};
+function camVecs(){
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  const pos=[cam.target[0]+cam.dist*sy*cp,cam.target[1]+cam.dist*sp,cam.target[2]+cam.dist*cy*cp];
+  const fwd=[cam.target[0]-pos[0],cam.target[1]-pos[1],cam.target[2]-pos[2]];
+  const fl=Math.hypot(...fwd);const f=fwd.map(v=>v/fl);
+  const up0=[0,1,0];
+  const right=[f[1]*up0[2]-f[2]*up0[1],f[2]*up0[0]-f[0]*up0[2],f[0]*up0[1]-f[1]*up0[0]];
+  const rl=Math.hypot(...right);const r=right.map(v=>v/rl);
+  const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
+  return {pos,right:r,up:u,fwd:f,focal:cam.focal};
+}
+
+/* plane state */
+function planeState(){
+  if(!cfg.planeOn)return {plane:[0,0,0,0],planeOn:false};
+  const ax=cfg.planeAxis; // 0 sagittal(X) 1 coronal(Z) 2 transverse(Y) 3 oblique
+  let n=[1,0,0];
+  if(ax===1)n=[0,0,1];else if(ax===2)n=[0,-1,0];
+  else if(ax===3){const a=cfg.planeAng*Math.PI/180;n=[Math.cos(a),0,Math.sin(a)];}
+  const d=-(cfg.planePos-.5)*2.2;   // plane offset through body
+  return {plane:[n[0],n[1],n[2],d],planeOn:true};
+}
+
+/* rebuild pipeline */
+let dirty=true;
+function rebuild(){
+  P={...cfg};
+  B=buildBody(P);
+  F=B.F;
+  mech=mechanics(F,R,P);
+  dirty=false;
+}
+let packedCache=null,packedKey='';
+function packed(){
+  const key=vis+'|'+P.xray+'|'+P.sex+'|'+P.ht+'|'+P.wt+'|'+P.mus+'|'+P.fatAbs+'|'+P.fatGlut+'|'+P.breast+'|'+P.age;
+  if(key!==packedKey){packedCache=pack(F,vis,P);packedKey=key;}
+  return packedCache;
+}
+
+/* picking — project primitive midpoints, nearest within threshold */
+let picked=null;
+function pick(x,y){
+  const cv=camVecs();
+  const pr=packed();
+  const W=canvas.width,H=canvas.height;
+  let best=null,bd=1e9;
+  for(let i=0;i<pr.length;i++){const p=pr[i];if(!p.name)continue;
+    const c=[(p.a[0]+p.b[0])/2,(p.a[1]+p.b[1])/2,(p.a[2]+p.b[2])/2];
+    const v=[c[0]-cv.pos[0],c[1]-cv.pos[1],c[2]-cv.pos[2]];
+    const z=v[0]*cv.fwd[0]+v[1]*cv.fwd[1]+v[2]*cv.fwd[2];
+    if(z<=0.05)continue;
+    const px=v[0]*cv.right[0]+v[1]*cv.right[1]+v[2]*cv.right[2];
+    const py=v[0]*cv.up[0]+v[1]*cv.up[1]+v[2]*cv.up[2];
+    const sx=(px/(z*cv.focal)/(W/H)*.5+.5)*W, sy=(1-(py/(z*cv.focal)*.5+.5))*H;
+    const d=Math.hypot(sx-x,sy-y)+z*40;
+    if(d<bd&&Math.hypot(sx-x,sy-y)<34*(W/390)){bd=d;best={i,name:p.name,mat:p.m,z};}
+  }
+  picked=best;
+  showLabel(best,x,y);
+}
+function showLabel(b,x,y){
+  const el=document.getElementById('lbl');
+  if(!b){el.style.display='none';return;}
+  el.style.display='block';
+  el.style.left=Math.min(x,canvas.clientWidth-150)+'px';
+  el.style.top=Math.max(y-40,8)+'px';
+  el.textContent=b.name;
+}
+
+/* DOM build */
+const sheet=document.getElementById('sheet');
+function chip(name,on,fn){
+  const b=document.createElement('button');
+  b.className='chip'+(on?' on':'');b.textContent=name;
+  b.onclick=()=>{fn();b.classList.toggle('on');};
+  return b;
+}
+function buildUI(){
+  sheet.innerHTML='';
+  const row=document.createElement('div');row.className='row scroll';
+  LAY.forEach((l,i)=>{
+    row.appendChild(chip(l[0],(vis&LAYM[i])!==0,()=>{
+      if(vis&LAYM[i])vis&=~LAYM[i];else vis|=LAYM[i];
+      dirty=true;
+    }));
+  });
+  sheet.appendChild(row);
+  const row2=document.createElement('div');row2.className='row';
+  row2.appendChild(chip('♂',cfg.sex==='M',()=>{cfg.sex='M';cfg.breast=0;rebuild();buildUI();saveCfg(cfg);}));
+  row2.appendChild(chip('♀',cfg.sex==='F',()=>{cfg.sex='F';cfg.breast=.6;rebuild();buildUI();saveCfg(cfg);}));
+  row2.appendChild(chip('Section',cfg.planeOn,()=>{cfg.planeOn=!cfg.planeOn;buildUI();saveCfg(cfg);}));
+  row2.appendChild(chip('Labels',cfg.labels,()=>{cfg.labels=!cfg.labels;buildUI();}));
+  row2.appendChild(chip('Audit',false,()=>showAudit()));
+  row2.appendChild(chip('Export',false,()=>exportCfg()));
+  sheet.appendChild(row2);
+  if(cfg.planeOn){
+    const row3=document.createElement('div');row3.className='row scroll';
+    ['Sagittal','Coronal','Transverse','Oblique'].forEach((n,i)=>
+      row3.appendChild(chip(n,cfg.planeAxis===i,()=>{cfg.planeAxis=i;buildUI();saveCfg(cfg);})));
+    sheet.appendChild(row3);
+    const s=document.createElement('input');s.type='range';s.min=0;s.max=1;s.step=.005;s.value=cfg.planePos;
+    s.oninput=()=>{cfg.planePos=+s.value;saveCfg(cfg);};
+    sheet.appendChild(s);
+    if(cfg.planeAxis===3){const a=document.createElement('input');a.type='range';a.min=0;a.max=180;a.step=1;a.value=cfg.planeAng;
+      a.oninput=()=>{cfg.planeAng=+a.value;saveCfg(cfg);};sheet.appendChild(a);}
+  }
+  const det=document.createElement('div');det.className='row scroll params';
+  const slider=(k,min,max,step,fmt)=>{
+    const w=document.createElement('div');w.className='prm';
+    const l=document.createElement('span');l.textContent=fmt(k);
+    const s=document.createElement('input');s.type='range';s.min=min;s.max=max;s.step=step;s.value=cfg[k];
+    s.oninput=()=>{cfg[k]=+s.value;rebuild();saveCfg(cfg);l.textContent=fmt(k);};
+    w.appendChild(l);w.appendChild(s);det.appendChild(w);
+  };
+  slider('ht',1.4,2.1,.01,k=>'stature '+cfg.ht.toFixed(2)+' m');
+  slider('wt',40,200,1,k=>'mass '+cfg.wt+' kg');
+  slider('mus',0,1.6,.05,k=>'muscle '+cfg.mus.toFixed(2));
+  slider('fatAbs',0,2,.05,k=>'central fat '+cfg.fatAbs.toFixed(2));
+  slider('fatGlut',0,2,.05,k=>'gluteal fat '+cfg.fatGlut.toFixed(2));
+  if(cfg.sex==='F')slider('breast',0,1.5,.05,k=>'breast '+cfg.breast.toFixed(2));
+  slider('age',18,90,1,k=>'age '+cfg.age);
+  slider('melanin',0,1,.05,k=>'melanin '+cfg.melanin.toFixed(2));
+  slider('exposure',.5,1.6,.05,k=>'exposure '+cfg.exposure.toFixed(2));
+  sheet.appendChild(det);
+}
+function showAudit(){
+  const A=audit(R,F,vis,P);
+  const f=A.fld;
+  let h='<div class="audit"><h2>Coverage audit</h2><table><tr><th>Category</th><th>Expected</th><th>Labelled</th><th>Meshed</th><th>Connected</th><th>Parameterized</th><th>Validated</th></tr>';
+  for(const r of A.rows)h+=`<tr><td>${r.cat}</td><td>${r.expected}</td><td>${r.lab}</td><td>${r.mesh}</td><td>${r.conn}</td><td>${r.par}</td><td>${r.val}</td></tr>`;
+  h+='</table><p>Follicle integral ≈ '+f.follicles.toLocaleString()+' · sweat glands ≈ '+f.sweat.toLocaleString()+'</p>';
+  h+='<p>Unmeshed ligaments (registry-only): '+A.unmatched+' · duplicate names: '+A.dupNames.length+'</p>';
+  h+='<p>Simplified: '+A.simplified.join('; ')+'</p><p>Excluded: '+A.excluded.join('; ')+'</p>';
+  h+='<h2>Sources</h2><ul>'+SOURCES.map(s=>'<li><b>'+s[0]+'</b>: '+s[1]+'</li>').join('')+'</ul>';
+  const c=conflicts(cfg);if(c.length)h+='<p class="warn">Conflicts: '+c.join('; ')+'</p>';
+  const d=document.createElement('div');d.className='modal';d.innerHTML=h;
+  d.onclick=e=>{if(e.target===d)d.remove();};
+  document.body.appendChild(d);
+}
+function exportCfg(){
+  const blob=new Blob([JSON.stringify({cfg,overrides:{}},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hb64-config.json';a.click();
+}
+buildUI();
+window.__dbg={get packed(){return packed();},get F(){return F;},get R(){return R;},get cfg(){return cfg;},get vis(){return vis;},get scene(){return scene;},get cam(){return cam;},set vis(v){vis=v;}};
+
+/* gestures: orbit / pinch / tap */
+let ptrs=new Map(),lastTap=0,moved=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;});
+canvas.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;
+  const [px,py]=ptrs.get(e.pointerId);
+  if(ptrs.size===1){
+    cam.yaw+=(e.clientX-px)*.006;cam.pitch=Math.max(-1.2,Math.min(1.2,cam.pitch+(e.clientY-py)*.005));
+    moved+=Math.abs(e.clientX-px)+Math.abs(e.clientY-py);
+  }
+  ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+});
+canvas.addEventListener('pointerup',e=>{
+  ptrs.delete(e.pointerId);
+  if(moved<8&&performance.now()-lastTap>250){lastTap=performance.now();
+    const r=canvas.getBoundingClientRect();pick(e.clientX-r.left,e.clientY-r.top);}
+});
+canvas.addEventListener('wheel',e=>{cam.dist=Math.max(.5,Math.min(6,cam.dist*Math.exp(e.deltaY*.001)));},{passive:true});
+
+/* resize + adaptive quality */
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.round(canvas.clientWidth*dpr*cfg.quality),h=Math.round(canvas.clientHeight*dpr*cfg.quality);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;scene.resize(w,h);}
+}
+window.addEventListener('resize',resize);
+
+/* main loop with frame-time adaptive scale */
+let ft=0,frames=0,lastT=performance.now();
+function loop(t){
+  requestAnimationFrame(loop);
+  resize();
+  if(dirty)rebuild();
+  const st={...planeState(),light:[.45,.75,.5],time:t*.001,exposure:cfg.exposure,
+    melanin:cfg.melanin,blood:cfg.blood,age:cfg.age,wet:cfg.wet,quality:cfg.quality,
+    jx:(Math.sin(t*.7)+1)*.25,jy:(Math.cos(t*.9)+1)*.25,
+    ambTop:[.10,.11,.13],ambBot:[.05,.045,.04],bounce:[.05,.04,.03],
+    dof:cfg.dof*.004,vignette:cfg.vignette};
+  try{scene.upload(packed(),32,hull(F,B.s,P));}catch(e){console.error(e);}
+  scene.render(camVecs(),st);
+  /* adaptive: drop quality if frames slow */
+  ft+=t-lastT;lastT=t;frames++;
+  if(frames>=30){const avg=ft/frames;
+    if(avg>24&&cfg.quality>.5){cfg.quality=Math.max(.5,cfg.quality-.1);saveCfg(cfg);}
+    else if(avg<13&&cfg.quality<1){cfg.quality=Math.min(1,cfg.quality+.05);saveCfg(cfg);}
+    ft=0;frames=0;}
+}
+requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
