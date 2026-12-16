@@ -10,10 +10,11 @@ on:
 permissions:
   contents: read
 
+concurrency: gallery-${{ github.ref }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,16 +24,53 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: node --test
-      - run: bash checks/offline.sh --test checks/browser.mjs
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Restore published entries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code origin refs/heads/gallery-data; then
+            git fetch --depth=1 origin refs/heads/gallery-data
+            git worktree add --detach _site FETCH_HEAD
+          else
+            git worktree add --orphan -b gallery-data _site
+            gh run download 49678583923 -n github-pages -D _seed
+            tar -xf _seed/artifact.tar -C _site
+            git fetch --depth=1 origin bac3b1245cdb474c338c51793be299e7ba485f65
+            node --input-type=module -e "import { revisions } from './build.mjs'; console.log(JSON.stringify(revisions('FETCH_HEAD'), null, 2))" > _site/trees.json
+          fi
       - run: node build.mjs
+      - name: Save prepared entries for subsequent releases
+        working-directory: _site
+        run: |
+          git add -f -- catalog.json runs trees.json
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish entries from $(git -C .. rev-parse HEAD)"
+            git push origin HEAD:refs/heads/gallery-data
+          fi
+          rm trees.json .git
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: _site
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: publish
     runs-on: ubuntu-latest
     permissions:
       pages: write

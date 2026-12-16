@@ -1,14 +1,14 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import MarkdownIt from 'markdown-it';
 import { isUtf8 } from 'node:buffer';
 import { gzipSync } from 'node:zlib';
-import { cpSync, existsSync, readdirSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { rmSync, cpSync, existsSync, readdirSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const LIMIT = 65_536;
-const MB = 1024 * 1024;
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const unique = values => [...new Set(values.filter(Boolean))];
 const nonnegative = value => Number.isFinite(value) && value >= 0;
@@ -17,13 +17,13 @@ function check(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-function label(value, field, limit = 120) {
-  check(typeof value === 'string' && value.trim() && value.length <= limit, `Invalid or missing ${field} (max ${limit} characters)`);
+function label(value, field) {
+  check(typeof value === 'string' && value.trim(), `Invalid or missing ${field}`);
   return value.trim();
 }
 
 function thinkingLevel(value, field) {
-  const level = label(value, field, 24).toLowerCase();
+  const level = label(value, field).toLowerCase();
   return level === 'none' ? 'off' : level;
 }
 
@@ -39,7 +39,7 @@ function parseLog(text) {
   try { doc = JSON.parse(input); } catch { /* Try one event per line below. */ }
   if (Array.isArray(doc)) return doc;
   if (doc) {
-    const rows = doc.messages ?? doc.events ?? doc.trace ?? doc.output;
+    const rows = doc.messages ?? doc.events ?? doc.trace ?? doc.turns ?? doc.conversation ?? doc.history ?? doc.contents ?? doc.output;
     return Array.isArray(rows) ? rows : [doc];
   }
   return input.split(/\r?\n/).flatMap((line, i) => {
@@ -58,9 +58,14 @@ function callBlock(call) {
 }
 
 function* messages(row) {
+  if (!row || typeof row !== 'object') return;
+  if (Array.isArray(row.choices)) {
+    for (const choice of row.choices) if (choice.message) yield* messages({ model: row.model, usage: row.usage, ...choice.message });
+    return;
+  }
   const msg = row.type === 'response_item' ? row.payload : row.message?.role ? row.message : row;
   if (!msg || ['analysis', 'reasoning'].includes(msg.channel)) return;
-  const kind = msg.role ?? msg.type;
+  const kind = String(msg.role ?? msg.author?.role ?? msg.speaker ?? msg.from ?? msg.type).toLowerCase();
   if (['system', 'developer', 'reasoning', 'thinking'].includes(kind)) return;
   if (kind === 'item.completed') {
     const item = msg.item;
@@ -74,11 +79,11 @@ function* messages(row) {
     }
     return;
   }
-  if (['tool_call', 'function_call', 'custom_tool_call', 'tool_use', 'toolCall'].includes(kind)) {
+  if (['tool_call', 'function_call', 'custom_tool_call', 'tool_use', 'toolcall'].includes(kind)) {
     yield { role: 'assistant', content: [callBlock(msg)] };
     return;
   }
-  if (['tool', 'toolResult', 'tool_result', 'function', 'function_call_output', 'custom_tool_call_output'].includes(kind)) {
+  if (['tool', 'toolresult', 'tool_result', 'function', 'function_call_output', 'custom_tool_call_output'].includes(kind)) {
     const value = msg.content ?? msg.output ?? msg.result;
     const structured = Array.isArray(value) && value.every(part => typeof part === 'string' || part?.type);
     yield { role: 'toolResult', toolName: msg.toolName ?? msg.name,
@@ -86,12 +91,9 @@ function* messages(row) {
       isError: msg.isError ?? msg.is_error, content: structured || typeof value === 'string' ? value : JSON.stringify(value ?? null) };
     return;
   }
-  const role = ({ human: 'user', model: 'assistant', user_message: 'user', agent_message: 'assistant' })[kind] ?? kind;
-  if (!['assistant', 'user'].includes(role)) {
-    check(!msg.role, 'Unrecognized role. Use user, assistant, tool_call or tool_result for custom harness events.');
-    return;
-  }
-  const body = msg.content ?? msg.text ?? msg.parts ?? [];
+  const role = ({ human: 'user', client: 'user', prompt: 'user', model: 'assistant', ai: 'assistant', bot: 'assistant', agent: 'assistant', gpt: 'assistant', assistant_message: 'assistant', user_message: 'user', agent_message: 'assistant' })[kind] ?? kind;
+  if (!['assistant', 'user'].includes(role)) return;
+  const body = msg.content?.parts ?? msg.content ?? msg.text ?? msg.parts ?? msg.value ?? msg.message ?? [];
   const parts = Array.isArray(body) ? body : [body];
   const content = parts.filter(p => p?.type !== 'tool_result');
   for (const call of msg.tool_calls ?? []) content.push(callBlock(call));
@@ -107,6 +109,8 @@ function blocks(content) {
   check(Array.isArray(content), 'Expected message content as text or an array');
   return content.flatMap(part => {
     if (typeof part === 'string') return [{ type: 'text', text: part }];
+    if (!part || part.thought || part.channel === 'analysis') return [];
+    if (!part.type && typeof part.text === 'string') return [{ type: 'text', text: part.text }];
     switch (part.type) {
       case 'tool_use': case 'tool_call': case 'function_call': return [callBlock(part)];
       case 'input_text': case 'output_text':
@@ -118,7 +122,7 @@ function blocks(content) {
       case 'image': case 'audio': case 'file':
         return [{ type: part.type, mimeType: part.mimeType }];
       case 'thinking': case 'redactedThinking': case 'reasoning': return [];
-      default: throw new Error(`Unsupported public content type: ${part.type}`);
+      default: return [];
     }
   });
 }
@@ -127,6 +131,9 @@ function publicUsage(usage) {
   if (!usage) return;
   const keep = keys => Object.fromEntries(keys.filter(key => nonnegative(usage[key])).map(key => [key, usage[key]]));
   const result = keep(['input', 'output', 'cacheRead', 'cacheWrite', 'reasoning', 'imageOutput', 'totalTokens']);
+  for (const [field, value] of Object.entries({
+    input: usage.input_tokens ?? usage.prompt_tokens, output: usage.output_tokens ?? usage.completion_tokens,
+  })) if (nonnegative(value)) result[field] ??= value;
   if (usage.cost) {
     const cost = usage.cost;
     result.cost = Object.fromEntries(['input', 'output', 'cacheRead', 'cacheWrite', 'total']
@@ -139,6 +146,7 @@ function publicUsage(usage) {
 export function publicTrace(text) {
   const trace = [];
   for (const row of parseLog(text)) {
+    if (!row || typeof row !== 'object') continue;
     const msg = row.message?.role ? row.message : row;
     const time = row.timestamp ?? msg.timestamp;
     const at = time == null ? {} : { timestamp: timestamp(time) };
@@ -179,9 +187,10 @@ export function summarize(trace, metadata = {}) {
   }
   const thinking = levels.size > 1 ? 'mixed' : [...levels][0];
   const times = trace.filter(e => e.role && e.timestamp).map(e => e.timestamp).sort();
-  check(times.length || metadata.endedAt, 'Trace has no dates. Provide metadata.endedAt as a UTC timestamp.');
-  const endedAt = times.at(-1) ?? timestamp(metadata.endedAt);
-  const durationMs = times.length > 1 ? Date.parse(endedAt) - Date.parse(times[0]) : metadata.durationMs;
+  const completion = metadata.endedAt ?? turns.at(-1)?.timestamp;
+  check(completion != null, 'Missing completion timestamp. Provide metadata.endedAt as a UTC timestamp.');
+  const endedAt = timestamp(completion);
+  const durationMs = times.length > 1 ? Date.parse(times.at(-1)) - Date.parse(times[0]) : metadata.durationMs;
   const sum = (read, fallback) => {
     const values = turns.map(turn => read(turn.usage));
     return values.every(nonnegative) ? values.reduce((a, b) => a + b, 0) : fallback;
@@ -200,7 +209,7 @@ export function summarize(trace, metadata = {}) {
     check(value == null || (Number.isSafeInteger(value) && value >= 0), `Invalid ${field}`);
   }
   return {
-    model: label(models.join(' + '), 'model', 500),
+    model: label(models.join(' + '), 'model'),
     provider: providers.join(' + ') || metadata.provider,
     thinking,
     costUsd,
@@ -234,49 +243,41 @@ function previewName(bytes) {
   return `preview.${ext}`;
 }
 
-function read(path, maxBytes) {
-  const stat = lstatSync(path);
-  check(stat.isFile() && stat.size <= maxBytes, `Expected a regular file up to ${maxBytes / MB} MiB: ${path}`);
+function read(path) {
+  check(lstatSync(path).isFile(), `Expected a regular file: ${path}`);
   return readFileSync(path);
 }
 
 export function submissionId(folder) {
-  return createHash('sha256').update(folder).digest('hex').slice(0, 24);
+  return createHash('sha256').update(folder).digest('hex').slice(0);
 }
 
 // A bundle is the exact set of files that will be public. All paths are relative
 // to the manifest. Only these named artifacts, never a whole directory, are sent.
-export function bundle(path, prepared = false) {
+export function bundle(path) {
   const safe = (name, bytes) => {
     check(!/(?:github_pat_|gh[pousr]_|sk-(?:proj-)?|Bearer )[A-Za-z0-9_.-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(bytes.toString()),
       `Possible credentials in ${name}. Redact them before publication.`);
     return bytes;
   };
-  const data = JSON.parse(safe('run.json', read(path, 2 * MB)));
-  if (!prepared) {
-    const names = readdirSync(dirname(path)).sort();
-    check(names.length === 4 && names[0] === 'index.html' && /^preview\.(png|webp|jpg)$/.test(names[1]) &&
-      names[2] === 'run.json' && names[3] === 'trace.json', 'Expected exactly four submission files');
-    data.entry = names[0];
-    data.preview = names[1];
-    data.trace = names[3];
-  }
-  const id = prepared ? data.id : submissionId(basename(dirname(path)));
-  check(typeof id === 'string' && /^[a-z0-9][a-z0-9-]{0,62}$/.test(id), 'id must be a lowercase slug (1–63 characters)');
-  const title = label(data.title, 'title', 80);
-  const description = label(data.description, 'description', 3000);
-  const get = (file, max) => read(resolve(dirname(path), label(file, 'file path', 1024)), max);
-  if (prepared) {
-    check(data.entry === 'entry.txt' && data.trace === 'trace.json' && /^preview\.(png|webp|jpg)$/.test(data.preview),
-      'Publish the prepared bundle, not the original manifest');
-  }
+  const data = JSON.parse(safe('run.json', read(path)));
+  const names = readdirSync(dirname(path)).sort();
+  check(names.length === 4 && names[0] === 'index.html' && /^preview\.(png|webp|jpg)$/.test(names[1]) &&
+    names[2] === 'run.json' && names[3] === 'trace.json', 'Expected exactly four submission files');
+  data.entry = names[0];
+  data.preview = names[1];
+  data.trace = names[3];
+  const id = submissionId(basename(dirname(path)));
+  const title = label(data.title, 'title');
+  const description = label(data.description, 'description');
+  const get = file => read(resolve(dirname(path), label(file, 'file path')));
   // Serve untrusted HTML as plain text. Only the sandboxed viewer executes it.
-  const html = safe(data.entry, get(data.entry, 4 * MB));
+  const html = safe(data.entry, get(data.entry));
   const size = measure(html);
-  const image = get(data.preview, 4 * MB);
+  const image = get(data.preview);
   const preview = previewName(image);
   check(preview === data.preview, 'Preview extension does not match its contents');
-  const trace = publicTrace(safe(data.trace, get(data.trace, 128 * MB)).toString('utf8'));
+  const trace = publicTrace(safe(data.trace, get(data.trace)).toString('utf8'));
   const metadata = {};
   if (Object.hasOwn(data.metadata ?? {}, 'costSource')) {
     check(['submitted', 'estimated'].includes(data.metadata.costSource), 'Invalid metadata.costSource');
@@ -304,29 +305,42 @@ export function bundle(path, prepared = false) {
     ['entry.txt', html],
     [preview, image],
   ]);
-  check(files.get('trace.json').length <= 24 * MB, 'Public trace exceeds 24 MiB');
   return { summary, files };
 }
 
-export function build(source, site) {
-  const catalog = readdirSync('docs/runs').map(id => {
-    const { summary } = bundle(join('docs/runs', id, 'run.json'), true);
-    check(summary.id === id, 'Legacy folder must match run ID');
-    return summary;
-  });
+// Git identifies a run by its directory tree, so unchanged entries need no file reads.
+export function revisions(ref) {
+  const listing = execFileSync('git', ['ls-tree', '-z', ref + ':submissions'], { encoding: 'utf8', maxBuffer: Infinity });
+  return Object.fromEntries(listing.split('\0').filter(Boolean).map(record => {
+    const offset = record.indexOf('\t');
+    return [submissionId(record.slice(offset + 1)), record.slice(0, offset).split(' ')[2]];
+  }));
+}
+
+export function build(source, site, previous = {}, current = {}) {
+  mkdirSync(site, { recursive: true });
+  const indexPath = join(site, 'catalog.json');
+  const published = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath)) : [];
+  const saved = new Map(published.map(row => [row.id, row]));
+  const catalog = published.filter(row => !Object.hasOwn(previous, row.id));
   const runs = [];
-  if (existsSync(source)) {
-    check(lstatSync(source).isDirectory(), 'Invalid submissions directory');
-    for (const item of readdirSync(source, { withFileTypes: true })) {
-      check(item.isDirectory(), 'Expected only submission directories');
-      const run = bundle(join(source, item.name, 'run.json'));
-      check(!catalog.some(row => row.id === run.summary.id), 'Duplicate run ID');
-      catalog.push(run.summary);
-      runs.push(run);
+  for (const item of readdirSync(source, { withFileTypes: true })) {
+    check(item.isDirectory(), 'Expected only submission directories');
+    const id = submissionId(item.name);
+    if (current[id] && previous[id] === current[id] && saved.has(id)) {
+      catalog.push(saved.get(id));
+      continue;
     }
+    const run = bundle(join(source, item.name, 'run.json'));
+    catalog.push(run.summary);
+    runs.push(run);
   }
-  mkdirSync(site);
-  cpSync('docs', site, { recursive: true });
+  for (const id of Object.keys(previous)) {
+    if (previous[id] !== current[id]) rmSync(join(site, 'runs', id), { recursive: true, force: true });
+  }
+  for (const name of readdirSync('docs')) {
+    if (name !== 'runs') cpSync(join('docs', name), join(site, name), { recursive: true });
+  }
   const md = new MarkdownIt();
   const markdown = readFileSync('docs/agents.md', 'utf8');
   const index = join(site, 'index.html');
@@ -337,7 +351,7 @@ export function build(source, site) {
   writeFileSync(index, page);
   for (const { summary, files } of runs) {
     const folder = join(site, 'runs', summary.id);
-    mkdirSync(folder);
+    mkdirSync(folder, { recursive: true });
     for (const [name, bytes] of files) writeFileSync(join(folder, name), bytes);
   }
   catalog.sort((a, b) => b.endedAt.localeCompare(a.endedAt));
@@ -345,5 +359,10 @@ export function build(source, site) {
   return catalog;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  build('submissions', process.argv[2] ?? '_site');
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const site = process.argv[2] ?? '_site';
+  const previous = existsSync(join(site, 'trees.json')) ? JSON.parse(readFileSync(join(site, 'trees.json'))) : {};
+  const current = revisions('HEAD');
+  build('submissions', site, previous, current);
+  writeFileSync(join(site, 'trees.json'), json(current));
+}

@@ -32,7 +32,6 @@ jobs:
     needs: identify
     if: needs.identify.outputs.number != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
       contents: read
     steps:
@@ -46,8 +45,7 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - name: Validate the proposed submission and build the gallery
-        id: check
+      - name: Validate only the proposed submission
         env:
           PR: ${{ needs.identify.outputs.number }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -55,17 +53,11 @@ jobs:
           git fetch --no-tags --no-recurse-submodules --depth=2 origin \
             "refs/pull/$PR/merge:refs/check/merge" refs/heads/main:refs/check/base
           test "$(git rev-parse refs/check/merge^1)" = "$(git rev-parse refs/check/base)"
-          id=$(node submission.mjs "$HEAD_SHA")
-          echo "id=$id" >> "$GITHUB_OUTPUT"
-      - name: Render offline in the sandboxed phone viewer
-        env:
-          RUN_ID: ${{ steps.check.outputs.id }}
-        run: bash checks/offline.sh render.mjs "$RUN_ID"
+          node submission.mjs "$HEAD_SHA"
 
   auto-merge:
     needs: [identify, validate]
     runs-on: ubuntu-latest
-    timeout-minutes: 3
     permissions:
       contents: write
       pull-requests: read

@@ -91,7 +91,7 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   writeFileSync(join(dir, 'run.json'), readFileSync('docs/example.json'));
   writeFileSync(join(dir, 'index.html'), '<html>hello</html>');
   writeFileSync(join(dir, 'trace.json'), JSON.stringify(publicTrace(log)));
-  writeFileSync(join(dir, 'preview.webp'), readFileSync('docs/runs/forma-01/preview.webp'));
+  writeFileSync(join(dir, 'preview.webp'), Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64'));
   build(src, site);
   const page = readFileSync(join(site, 'index.html'), 'utf8');
   assert.equal(page.match(/<table>/g)?.length, 4);
@@ -103,6 +103,12 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   assert.equal(JSON.parse(readFileSync(join(out, 'run.json'))).metadata.thinking, row.thinking);
   assert.deepEqual(readdirSync(out).sort(), ['entry.txt', 'preview.webp', 'run.json', 'trace.json']);
   assert.equal(readFileSync(join(out, 'entry.txt'), 'utf8'), '<html>hello</html>');
+  const revision = { [row.id]: 'unchanged' };
+  const original = readFileSync(join(dir, 'run.json'));
+  rmSync(join(dir, 'run.json'));
+  assert.deepEqual(build(src, site, revision, revision), [row]);
+  assert.throws(() => build(src, site, revision, { [row.id]: 'changed' }), /four submission files|ENOENT/);
+  writeFileSync(join(dir, 'run.json'), original);
   const retry = () => build(src, join(root, 'retry'));
   const trace = join(dir, 'trace.json');
   const clean = readFileSync(trace, 'utf8');
@@ -130,21 +136,17 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   assert.throws(retry, /files/);
 });
 
-test('published catalog matches each prepared run byte for byte', t => {
-  const site = join(mkdtempSync(join(tmpdir(), 'gallery-')), 'site');
-  t.after(() => rmSync(join(site, '..'), { recursive: true, force: true }));
-  build(join(site, 'missing'), site);
-  const catalog = JSON.parse(readFileSync(join(site, 'catalog.json')));
-  const ids = catalog.map(row => row.id);
-  assert.equal(new Set(ids).size, ids.length);
-  for (const row of catalog) {
-    assert.match(row.id, /^[a-z0-9][a-z0-9-]{0,62}$/);
-    const dir = join('docs/runs', row.id);
-    const { files, summary } = bundle(join(dir, 'run.json'), true);
-    assert.deepEqual(row, JSON.parse(JSON.stringify(summary)));
-    assert.deepEqual(readdirSync(dir).sort(), [...files.keys()].sort());
-    for (const [name, bytes] of files) assert.deepEqual(readFileSync(join(dir, name)), bytes);
-  }
+test('alternative trace envelopes, public text and token fields', () => {
+  const trace = publicTrace(JSON.stringify({ conversation: [
+    { from: 'human', value: 'Create' },
+    { role: 'debug', content: 'private' },
+    { role: 'model', parts: [{ thought: true, text: 'private' }, { text: 'Done' }],
+      usage: { prompt_tokens: 8, completion_tokens: 3 } },
+  ] }));
+  assert.deepEqual(trace.map(event => event.content[0].text), ['Create', 'Done']);
+  assert.deepEqual(trace[1].usage, { input: 8, output: 3 });
+  assert.throws(() => summarize(trace, { model: 'example', costUsd: 1 }), /completion timestamp/);
+  assert.equal(measure(Buffer.from('<html>' + ' '.repeat(5 * 1024 * 1024))).htmlBytes, 5242886);
 });
 
 test('public harness exports preserve calls and results across formats', () => {

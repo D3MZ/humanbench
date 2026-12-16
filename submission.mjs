@@ -3,12 +3,12 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { build, submissionId } from './build.mjs';
+import { bundle } from './build.mjs';
 
 // Read blobs from GitHub's proposed merge without checking out the fork or
 // running its build scripts, filters, dependencies or workflow definitions.
 export function stageSubmission(repo, merge, head, destination) {
-  const git = (...args) => execFileSync('git', args, { cwd: repo, maxBuffer: 128 * 1024 * 1024 });
+  const git = (...args) => execFileSync('git', args, { cwd: repo, maxBuffer: Infinity });
   assert.equal(git('rev-parse', merge + '^2').toString().trim(), head, 'PR head changed');
   const diff = git('diff', '--raw', '--no-abbrev', '--no-renames', '-z', merge + '^1', merge, '--');
   const parts = new TextDecoder('utf-8', { fatal: true }).decode(diff).split('\0');
@@ -34,6 +34,5 @@ export function stageSubmission(repo, merge, head, destination) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const folder = stageSubmission('.', 'refs/check/merge', process.argv[2], 'submissions');
-  build('submissions', '_site');
-  console.log(submissionId(folder));
+  bundle(join('submissions', folder, 'run.json'));
 }

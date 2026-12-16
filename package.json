@@ -1,8 +1,5 @@
 {
   "dependencies": {
     "markdown-it": "14.3.4"
-  },
-  "devDependencies": {
-    "playwright-core": "1.66.0"
   }
 }
