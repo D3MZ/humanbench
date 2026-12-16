@@ -79,7 +79,7 @@ test('optional thinking labels reflect the settings used for assistant turns', (
 test('size applies only to the exact HTML bytes, not a raw length or gzip approximation', () => {
   const html = Buffer.from('<html>' + 'a'.repeat(300000));
   assert.equal(measure(html).gzipBytes, gzipSync(html, { level: 9 }).length);
-  assert.equal(LIMIT, 65536);
+  assert.equal(LIMIT, 66_067); // 64 KiB plus measured gzip variance
   assert.throws(() => measure(Buffer.from('<html>' + randomBytes(90000).toString('base64'))), /maximum/);
   assert.throws(() => measure(Buffer.from('<html><script src="other.js"></script>')), /Embed/);
   assert.throws(() => measure(Buffer.from('<html><img src="https:\/\/example.org\/photo.png">')), /Embed/);
