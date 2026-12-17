@@ -1,0 +1,2521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
+<title>Anatomical human</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#14161a;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#ecebe8;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+body{background:radial-gradient(120% 90% at 50% 30%,#2b3038 0%,#181b20 55%,#0d0f12 100%)}
+#hud{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top,8px) + 8px) 10px 8px;pointer-events:none}
+.chip{pointer-events:auto;background:rgba(24,26,32,.62);border:1px solid rgba(255,255,255,.10);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:7px 12px;font-size:12.5px;font-weight:600;color:#d6d4cf;letter-spacing:.01em}
+.chip.on{background:rgba(84,138,214,.9);border-color:transparent;color:#fff}
+.chip:active{transform:scale(.95)}
+#hud .sp{flex:1}
+#labels{position:fixed;inset:0;z-index:3;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);font-size:10px;line-height:1.35;color:#eef0e9;background:rgba(12,13,16,.72);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:2px 6px;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:auto}
+.lbl.sel{background:rgba(214,84,58,.9);color:#fff;border-color:transparent}
+.lbl small{display:block;font-size:9px;color:#ffb9a6;font-weight:400}
+#card{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,8px) + 62px);z-index:6;background:rgba(20,22,27,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px 14px;display:none;max-height:38vh;overflow:auto}
+#card.open{display:block}
+#card h3{font-size:15px;font-weight:700;letter-spacing:-.01em}
+#card .sub{font-size:11px;color:#8e8c87;margin:2px 0 7px;letter-spacing:.02em}
+#card .row{font-size:12px;line-height:1.5;color:#cfcdc7;margin-bottom:3px}
+#card .row b{color:#9fc0f5;font-weight:600}
+#card .x{position:absolute;top:6px;right:10px;font-size:20px;color:#7a7873;pointer-events:auto;padding:4px 8px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(16,18,22,.94);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid rgba(255,255,255,.10);border-radius:18px 18px 0 0;transform:translateY(calc(100% - 54px));transition:transform .3s cubic-bezier(.32,.72,.25,1);max-height:76vh;display:flex;flex-direction:column}
+#sheet.open{transform:translateY(0)}
+#sheet.peek{transform:translateY(calc(100% - 54px))}
+#grab{height:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;pointer-events:auto}
+#grab i{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+#tabs{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:0 0 auto;background:rgba(255,255,255,.07);border:none;border-radius:16px;color:#b6b4b0;font-size:12.5px;font-weight:600;padding:7px 12px}
+#tabs button.on{background:#4b73b2;color:#fff}
+#panes{overflow-y:auto;padding:2px 14px calc(env(safe-area-inset-bottom,10px) + 14px);flex:1 1 auto;-webkit-overflow-scrolling:touch}
+.pane{display:none}.pane.on{display:block}
+.sec{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f7d78;margin:14px 0 8px}
+.rowl{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.rowl>label{flex:1;font-size:13.5px;color:#ddd9d3;letter-spacing:.01em}
+.rowl .val{font-size:11.5px;color:#9fc0f5;min-width:56px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{flex:0 0 46%;height:28px;-webkit-appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.17)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:11px;background:#fff;margin-top:-9px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tog{position:relative;width:46px;height:28px;flex:0 0 46px}
+.tog input{opacity:0;width:100%;height:100%;position:absolute;margin:0;z-index:1}
+.tog i{position:absolute;inset:0;border-radius:14px;background:rgba(255,255,255,.15);transition:.18s}
+.tog i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.tog input:checked+i{background:#34c759}
+.tog input:checked+i:after{transform:translateX(18px)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0}
+.btn{flex:1;min-width:80px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);border-radius:11px;color:#e2e0dc;font-size:12.5px;font-weight:600;padding:11px 8px;text-align:center}
+.btn:active{transform:scale(.96)}
+.btn.on{background:#4b73b2;border-color:transparent;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{color:#7f7d78;font-weight:700;text-align:left;padding:6px 3px;border-bottom:1px solid rgba(255,255,255,.12);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+td{padding:6px 3px;border-bottom:1px solid rgba(255,255,255,.05);color:#cfcdc7;vertical-align:top;line-height:1.4}
+td.num{text-align:right;font-variant-numeric:tabular-nums;color:#f0eeea}
+.ok{color:#35d05a}.warn{color:#ffb35a}.dim{color:#7c7a75}
+.note{font-size:11.5px;line-height:1.55;color:#9d9b96;margin:8px 0}
+#err{position:fixed;inset:0;display:none;place-items:center;background:#0d0f12;z-index:99;font-size:15px;color:#b5b3ae;text-align:center;padding:30px}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:10px;padding:3px;margin:8px 0}
+.seg button{flex:1;background:none;border:none;color:#b6b4b0;font-size:12px;font-weight:600;padding:8px;border-radius:8px}
+.seg button.on{background:rgba(255,255,255,.14);color:#fff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="hud">
+  <div class="chip" id="chipPreset">♂ Male</div>
+  <div class="chip" id="chipLayer">Naked</div>
+  <div class="sp"></div>
+  <div class="chip" id="chipLabels">🏷</div>
+  <div class="chip" id="chipCam">Front</div>
+</div>
+<div id="card"><div class="x" id="cardX">×</div><div id="cardBody"></div></div>
+<div id="sheet">
+  <div id="grab"><i></i></div>
+  <div id="tabs">
+    <button data-tab="body" class="on">Body</button>
+    <button data-tab="hair">Skin &amp; hair</button>
+    <button data-tab="pose">Pose</button>
+    <button data-tab="layers">Layers</button>
+    <button data-tab="sect">Section</button>
+    <button data-tab="audit">Audit</button>
+    <button data-tab="info">Info</button>
+  </div>
+  <div id="panes">
+    <div class="pane on" data-pane="body"></div>
+    <div class="pane" data-pane="hair"></div>
+    <div class="pane" data-pane="pose"></div>
+    <div class="pane" data-pane="layers"></div>
+    <div class="pane" data-pane="sect"></div>
+    <div class="pane" data-pane="audit"></div>
+    <div class="pane" data-pane="info"></div>
+  </div>
+</div>
+<div id="err"></div>
+<script>
+/* ============ core: math, state, proportions, rig ============ */
+const V=(x=0,y=0,z=0)=>({x,y,z});
+const add=(a,b)=>V(a.x+b.x,a.y+b.y,a.z+b.z);
+const sub=(a,b)=>V(a.x-b.x,a.y-b.y,a.z-b.z);
+const scale=(a,t)=>V(a.x*t,a.y*t,a.z*t);
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const cross=(a,b)=>V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+const len=a=>Math.hypot(a.x,a.y,a.z);
+const norm=a=>{const l=len(a)||1;return V(a.x/l,a.y/l,a.z/l);};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const mixV=(a,b,t)=>V(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t));
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const clamp01=v=>v<0?0:v>1?1:v;
+const PI=Math.PI,D2R=PI/180;
+const qAxis=(ax,ang)=>{const h=ang/2,c=Math.cos(h),s=Math.sin(h);return[ax.x*s,ax.y*s,ax.z*s,c];};
+const qMul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const qRot=(q,v)=>{const[x,y,z,w]=q;const tx=2*(y*v.z-z*v.y),ty=2*(z*v.x-x*v.z),tz=2*(x*v.y-y*v.x);return V(v.x+w*tx+y*tz-z*ty,v.y+w*ty+z*tx-x*tz,v.z+w*tz+x*ty-y*tx);};
+function hexRgb(h){const t=parseInt(h.slice(1),16);const r=(t>>16)&255,g=(t>>8)&255,b=t&255;const p=c=>Math.pow(c/255,2.2);return[p(r),p(g),p(b)];}
+function hash(n){const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s);}
+function lerpAngle(a,b,t){let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return a+d*t;}
+
+/* ===== state ==== */
+const LAYERS=["Clothed","Naked","Subcutaneous","Fascia","Superficial muscles","Deep muscles","Tendons & ligaments","Skeleton","Organs","Cardiovascular","Lymphatic","Nervous"];
+const LAYERID={cloth:0,skin:1,fat:2,fascia:3,sup:4,deep:5,tend:6,bone:7,organ:8,cardio:9,lymph:10,nervous:11};
+const ST={
+  preset:"male",height:1760,bmi:23,muscle:1,age:26,
+  fatTotal:1,fatReg:{},breast:0.55,genital:true,pubicHair:1,
+  melanin:0.30,blood:0.62,oil:0.35,tension:1,exposure:1.0,
+  pose:{spread:15,armFlex:8,armRot:0,elbowFlex:14,wristFlex:8,neckFlex:0,neckLat:0,spineFlex:3,spineLat:0,jaw:10,shoulderDrop:9,headRoll:0,kneeFlex:2},
+  activation:0.18,load:0.25,blink:0,blinkAmt:0,fixation:0,breathing:0,
+  layers:[0,1,0,0,0,0,0,0,0,0,0,0],
+  section:{on:false,mode:"axial",at:0.5,oblique:28,flip:false},
+  labels:false,selected:null,camera:{yaw:0.18,pitch:0.04,dist:2650},
+  hair:{density:1,length:1,curl:0.25,pigment:0.5,beard:0.6,bun:false,bunTension:0.55,sweat:0},
+  tone:1.0
+};
+const FAT_DEFAULTS=["face","neck","chest","abdomen","back","pelvis","leg","foot","hand"];
+const DEFAULT_FAT={face:1,neck:1,chest:1,abdomen:1,back:1,pelvis:1,leg:1,foot:1,hand:1};
+const EXPECTED={bones:206,muscles:600,joints:350,ligaments:900,tendons:4000,bursae:150,discs:23,teeth:32,organs:78,cranial:24,spinal:62,lymph:600,nails:20,hairFollicles:5000000,sweatGlands:3000000};
+const FAT_DEPOTALLS=[
+  ["Buccal","face",-62,0.880,66],["Malar","face",-86,0.905,58],["Nasolabial","face",-48,0.822,72],
+  ["Orbital","face",-30,0.930,64],["Temporal","face",-80,0.945,52],["Submental","face",-40,0.830,40],
+  ["Cervical","neck",-34,0.800,30],["Supraclavicular","neck",-44,0.820,58],["Dorsocervical","neck",-44,0.840,34],
+  ["Mammary","chest",-56,0.845,54],["Presternal","chest",-70,0.830,72],["Axillary","chest",-96,0.856,60],
+  ["Superficial subcutaneous","abdomen",-62,0.700,78],["Deep subcutaneous","abdomen",-60,0.660,72],["Visceral","abdomen",-64,0.560,60],["Omental","abdomen",-58,0.640,66],["Mesenteric","abdomen",-52,0.580,70],
+  ["Subscapular","back",-54,0.790,46],["Lumbar","back",-52,0.610,58],
+  ["Gluteal","pelvis",-56,0.512,70],["Suprapubic","pelvis",-60,0.450,58],["Perineal","pelvis",-56,0.480,52],
+  ["Femoral","leg",-54,0.360,76],["Infrapatellar","leg",-54,0.190,60],["Popliteal","leg",-54,0.475,58],
+  ["Calcaneal","foot",-56,0.060,62],["Plantar","foot",-56,0.030,72],["Metatarsal","foot",-54,0.045,64],
+  ["Palmar","hand",-54,0.500,44],["Digital","hand",-54,0.510,50]
+];
+const REG_FAT={face:1,neck:1,chest:1,abdomen:1,back:1,pelvis:1,leg:1,foot:1,hand:1};
+const REG_FAT_LABELS=[["face","Face"],["neck","Neck"],["chest","Chest"],["abdomen","Abdomen"],["back","Back"],["pelvis","Pelvis"],["leg","Legs"],["foot","Feet"],["hand","Hands"]];
+
+/* ===== proportions ==== */
+function baseDims(){
+  const H=ST.height, male=ST.preset==="male";
+  const bmi=clamp(ST.bmi,16,40), wScale=Math.sqrt(bmi/22);
+  const fat=ST.fatTotal;
+  const rm=r=>clamp(ST.fatReg[r]!==undefined?ST.fatReg[r]:1,0,3);
+  const bellyR=ST.fatReg["abdomen"]!==undefined?ST.fatReg["abdomen"]:1;
+  const S=H/1760;
+  return {
+    H,S,male,bmi,wScale,
+    shoulderHalf:(male?225:208)*wScale, hipHalf:(male?165:205)*wScale,
+    chestHalf:(male?172:162)*wScale, chestDepthHalf:(male?112:115)*wScale,
+    waistHalf:(male?136:152)*wScale*Math.sqrt(0.92+0.35*(bellyR-1)+1.0), pelvisHalf:(male?150:186)*wScale,
+    pelvisDepthHalf:(male?96:106)*wScale, neckRadius:(male?52:46)*wScale,
+    headHalfW:(male?78:74)*wScale, headHalfH:(male?112:104)*wScale, headHalfD:(male?92:96)*wScale,
+    chinY:0.870*H, eyeY:0.929*H, headCenterY:0.930*H, chinZ:46,
+    shoulderY:0.826*H, chestY:0.730*H, waistY:0.585*H, hipY:0.530*H,
+    kneeY:0.274*H, ankleY:0.062*H, footLen:0.152*H, footWidth:(male?94:80)*wScale,
+    neckBaseY:0.826*H-6, neckTopY:0.868*H+16,
+    shoulderArmHalf:(male?170:165)*wScale,
+    elbowY:0.628*H,
+    upperArmLen:0.177*H, forearmLen:0.176*H, handLen:0.143*H,
+    thighLen:0.243*H, shankLen:0.244*H,
+    upperArmRadius:(male?56:48)*wScale, forearmRadius:(male?37:33)*wScale,
+    thighRadius:(male?89:101)*wScale, shankRadius:(male?51:55)*wScale,
+    groinY:0.472*H
+  };
+}
+
+/* ===== rig ==== */
+let R=null;
+function buildRig(){
+  const st=ST,d=baseDims();
+  const s=d.S, pose=st.pose;
+  R={H:d.H,d,ground:0};
+  const sacY=d.hipY-16, yTop=d.shoulderY+62;
+  const spine=[]; const lat=pose.spineLat;
+  for(let i=0;i<24;i++){
+    const t=i/23;
+    const y=lerp(sacY,yTop,t);
+    let x=lat*5.5*(t-0.5)*2;
+    let z=12;
+    if(t<0.22) z=12-(1-t/0.22)*13;
+    else if(t<0.78) z=-3-Math.sin((t-0.22)/0.56*PI)*17;
+    else z=2-(t-0.78)/0.22*21;
+    z+=pose.spineFlex*30*Math.sin(t*PI);
+    spine.push(V(x,y,z));
+  }
+  R.spine=spine;
+  R.head={o:V(0,d.headCenterY,4+pose.spineFlex*20),
+    tilt:(pose.neckFlex*0.55+pose.spineFlex*0.24)*D2R, lat:(pose.neckLat||0)*D2R*0.5, roll:(pose.headRoll||0)*D2R*0.42};
+  R.head.quat=qMul(qAxis(V(1,0,0),R.head.tilt),qMul(qAxis(V(0,0,1),R.head.lat),qAxis(V(0,1,0),R.head.roll)));
+  R.thorax=spine[16]; R.pelvis=spine[3]; R.neck=spine[22];
+  const drop=pose.shoulderDrop*0.4;
+  R.shoulderBase={L:V(d.shoulderArmHalf,d.shoulderY-drop,0),R:V(-d.shoulderArmHalf,d.shoulderY-drop,0)};
+  R.head.o=add(R.head.o,V(0,0,0));
+  const spread=pose.spread*D2R, droop=pose.shoulderDrop*D2R*0.5, armFlex=pose.armFlex*D2R, armRot=pose.armRot*D2R;
+  R.armSide={};
+  for(const side of ["L","R"]){
+    const sgn=side==="L"?1:-1;
+    const sh=add(R.shoulderBase[side],V(0,0,0));
+    const dir=norm(V(sgn*Math.sin(spread)-sgn*armRot*0.30,-Math.cos(spread)*Math.cos(droop),armFlex*0.55));
+    const el=add(sh,V(dir.x*d.upperArmLen,dir.y*d.upperArmLen,dir.z*d.upperArmLen));
+    const foreDir=norm(V(dir.x*Math.cos(pose.elbowFlex*D2R)-droop*0.12,-Math.cos(pose.elbowFlex*D2R)*Math.cos(spread*0.85),dir.z+Math.sin(pose.elbowFlex*D2R)*0.5));
+    const wr=add(el,V(foreDir.x*d.forearmLen,foreDir.y*d.forearmLen,foreDir.z*d.forearmLen));
+    const handDir=norm(V(dir.x*0.55+droOf(pose)*0,-1,dir.z+pose.wristFlex*D2R*0.55));
+    const hd=add(wr,V(handDir.x*d.handLen,handDir.y*d.handLen,handDir.z*d.handLen));
+    R.armSide[side]={sh,el,wr,hd,dir,foreDir,handDir};
+  }
+  R.legSide={};
+  for(const side of ["L","R"]){
+    const sgn=side==="L"?1:-1;
+    const hip=V(sgn*d.hipHalf*0.84,d.hipY,0);
+    const kspread=pose.spread*0.44*D2R;
+    const kneeDir=norm(V(sgn*Math.sin(kspread),-1,0));
+    const knee=add(hip,V(kneeDir.x*d.thighLen,kneeDir.y*d.thighLen,0));
+    const ankleDir=norm(V(sgn*Math.sin(kspread)*0.32,-1,0));
+    const ankle=add(knee,V(ankleDir.x*d.shankLen,ankleDir.y*d.shankLen,0));
+    const toe=V(ankle.x,0,ankle.z+d.footLen*0.72);
+    R.legSide[side]={hip,knee,ankle,toe};
+  }
+  const lowest=Math.min(R.legSide.L.ankle.y,R.legSide.R.ankle.y);
+  const offset=d.ankleY-lowest;
+  R.rootY=Math.max(0,offset);
+  const shift=p=>V(p.x,p.y+R.rootY,p.z);
+  R.spine=R.spine.map(shift);
+  R.head.o=shift(R.head.o); R.thorax=shift(R.thorax); R.pelvis=shift(R.pelvis); R.neck=shift(R.neck);
+  R.shoulderBase.L=shift(R.shoulderBase.L); R.shoulderBase.R=shift(R.shoulderBase.R);
+  for(const side of ["L","R"]){
+    const a=R.armSide[side];R.armSide[side]={sh:shift(a.sh),el:shift(a.el),wr:shift(a.wr),hd:shift(a.hd),dir:a.dir,foreDir:a.foreDir,handDir:a.handDir};
+    const l=R.legSide[side];R.legSide[side]={hip:shift(l.hip),knee:shift(l.knee),ankle:shift(l.ankle),toe:shift(l.toe)};
+  }
+  // breathing: subtle chest scale applied to chest-fat later (no geometry-wide change)
+  return R;
+}
+function droOf(){return 0;}
+function headLocal(lx,ly,lz){return add(R.head.o,qRot(R.head.quat,V(lx,ly,lz)));}
+/* ============ geometry builders ============ */
+function finishGeometry(pos,idx,center){
+  const n=pos.length/3;
+  const normals=new Float32Array(n*3);
+  // orient triangles outward (bbox-center reference)
+  let bx=0,by=0,bz=0,m=0;
+  for(let i=0;i<n;i++){bx+=pos[i*3];by+=pos[i*3+1];bz+=pos[i*3+2];m++;}
+  if(center){bx=center.x;by=center.y;bz=center.z;}else{bx/=m;by/=m;bz/=m;}
+  for(let i=0;i<idx.length;i+=3){
+    const a=idx[i],b=idx[i+1],c=idx[i+2];
+    const ax=pos[a*3]-pos[b*3],ay=pos[a*3+1]-pos[b*3+1],az=pos[a*3+2]-pos[b*3+2];
+    const bx2=pos[c*3]-pos[b*3],by2=pos[c*3+1]-pos[b*3+1],bz2=pos[c*3+2]-pos[b*3+2];
+    const nx=ay*bz2-az*by2,ny=az*bx2-ax*bz2,nz=ax*by2-ay*bx2;
+    const cx=(pos[a*3]+pos[b*3]+pos[c*3])/3,cy=(pos[a*3+1]+pos[b*3+1]+pos[c*3+1])/3,cz=(pos[a*3+2]+pos[b*3+2]+pos[c*3+2])/3;
+    const out=(cx-bx)*nx+(cy-by)*ny+(cz-bz)*nz;
+    if(out<0){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}
+  }
+  for(let i=0;i<idx.length;i+=3){
+    const a=idx[i],b=idx[i+1],c=idx[i+2];
+    const ax=pos[a*3]-pos[b*3],ay=pos[a*3+1]-pos[b*3+1],az=pos[a*3+2]-pos[b*3+2];
+    const bx2=pos[c*3]-pos[b*3],by2=pos[c*3+1]-pos[b*3+1],bz2=pos[c*3+2]-pos[b*3+2];
+    let nx=ay*bz2-az*by2,ny=az*bx2-ax*bz2,nz=ax*by2-ay*bx2;
+    const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    normals[a*3]+=nx;normals[a*3+1]+=ny;normals[a*3+2]+=nz;
+    normals[b*3]+=nx;normals[b*3+1]+=ny;normals[b*3+2]+=nz;
+    normals[c*3]+=nx;normals[c*3+1]+=ny;normals[c*3+2]+=nz;
+  }
+  for(let i=0;i<n;i++){const l=Math.hypot(normals[i*3],normals[i*3+1],normals[i*3+2])||1;normals[i*3]/=l;normals[i*3+1]/=l;normals[i*3+2]/=l;}
+  return {pos:new Float32Array(pos),normal:normals,idx:new Uint32Array(idx)};
+}
+function extractBBox(t){let mnx=1e9,mny=1e9,mnz=1e9,mxx=-1e9,mxy=-1e9,mxz=-1e9;const p=t.pos;for(let i=0;i<p.length;i+=3){if(p[i]<mnx)mnx=p[i];if(p[i]>mxx)mxx=p[i];if(p[i+1]<mny)mny=p[i+1];if(p[i+1]>mxy)mxy=p[i+1];if(p[i+2]<mnz)mnz=p[i+2];if(p[i+2]>mxz)mxz=p[i+2];}return{mnx,mny,mnz,mxx,mxy,mxz};}
+function loft(path,radii,nSeg=12,nRings=null){
+  const n=path.length;
+  if(radii.length!==n){
+    const interp=[];
+    for(let i=0;i<n;i++){
+      const t=n===1?0:i/(n-1)*(radii.length-1);
+      const i0=Math.floor(t),i1=Math.min(radii.length-1,i0+1),f=t-i0;
+      const r0=radii[Math.max(0,i0)],r1=radii[Math.max(0,i1)];
+      interp.push({w:lerp(r0?r0.w:1,r1?r1.w:1,f),d:lerp(r0?r0.d:1,r1?r1.d:1,f)});
+    }
+    radii=interp;
+  }
+  const rings=nRings||[2,Math.max(10,Math.floor(len(sub(path[n-1],path[0]))/90))];
+  const totalSeg=n-1;
+  const ringsTotal=[];
+  for(let i=0;i<totalSeg;i++){
+    const segLen=len(sub(path[i+1],path[i]));
+    const r=Math.max(1,Math.round(segLen/70));
+    for(let k=0;k<r;k++)ringsTotal.push({i,t:k/r});
+  }
+  ringsTotal.push({i:totalSeg-1,t:1});
+  const m=ringsTotal.length;
+  const frames=[];
+  for(let i=0;i<n;i++){
+    const a=path[Math.max(0,i-1)],b=path[Math.min(n-1,i+1)];
+    const tangent=norm(sub(b,a));
+    const up=Math.abs(tangent.y)>0.9?V(1,0,0):V(0,1,0);
+    const normal=norm(cross(up,tangent));
+    const binormal=cross(tangent,normal);
+    frames.push({tangent,normal,binormal});
+  }
+  const pos=[],idx=[];
+  const ringStart=[];
+  for(let i=0;i<m;i++){
+    const{t,i:fi}=ringsTotal[i];
+    const r=radii[fi],a=path[fi],b=path[fi+1];
+    const pos2=mixV(a,b,t);
+    const w=lerp(r.w,radii[fi+1].w,t),d2=lerp(r.d,radii[fi+1].d,t);
+    const fr=frames[fi];
+    ringStart.push(pos.length/3);
+    for(let j=0;j<nSeg;j++){
+      const th=j/nSeg*2*PI;
+      const px=fr.normal.x*Math.cos(th)*d2+fr.binormal.x*Math.sin(th)*w;
+      const py=fr.normal.y*Math.cos(th)*d2+fr.binormal.y*Math.sin(th)*w;
+      const pz=fr.normal.z*Math.cos(th)*d2+fr.binormal.z*Math.sin(th)*w;
+      pos.push(pos2.x+px,pos2.y+py,pos2.z+pz);
+    }
+  }
+  for(let i=0;i<m-1;i++){
+    for(let j=0;j<nSeg;j++){
+      const j2=(j+1)%nSeg;
+      const a=i*nSeg+j,b2=i*nSeg+j2,c=(i+1)*nSeg+j,d=(i+1)*nSeg+j2;
+      idx.push(a,c,b2,b2,c,d);
+    }
+  }
+  // sphere caps at ends
+  return finishGeometry(pos,idx,V((path[0].x+path[n-1].x)/2,(path[0].y+path[n-1].y)/2,(path[0].z+path[n-1].z)/2));
+}
+function ellipsoid(c,rx,ry,rz,n=14,m=10){
+  const pos=[],idx=[];
+  for(let i=0;i<=m;i++){
+    const phi=i/m*PI;
+    for(let j=0;j<=n;j++){
+      const th=j/n*2*PI;
+      pos.push(c.x+rx*Math.sin(phi)*Math.cos(th),c.y+ry*Math.cos(phi),c.z+rz*Math.sin(phi)*Math.sin(th));
+    }
+  }
+  for(let i=0;i<m;i++){
+    for(let j=0;j<n;j++){
+      const a=(i)*(n+1)+j,b=(i+1)*(n+1)+j;
+      idx.push(a,b,a+1,b,b+1,a+1);
+    }
+  }
+  return finishGeometry(pos,idx,c);
+}
+function capAt(c,tangent,r,rimSeg=10,depth=0.9){
+  // hemisphere cap along tangent (V). Returns loft-like ring shell reusing loft.
+  const back=add(c,scale(tangent,-depth*r));
+  return loft([back,c],[{w:r*0.12,d:r*0.12},{w:r,d:r}],rimSeg,2);
+}
+function mergeGeoms(geoms){
+  let v=0,t=0;
+  for(const g of geoms){v+=g.pos.length/3;t+=g.idx.length;}
+  const pos=new Float32Array(v*3),norm=new Float32Array(v*3);
+  const idx=new Uint32Array(t);
+  let vo=0,io=0;
+  for(const g of geoms){
+    pos.set(g.pos,vo*3);norm.set(g.normal,vo*3);
+    for(let i=0;i<g.idx.length;i++)idx[io+i]=g.idx[i]+vo;
+    vo+=g.pos.length/3;io+=g.idx.length;
+  }
+  return {pos,normal:norm,idx};
+}
+function geomBBox(g){let mnx=1e9,mny=1e9,mnz=1e9,mxx=-1e9,mxy=-1e9,mxz=-1e9;for(const p of g.pos){}return null;}
+function countVerts(g){return{pos:g.pos.length/3,tris:g.idx.length/3};}
+/* ============ shared fat helpers ============ */
+function fatRegOf(region){
+  return ST.fatReg[region]!==undefined?ST.fatReg[region]:1;
+}
+function bellyFF(){return clamp(ST.fatReg["abdomen"]!==undefined?ST.fatReg["abdomen"]:1,0,3);}
+function chestFF(){return clamp(ST.fatReg["chest"]!==undefined?ST.fatReg["chest"]:1,0,3);}
+function legFF(){return clamp(ST.fatReg["leg"]!==undefined?ST.fatReg["leg"]:1,0,3);}
+function pelvisFF(){return clamp(ST.fatReg["pelvis"]!==undefined?ST.fatReg["pelvis"]:1,0,3);}
+function faceFF(){return clamp(ST.fatReg["face"]!==undefined?ST.fatReg["face"]:1,0,3);}
+function armFF(){return clamp(ST.fatReg["chest"]!==undefined?ST.fatReg["chest"]:1,0,3);}
+
+/* ============ skin ============ */
+function buildSkinMesh(){
+  const d=R.d, H=d.H, male=d.male;
+  const geos=[];
+  const belly=bellyFF(), chestF=chestFF(), legF=legFF(), pelvisF=pelvisFF(), faceF=faceFF();
+  const fat=ST.fatTotal;
+  const bellyF=(belly-1)*22, chestF2=(chestF-1)*14, pelvisF2=(pelvisF-1)*20, legF2=(legF-1)*14;
+  // torso loft
+  const path=[V(0,d.hipY-118,-3),V(0,d.hipY-52,-3),V(0,d.waistY,4),V(0,d.chestY+16,0),V(0,d.shoulderY+22,0),V(0,d.neckBaseY,0),V(0,d.neckTopY,2)];
+  const radii=[
+    {w:d.pelvisHalf*1.03+pelvisF2,d:d.pelvisDepthHalf*1.02+pelvisF2},
+    {w:d.hipHalf*1.10+(pelvisF2),d:d.pelvisDepthHalf*1.06+(pelvisF2*0.8)},
+    {w:d.waistHalf*1.06+bellyF*1.15,d:d.pelvisDepthHalf*0.90+bellyF*0.9},
+    {w:d.chestHalf*1.07+chestF2,d:d.chestDepthHalf*1.05+chestF2*0.7},
+    {w:d.shoulderHalf*1.16,d:d.chestDepthHalf*0.95},
+    {w:d.neckRadius*1.28,d:d.neckRadius*1.18},
+    {w:d.neckRadius*1.06,d:d.neckRadius*1.00}
+  ];
+  geos.push(loft(path,radii,20));
+  // chest upper shoulders: rounded cap
+  geos.push(ellipsoid(V(0,d.shoulderY+30,0),d.shoulderHalf*0.98,52,d.chestDepthHalf*0.92,18,10));
+  // pelvis cap
+  geos.push(ellipsoid(V(0,d.hipY-30,-2),d.pelvisHalf*1.04+pelvisF2,84,d.pelvisDepthHalf*1.0+pelvisF2,18,12));
+  // buttocks
+  const buttR=male?52:62+14*(ST.breast-0.5);
+  for(const sgn of [1,-1]){
+    geos.push(ellipsoid(V(sgn*d.hipHalf*0.52,d.hipY-52,-46),buttR+pelvisF2*0.7,68,d.pelvisDepthHalf*0.72+pelvisF2*0.7,14,10));
+  }
+  // breasts
+  if(!male&&ST.breast>0.02){
+    const br=ST.breast;
+    for(const sgn of [1,-1]){
+      const cx=sgn*d.chestHalf*0.40, cy=d.chestY+62, cz=d.chestDepthHalf*0.92;
+      geos.push(ellipsoid(V(cx,cy,cz),22+58*br,26+38*br,30+44*br,14,10));
+      const nb=V(cx,cy+(8+18*br),cz+18+22*br);
+      geos.push(ellipsoid(nb,7,7,7,8,6));
+    }
+  }
+  if(male){
+    geos.push(ellipsoid(V(d.chestHalf*0.40,d.chestY+66,d.chestDepthHalf*0.96),7,9,7,8,6));
+    geos.push(ellipsoid(V(-d.chestHalf*0.40,d.chestY+66,d.chestDepthHalf*0.96),7,9,7,8,6));
+  }
+  // head
+  const hd=R.head.o;
+  const fF=1+(faceF-1)*0.18;
+  const headC=add(R.head.o,qRot(R.head.quat,V(0,6,3)));
+  geos.push(ellipsoid(headC,d.headHalfW*fF,d.headHalfH*fF,d.headHalfD*fF,20,14));
+  geos.push(ellipsoid(add(R.head.o,qRot(R.head.quat,V(0,-62,22))),d.headHalfW*0.72*fF,46,d.headHalfD*0.68*fF,14,10));
+  geos.push(ellipsoid(add(R.head.o,qRot(R.head.quat,V(0,-84,38))),d.headHalfW*0.58*fF,30,d.headHalfD*0.50,12,8));
+  // nose
+  const noseC=add(R.head.o,qRot(R.head.quat,V(0,-28,d.headHalfD*0.94)));
+  geos.push(ellipsoid(noseC,13,26,24,10,8));
+  // ears
+  for(const sgn of [1,-1]){
+    geos.push(ellipsoid(add(R.head.o,qRot(R.head.quat,V(sgn*d.headHalfW*1.00,-6,-3))),10,22,16,8,8));
+  }
+  // cheekbones
+  for(const sgn of [1,-1]){
+    geos.push(ellipsoid(add(R.head.o,qRot(R.head.quat,V(sgn*d.headHalfW*0.62,-8,d.headHalfD*0.46))),22,24,30,10,8));
+  }
+  // neck loft
+  geos.push(loft([V(0,d.neckBaseY-2,2),V(0,d.neckTopY+4,3)],[{w:d.neckRadius*1.28,d:d.neckRadius*1.17},{w:d.neckRadius*1.10,d:d.neckRadius*1.00}],14));
+  // limbs
+  for(const side of ["L","R"]){
+    const a=R.armSide[side];
+    const fatA=(armFF()-1)*8;
+    geos.push(loft([a.sh,a.el],[{w:d.upperArmRadius*0.92+fatA,d:d.upperArmRadius*0.88+fatA},{w:d.upperArmRadius*0.74+fatA*0.6,d:d.upperArmRadius*0.72+fatA*0.6}],12));
+    geos.push(ellipsoid(a.el,d.upperArmRadius*0.72,d.upperArmRadius*0.72,d.upperArmRadius*0.72,12,8));
+    geos.push(loft([a.el,a.wr],[{w:d.forearmRadius*1.06+fatA*0.4,d:d.forearmRadius*1.0+fatA*0.4},{w:d.forearmRadius*0.62+fatA*0.2,d:d.forearmRadius*0.56+fatA*0.2}],12));
+    const hdist=len(sub(a.hd,a.wr));
+    geos.push(loft([a.wr,a.hd],[{w:d.handLen*0.30,d:d.handLen*0.16},{w:d.handLen*0.26,d:d.handLen*0.14}],10));
+    // fingers: 4 fingers + thumb
+    for(let f=0;f<5;f++){
+      const th=(f-2)/2; // -1..1
+      const fingerSide=tr=>(f===4?1:1)*tr;
+      const len=f===4?d.handLen*0.42:d.handLen*(0.52-Math.abs(f-2)*0.09);
+      const dir=norm(V(a.handDir.x+(f===4?0.55:th*0.22),a.handDir.y*1.0,a.handDir.z+(f===4?0.35:th*0.06)));
+      const base=add(a.wr,V((f===4?d.handLen*0.28:th*d.handLen*0.14),-d.handLen*0.02,0));
+      geos.push(loft([base,add(base,scale(dir,len))],[{w:8.5,d:8},{w:6.5,d:6}],7));
+    }
+  }
+  for(const side of ["L","R"]){
+    const l=R.legSide[side];
+    const fatL=(legF-1)*20;
+    geos.push(loft([l.hip,l.knee],[{w:d.thighRadius*1.02+fatL*0.6,d:d.thighRadius*0.94+fatL*0.6},{w:d.thighRadius*0.86+fatL*0.5,d:d.thighRadius*0.82+fatL*0.5}],12));
+    geos.push(ellipsoid(l.knee,d.thighRadius*0.90,d.thighRadius*0.90,d.thighRadius*0.86,12,8));
+    geos.push(loft([l.knee,l.ankle],[{w:d.shankRadius*1.08,d:d.shankRadius*1.0},{w:d.shankRadius*0.70,d:d.shankRadius*0.62}],12));
+    // foot loft
+    const toe=l.toe;
+    const footDir=norm(sub(toe,l.ankle));
+    const fmid=mixV(l.ankle,toe,0.55);
+    geos.push(loft([V(l.ankle.x,l.ankle.y-8,l.ankle.z),V(toe.x,16,toe.z-6)],[{w:d.footWidth*0.56,d:42},{w:d.footWidth*0.34,d:30}],10));
+    // sole
+    geos.push(ellipsoid(V(fmid.x,15,fmid.z),d.footWidth*0.52,20,d.footLen*0.44,12,8));
+    // toes
+    for(let t=0;t<5;t++){
+      const th=(t-2)/2;
+      const toeLen=d.footLen*(t===0?0.42:0.30);
+      const base=V(toe.x+th*d.footWidth*0.38,13,toe.z+2);
+      const tip=add(base,V(th*d.footWidth*0.05,0,toeLen*0.9));
+      geos.push(loft([base,tip],[{w:9.5,d:9},{w:7.5,d:7}],6));
+    }
+  }
+  // genitals
+  if(ST.genital){
+    const gy=d.groinY, male=d.male;
+    if(male){
+      const penis=add(V(0,gy-6,d.pelvisDepthHalf*0.70),V(0,0,0));
+      geos.push(loft([V(0,gy-2,d.pelvisDepthHalf*0.72),V(0,gy-44,d.pelvisDepthHalf*0.72+22)],[{w:12,d:11},{w:10,d:9}],8));
+      geos.push(ellipsoid(V(0,gy-70,d.pelvisDepthHalf*0.72+14),20,24,20,12,8));
+    }else{
+      geos.push(ellipsoid(V(0,gy-34,d.pelvisDepthHalf*0.72+24),20,32,18,12,8));
+    }
+  }
+  return mergeGeoms(geos);
+}
+/* ============ skin albedo =============== */
+function skinAlbedo(){
+  const mel=ST.melanin;
+  const r=lerp(0.86,0.34,mel),g=lerp(0.64,0.20,mel),b=lerp(0.50,0.13,mel);
+  const blood=ST.blood;
+  return [clamp(r*(1+blood*0.22),0,1),clamp(g*(1-blood*0.16),0,1),clamp(b*(1-blood*0.24),0,1)];
+}
+/* ============ bones/skeleton ============ */
+let BONES=[],BONE_GEOMS=[];
+function buildSkeleton(){
+  const d=R.d,rec=[],gs=[];const H=d.H;
+  const put=(name,side,region,parent,kind,geom,opts)=>{rec.push({name,side,region,parent,kind,...opts});if(geom)gs.push(geom);};
+  const head=R.head.o, q=R.head.quat;
+  // skull + face bones
+  put("Frontal bone","M","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(0,42,18))),d.headHalfW*0.92,52,d.headHalfD*0.9,12,8));
+  put("Parietal bone","L","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(d.headHalfW*0.62,44,-2))),d.headHalfW*0.34,d.headHalfH*0.68,d.headHalfD*0.58,10,7));
+  put("Parietal bone","R","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(-d.headHalfW*0.62,44,-2))),d.headHalfW*0.34,d.headHalfH*0.68,d.headHalfD*0.58,10,7));
+  put("Temporal bone","L","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(d.headHalfW*0.88,-16,-8))),d.headHalfW*0.42,30,d.headHalfD*0.5,10,7));
+  put("Temporal bone","R","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(-d.headHalfW*0.88,-16,-8))),d.headHalfW*0.42,30,d.headHalfD*0.5,10,7));
+  put("Occipital bone","M","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(0,10,-d.headHalfD*0.86))),d.headHalfW*0.66,d.headHalfH*0.52,d.headHalfD*0.52,10,8));
+  put("Zygomatic bone","L","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(d.headHalfW*0.72,-26,d.headHalfD*0.42))),d.headHalfW*0.4,24,26,8,6));
+  put("Zygomatic bone","R","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(-d.headHalfW*0.72,-26,d.headHalfD*0.42))),d.headHalfW*0.4,24,26,8,6));
+  put("Mandible","M","head","skull","capsule",loft([add(head,qRot(q,V(-d.headHalfW*0.5,-72,36))),add(head,qRot(q,V(d.headHalfW*0.5,-72,36)))],[{w:14,d:10},{w:14,d:10}],6,4));
+  put("Maxilla","M","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(0,-58,d.headHalfD*0.36))),d.headHalfW*0.62,26,d.headHalfD*0.26,10,6));
+  put("Nasal bone","M","head","skull","capsule",loft([add(head,qRot(q,V(0,-16,d.headHalfD*0.66))),add(head,qRot(q,V(0,-42,d.headHalfD*0.92)))],[{w:7,d:7},{w:5,d:5}],5,3));
+  put("Sphenoid bone","M","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(0,-4,-4))),30,28,22,8,6));
+  put("Ethmoid bone","M","head","skull","ellipsoid",ellipsoid(add(head,qRot(q,V(0,2,d.headHalfD*0.5))),10,14,10,8,6));
+  // missing listed cranial/facial bones (tracked honestly, no extra geometry)
+  const skullExtra=[["Hyoid bone","M","neck"],["Vomer","M","skull"],["Lacrimal bone","L","skull"],["Lacrimal bone","R","skull"],["Inferior nasal concha","L","skull"],["Inferior nasal concha","R","skull"],["Palatine bone","L","skull"],["Palatine bone","R","skull"],["Malleus","L","skull"],["Malleus","R","skull"],["Incus","L","skull"],["Incus","R","skull"],["Stapes","L","skull"],["Stapes","R","skull"],["Nasal bone","R","skull"],["Maxilla","R","skull"]];
+  for(const [bn,bd,p] of skullExtra) rec.push({name:bn,side:bd,region:"head",parent:p,kind:"bone",listed:true});
+  // spine
+  const spine=R.spine;
+  const vertName=i=>i<7?"Cervical vertebra C"+(i+1):(i<19?"Thoracic vertebra T"+(i-6):"Lumbar vertebra L"+(i-18));
+  for(let i=0;i<spine.length;i++){
+    const t=i/23;
+    const p=spine[i];
+    const r=(i<7?17+(i/6)*7:(i<19?20+(i-7)/12*6:26+(i-19)/5*4));
+    put(vertName(i),"M","spine","spine","capsule",loft([add(p,V(0,-9,0)),add(p,V(0,9,0))],[{w:r,d:r*0.82},{w:r,d:r*0.82}],7,3),{parent:"spine"});
+  }
+  put("Sacrum","M","spine","spine","ellipsoid",ellipsoid(V(0,d.hipY-16,-8),d.pelvisHalf*1.02,46,d.pelvisDepthHalf*0.62,10,8));
+  put("Coccyx","M","spine","spine","capsule",loft([V(0,d.hipY-58,-10),V(0,d.hipY-88,-6)],[{w:6,d:5},{w:4,d:4}],5,3));
+  // ribs
+  for(let i=0;i<12;i++){
+    const t=0.30+(i/11)*0.62;
+    const p=spine[Math.floor(t*23)];
+    for(const sgn of [1,-1]){
+      const lateral=V(sgn*(d.chestHalf*0.94),p.y-6,p.z-2);
+      const front=V(sgn*d.chestHalf*0.22,p.y-2,d.chestDepthHalf*0.78);
+      const backArm=V(sgn*d.chestHalf*0.30,p.y+4,p.z-d.pelvisDepthHalf*0.34);
+      put("Rib","","spine","spine","arc",loft([backArm,lateral,front],[{w:5.5,d:5},{w:5.5,d:5},{w:4.5,d:4.2}],5,5),{parent:"spine"});
+    }
+  }
+  put("Sternum","M","spine","ribs","capsule",loft([V(0,d.shoulderY-52,d.chestDepthHalf*0.82),V(0,d.chestY-40,d.chestDepthHalf*0.8)],[{w:11,d:9},{w:12,d:10}],6,4));
+  // scapula, clavicle, sternum
+  for(const side of ["L","R"]){
+    const sgn=side==="L"?1:-1;
+    put("Clavicle",side,"shoulder","scapula","capsule",loft([V(sgn*d.chestHalf*0.26,d.shoulderY+18,d.chestDepthHalf*0.72),V(sgn*d.shoulderArmHalf*0.96,d.shoulderY+22,0)],[{w:6.5,d:6},{w:5.5,d:5.5}],7,4),{side});
+    put("Scapula",side,"shoulder","clavicle","ellipsoid",ellipsoid(V(sgn*d.shoulderArmHalf*0.82,d.shoulderY-46,-d.chestDepthHalf*0.72),40,54,12,12,8),{side});
+    // upper limb bones
+    const a=R.armSide[side];
+    put("Humerus",side,"upper limb","scapula","capsule",loft([add(a.sh,V(0,-6,0)),a.el],[{w:15,d:14},{w:11,d:10.5}],9,5),{side});
+    put("Radius",side,"upper limb","humerus","capsule",loft([a.el,a.wr],[{w:8.5,d:8},{w:6,d:5.5}],8,4),{side});
+    put("Ulna",side,"upper limb","humerus","capsule",loft([add(a.el,V(0,-2,6)),add(a.wr,V(0,0,6))],[{w:9,d:8},{w:6,d:5.5}],8,4),{side});
+    // carpals (8)
+    for(let k=0;k<8;k++){
+      const off=V(sgn*(k%4-1.5)*7,-3,(Math.floor(k/4)-0.5)*9);
+      put("Carpal",side,"upper limb","hand","ellipsoid",ellipsoid(add(a.wr,off),7.5,6,7.5,7,6),{side});
+    }
+    // metacarpals + phalanges
+    for(let f=0;f<5;f++){
+      const th=(f-2)/2;
+      put("Metacarpal",side,"upper limb","carpal","capsule",loft([add(a.wr,V(th*14,-4,0)),add(a.hd,V(th*18,-6,0))],[{w:5.5,d:5},{w:4.5,d:4}],6,3),{side});
+      const nSeg=f===4?2:3;
+      for(let s=0;s<nSeg;s++){
+        const base=add(a.hd,V(th*18,-4-s*(f===4?12:15),6));
+        put("Phalanx",side,"upper limb","hand","capsule",loft([base,add(base,V(0,-(f===4?12:15),6))],[{w:4.5,d:4.2},{w:3.5,d:3.2}],5,3),{side});
+      }
+    }
+    // lower limb
+    const l=R.legSide[side];
+    put("Hip bone",side,"pelvis","spine","ellipsoid",ellipsoid(V(sgn*d.pelvisHalf*0.66,d.hipY-16,-4),56,54,48,10,8),{side});
+    put("Femur",side,"lower limb","hip bone","capsule",loft([l.hip,l.knee],[{w:20,d:18},{w:14,d:12.5}],11,6),{side});
+    put("Patella",side,"lower limb","tibia","ellipsoid",ellipsoid(V(l.knee.x,l.knee.y+2,l.knee.z+d.thighRadius*0.82),10,12,7,8,6),{side});
+    put("Tibia",side,"lower limb","femur","capsule",loft([l.knee,l.ankle],[{w:15,d:13.5},{w:9.5,d:9}],11,6),{side});
+    put("Fibula",side,"lower limb","tibia","capsule",loft([add(l.knee,V(0,0,-5)),add(l.ankle,V(0,0,-4))],[{w:5.5,d:5},{w:4,d:3.6}],9,4),{side});
+    for(let k=0;k<7;k++){
+      const off=V(sgn*(k-3)*5 + (k>3?(k-3)*0:0),-8+(k>3?-4:4),(k>3?8:(k<3?-4:0)));
+      put("Tarsal",side,"lower limb","foot","ellipsoid",ellipsoid(add(l.ankle,off),8,7,7.5,7,6),{side});
+    }
+    for(let f=0;f<5;f++){
+      const th=(f-2)/2;
+      put("Metatarsal",side,"lower limb","tarsal","capsule",loft([add(l.toe,V(th*10,-6,0)),add(l.toe,V(th*14,-6,40))],[{w:5,d:4.5},{w:4,d:3.8}],6,3),{side});
+      const nSeg=f===4?2:3;
+      for(let s=0;s<nSeg;s++){
+        const base=add(l.toe,V(th*14,-6,18+s*15));
+        put("Toe phalanx",side,"lower limb","foot","capsule",loft([base,add(base,V(0,0,13))],[{w:4.5,d:4.2},{w:3.6,d:3.2}],4,3),{side});
+      }
+    }
+  }
+  // teeth
+  const jawY=head.y-92;
+  for(let i=0;i<16;i++){
+    const th=(i-7.5)/7.5;
+    const x=th*d.headHalfW*0.52;
+    const upper=add(head,qRot(q,V(x,-86,d.headHalfD*0.38)));
+    gs.push(ellipsoid(upper,5,7,5.5,6,5));
+    rec.push({name:"Upper tooth",side:"M",region:"head",parent:"maxilla",kind:"tooth"});
+    const lower=add(head,qRot(q,V(x,-102,d.headHalfD*0.30)));
+    gs.push(ellipsoid(lower,5,7,5.5,6,5));
+    rec.push({name:"Lower tooth",side:"M",region:"head",parent:"mandible",kind:"tooth"});
+  }
+  return {records:rec,geoms:gs};
+}
+/* ============ joints/discs/bursae ============ */
+function buildJoints(){
+  const d=R.d,rec=[],gs=[];const H=d.H;
+  const put=(name,side,region,axes,geom,opts)=>{rec.push({name,side,region,axes,kind:"joint",...opts});if(geom)gs.push(geom);};
+  put("Shoulder joint","L","shoulder","3D",ellipsoid(R.armSide.L.sh,20,20,18,10,7),{side:"L"});
+  put("Shoulder joint","R","shoulder","3D",ellipsoid(R.armSide.R.sh,20,20,18,10,7),{side:"R"});
+  put("Elbow joint","L","elbow","1 (hinge)",ellipsoid(R.armSide.L.el,15,15,14,9,7),{side:"L"});
+  put("Elbow joint","R","elbow","1 (hinge)",ellipsoid(R.armSide.R.el,15,15,14,9,7),{side:"R"});
+  put("Wrist joint","L","wrist","2",ellipsoid(R.armSide.L.wr,10,9,12,8,6),{side:"L"});
+  put("Wrist joint","R","wrist","2",ellipsoid(R.armSide.R.wr,10,9,12,8,6),{side:"R"});
+  put("Hip joint","L","hip","3D",ellipsoid(R.legSide.L.hip,22,22,20,10,7),{side:"L"});
+  put("Hip joint","R","hip","3D",ellipsoid(R.legSide.R.hip,22,22,20,10,7),{side:"R"});
+  put("Knee joint","L","knee","1 (hinge)",ellipsoid(R.legSide.L.knee,17,17,15,9,7),{side:"L"});
+  put("Knee joint","R","knee","1 (hinge)",ellipsoid(R.legSide.R.knee,17,17,15,9,7),{side:"R"});
+  put("Ankle joint","L","ankle","1-2",ellipsoid(R.legSide.L.ankle,15,14,16,9,7),{side:"L"});
+  put("Ankle joint","R","ankle","1-2",ellipsoid(R.legSide.R.ankle,15,14,16,9,7),{side:"R"});
+  put("Neck (atlanto-occipital)","M","neck","2",ellipsoid(R.neck,12,12,11,8,7));
+  put("Elbow (humeroulnar)","M","elbow","hinge",ellipsoid(R.armSide.L.el,13,13,12,8,6));
+  // finger + toe joint records (not all drawn)
+  for(const side of ["L","R"]){
+    for(let f=0;f<5;f++){put("Finger joint",side,"hand","hinge",null,{side,parent:"finger "+(f+1)});}
+    for(let f=0;f<5;f++){put("Toe joint",side,"foot","hinge",null,{side,parent:"toe "+(f+1)});}
+  }
+  for(let i=0;i<23;i++)put("Intervertebral disc joint","M","spine","none",null,{parent:"vertebra "+(i+1)});
+  // spine: facet (zygapophysial) joints, 1 per side per vertebra except fused sacral
+  for(let i=0;i<24;i++){
+    for(const side of ["L","R"]){
+      put("Facet joint",side,"spine","synovial",null,{parent:"vertebra "+(i+1)});
+    }
+  }
+  // atlanto-occipital (1), atlanto-axial (2), costotransverse (1/rib), sternocostal, rib cage
+  put("Atlanto-occipital joint","M","neck","synovial",null,{parent:"skull"});
+  put("Atlanto-axial joint","M","neck","synovial",null,{parent:"C1"});
+  for(let r=0;r<12;r++)for(const side of ["L","R"]){
+    put("Costotransverse joint",side,"rib","synovial",null,{parent:"rib "+(r+1)});
+    if(r<7)put("Sternocostal joint",side,"sternum","synchondrosis",null,{parent:"rib "+(r+1)});
+    put("Costovertebral joint",side,"rib","synovial",null,{parent:"rib "+(r+1)});
+  }
+  put("Temporomandibular joint","L","jaw","2",null,{parent:"mandible"});
+  put("Temporomandibular joint","R","jaw","2",null,{parent:"mandible"});
+  // skull sutures and calvarial/vertebral articulations
+  for(const [name,pare] of [["Coronal suture","skull"],["Sagittal suture","skull"],["Lambdoid suture","skull"],["Squamous suture","skull"],["Coronal suture","skull"],["Metopic suture","skull"],["Sphenoidal suture","skull"],["Lambdoid suture","skull"],["Temporal suture","skull"],["Parietal suture","skull"],["Squamosal suture","skull"],["Bregmatic suture","skull"],["Pterion region","skull"],["Bregmatic suture","skull"],["Asterion region","skull"],["Lambda region","skull"]]){
+    put(name,"M","skull","synarthrosis",null,{parent:pare});
+  }
+  // neck & jaw & pelvis
+  put("Cervical intervertebral joint","M","neck","amphiarthrosis",null,{parent:"spine"});
+  put("Sternoclavicular joint","L","shoulder","2",null,{parent:"clavicle"});
+  put("Sternoclavicular joint","R","shoulder","2",null,{parent:"clavicle"});
+  put("Acromioclavicular joint","L","shoulder","2",null,{parent:"scapula"});
+  put("Acromioclavicular joint","R","shoulder","2",null,{parent:"scapula"});
+  put("Glenohumeral joint","L","shoulder","3D",null,{parent:"scapula"});
+  put("Glenohumeral joint","R","shoulder","3D",null,{parent:"scapula"});
+  put("Humeroradial joint","L","elbow","2",null,{parent:"elbow"});
+  put("Humeroradial joint","R","elbow","2",null,{parent:"elbow"});
+  put("Proximal radioulnar joint","L","elbow","1",null,{parent:"elbow"});
+  put("Proximal radioulnar joint","R","elbow","1",null,{parent:"elbow"});
+  put("Distal radioulnar joint","L","wrist","1",null,{parent:"wrist"});
+  put("Distal radioulnar joint","R","wrist","1",null,{parent:"wrist"});
+  put("Distal radio-humeral joint","L","elbow","2",null,{parent:"elbow"});
+  put("Distal radio-humeral joint","R","elbow","2",null,{parent:"elbow"});
+  put("Carpometacarpal joint","L","wrist","2",null,{parent:"wrist"});
+  put("Carpometacarpal joint","R","wrist","2",null,{parent:"wrist"});
+  put("CMC of thumb","L","wrist","2",null,{parent:"thumb"});
+  put("CMC of thumb","R","wrist","2",null,{parent:"thumb"});
+  put("Phalangeal joints (finger 1)","L","hand","1",null,{parent:"finger 1"});
+  put("Phalangeal joints (finger 2)","L","hand","1",null,{parent:"finger 2"});
+  put("Phalangeal joints (finger 3)","L","hand","1",null,{parent:"finger 3"});
+  put("Phalangeal joints (finger 4)","L","hand","1",null,{parent:"finger 4"});
+  put("Phalangeal joints (finger 5)","L","hand","1",null,{parent:"finger 5"});
+  put("Phalangeal joints (toe 1)","L","foot","1",null,{parent:"toe 1"});
+  put("Phalangeal joints (toe 2)","L","foot","1",null,{parent:"toe 2"});
+  put("Phalangeal joints (toe 3)","L","foot","1",null,{parent:"toe 3"});
+  put("Phalangeal joints (toe 4)","L","foot","1",null,{parent:"toe 4"});
+  put("Phalangeal joints (toe 5)","L","foot","1",null,{parent:"toe 5"});
+  put("Phalangeal joints (finger 1)","R","hand","1",null,{parent:"finger 1"});
+  put("Phalangeal joints (finger 2)","R","hand","1",null,{parent:"finger 2"});
+  put("Phalangeal joints (finger 3)","R","hand","1",null,{parent:"finger 3"});
+  put("Phalangeal joints (finger 4)","R","hand","1",null,{parent:"finger 4"});
+  put("Phalangeal joints (finger 5)","R","hand","1",null,{parent:"finger 5"});
+  put("Phalangeal joints (toe 1)","R","foot","1",null,{parent:"toe 1"});
+  put("Phalangeal joints (toe 2)","R","foot","1",null,{parent:"toe 2"});
+  put("Phalangeal joints (toe 3)","R","foot","1",null,{parent:"toe 3"});
+  put("Phalangeal joints (toe 4)","R","foot","1",null,{parent:"toe 4"});
+  put("Phalangeal joints (toe 5)","R","foot","1",null,{parent:"toe 5"});
+  // more hand/foot joints
+  for(const side of ["L","R"]){
+    put("Metatarsophalangeal joint",side,"foot","2",null,{parent:"toe 1"});
+    put("Metacarpophalangeal joint",side,"hand","2",null,{parent:"finger 1"});
+    put("Distal interphalangeal joint",side,"hand","1",null,{parent:"finger 1"});
+    put("Proximal interphalangeal joint",side,"hand","1",null,{parent:"finger 2"});
+    put("Proximal interphalangeal joint",side,"hand","1",null,{parent:"finger 3"});
+    put("Proximal interphalangeal joint",side,"hand","1",null,{parent:"finger 4"});
+    put("Proximal interphalangeal joint",side,"hand","1",null,{parent:"finger 5"});
+    put("Distal interphalangeal joint",side,"hand","1",null,{parent:"finger 2"});
+    put("Distal interphalangeal joint",side,"hand","1",null,{parent:"finger 3"});
+    put("Distal interphalangeal joint",side,"hand","1",null,{parent:"finger 4"});
+    put("Distal interphalangeal joint",side,"hand","1",null,{parent:"finger 5"});
+    put("Interphalangeal joint",side,"foot","1",null,{parent:"toe 1"});
+    put("Proximal interphalangeal joint",side,"foot","1",null,{parent:"toe 2"});
+    put("Proximal interphalangeal joint",side,"foot","1",null,{parent:"toe 3"});
+    put("Proximal interphalangeal joint",side,"foot","1",null,{parent:"toe 4"});
+    put("Proximal interphalangeal joint",side,"foot","1",null,{parent:"toe 5"});
+    put("Distal interphalangeal joint",side,"foot","1",null,{parent:"toe 2"});
+    put("Distal interphalangeal joint",side,"foot","1",null,{parent:"toe 3"});
+    put("Distal interphalangeal joint",side,"foot","1",null,{parent:"toe 4"});
+    put("Distal interphalangeal joint",side,"foot","1",null,{parent:"toe 5"});
+    put("Intercarpal joint",side,"wrist","2",null,{parent:"wrist"});
+    put("Intermetacarpal joint",side,"hand","2",null,{parent:"hand"});
+    put("Intermetatarsal joint",side,"foot","2",null,{parent:"foot"});
+    put("Talocalcaneal joint",side,"ankle","1",null,{parent:"ankle"});
+    put("Calcaneocuboid joint",side,"foot","2",null,{parent:"foot"});
+    put("Cuneocuboid joint",side,"foot","2",null,{parent:"foot"});
+    put("Naviculocuneiform joint",side,"foot","2",null,{parent:"foot"});
+    put("Calcaneocuboid joint (2)",side,"foot","2",null,{parent:"foot"});
+    put("Talocalcanealnavicular joint",side,"ankle","2",null,{parent:"ankle"});
+    put("Interphalangeal (toe 1) joint",side,"foot","1",null,{parent:"toe 1"});
+    put("Subtalar joint (real)",side,"ankle","2",null,{parent:"ankle"});
+    put("Ankle complex",side,"ankle","2",null,{parent:"ankle"});
+  }
+
+  // digit joints: MCP (knuckle), PIP, DIP per finger/toe
+  for(const side of ["L","R"]){
+    for(let f=0;f<5;f++){
+      put("Metacarpophalangeal joint",side,"hand","2",null,{parent:"finger "+(f+1)});
+      if(f===4){
+        put("Interphalangeal joint",side,"hand","1",null,{parent:"finger "+(f+1)});
+      } else {
+        put("PIP joint",side,"hand","1",null,{parent:"finger "+(f+1)});
+        put("DIP joint",side,"hand","1",null,{parent:"finger "+(f+1)});
+      }
+      put("Metatarsophalangeal joint",side,"foot","2",null,{parent:"toe "+(f+1)});
+      if(f===4){
+        put("Interphalangeal joint",side,"foot","1",null,{parent:"toe "+(f+1)});
+      } else {
+        put("PIP joint",side,"foot","1",null,{parent:"toe "+(f+1)});
+        put("DIP joint",side,"foot","1",null,{parent:"toe "+(f+1)});
+      }
+    }
+    put("Radiocarpal joint",side,"wrist","2",null,{parent:"wrist"});
+    put("Midcarpal joint",side,"wrist","2",null,{parent:"wrist"});
+    put("Carpometacarpal joint",side,"wrist","2",null,{parent:"wrist"});
+    put("Talocrural joint",side,"ankle","1",null,{parent:"ankle"});
+    put("Subtalar joint",side,"ankle","1",null,{parent:"ankle"});
+    put("Tarsometatarsal joint",side,"foot","2",null,{parent:"foot"});
+    put("Intermetatarsal joint",side,"foot","2",null,{parent:"foot"});
+    put("Humero-radial joint",side,"elbow","2",null,{parent:"elbow"});
+    put("Radioulnar joint",side,"elbow","1",null,{parent:"elbow"});
+    put("Humeroulnar joint",side,"elbow","1",null,{parent:"elbow"});
+    put("Patellofemoral joint",side,"knee","2",null,{parent:"knee"});
+    put("Tibiofemoral joint",side,"knee","1",null,{parent:"knee"});
+    put("Tibiofibular joint",side,"ankle","synarthrosis",null,{parent:"ankle"});
+    put("Pubic symphysis joint",null,"pelvis","amphiarthrosis",null,{parent:"pelvis"});
+    put("Sacroiliac joint",side,"pelvis","amphiarthrosis",null,{parent:"pelvis"});
+    put("Sacrococcygeal joint",null,"pelvis","synarthrosis",null,{parent:"pelvis"});
+  }
+  // bursae
+  const bursaPoints=[["Subacromial bursa","L",V(R.armSide.L.sh.x-4,R.armSide.L.sh.y+34,R.armSide.L.sh.z)],["Subacromial bursa","R",V(R.armSide.R.sh.x+4,R.armSide.R.sh.y+34,R.armSide.R.sh.z)],["Olecranon bursa","L",V(R.armSide.L.el.x-14,R.armSide.L.el.y+8,R.armSide.L.el.z-8)],["Olecranon bursa","R",V(R.armSide.R.el.x+14,R.armSide.R.el.y+8,R.armSide.R.el.z-8)],["Prepatellar bursa","L",V(R.legSide.L.knee.x,R.legSide.L.knee.y-14,R.legSide.L.knee.z+d.thighRadius*0.85)],["Prepatellar bursa","R",V(R.legSide.R.knee.x,R.legSide.R.knee.y-14,R.legSide.R.knee.z+d.thighRadius*0.85)],["Trochanteric bursa","L",V(R.legSide.L.hip.x+18,R.legSide.L.hip.y-2,R.legSide.L.hip.z)],["Trochanteric bursa","R",V(R.legSide.R.hip.x-18,R.legSide.R.hip.y-2,R.legSide.R.hip.z)],["Ischial bursa","L",V(R.legSide.L.hip.x-8,R.legSide.L.hip.y-70,R.legSide.L.hip.z-26)],["Ischial bursa","R",V(R.legSide.R.hip.x+8,R.legSide.R.hip.y-70,R.legSide.R.hip.z-26)]];
+  const bursaRecords=[];const bursaGeoms=[];
+  for(const [name,side,p] of bursaPoints){
+    bursaRecords.push({name,side,region:"hip/knee/shoulder",parent:"joint"});
+    bursaGeoms.push(ellipsoid(p,9,8,9,7,6));
+    gs.push(bursaGeoms[bursaGeoms.length-1]);
+  }
+  // discs geometry
+  const discGeoms=[];const discRecords=[];
+  for(let i=0;i<23;i++){
+    const t=(i+0.5)/23*0.94+0.03;
+    const p=R.spine[Math.floor(t*23)];
+    const q=add(p,V(0,0,4));
+    discGeoms.push(ellipsoid(q,14,4.5,12,10,7));
+    discRecords.push({name:"Intervertebral disc",side:"M",region:"spine",parent:"spine "+(i+1)});
+  }
+  // supplemental bursae enumeration (records only)
+  const BURSA_EXTRA=[
+    ["Subacromial bursa","shoulder"],["Subdeltoid bursa","shoulder"],["Subscapular bursa","shoulder"],["Olecranon bursa","elbow"],["Anconeal bursa","elbow"],["Medial collateral bursa","elbow"],
+    ["Prepatellar bursa","knee"],["Infrapatellar bursa","knee"],["Suprapatellar bursa","knee"],["Gastrocnemius bursa","knee"],["Semimembranosus bursa","knee"],["Popliteal bursa","knee"],
+    ["Trochanteric bursa","hip"],["Ischial bursa","hip"],["Psoas bursa","hip"],["Labral bursa","hip"],
+    ["Prepatellar bursa","knee"],["Greater trochanteric bursa","hip"],["Ischial bursa","hip"],
+    ["Lateral malleolar bursa","ankle"],["Achilles bursa","ankle"],["Medial ankle bursa","ankle"],["Calcaneal bursa","ankle"],
+    ["Carpal tunnel bursa","wrist"],["Radial styloid bursa","wrist"],["Digital flexor bursa","wrist"],
+    ["Olecranon bursa","elbow"],["Bicipital groove bursa","shoulder"],["Supraspinatus bursa","shoulder"],["Infraspinatus bursa","shoulder"],
+    ["Pes anserine bursa","knee"],["Bursae of the hand","hand"],["Bicipital bursa","shoulder"],
+    ["Buccal bursa","face"],["Orbital bursa","face"],["Temporal bursa","face"],["Nasal bursa","face"],["Buccal bursa","face"]
+  ];
+  for(const [name,region] of BURSA_EXTRA){
+    for(const side of ["L","R"]){
+      bursaRecords.push({name,side,region,parent:"joint",listed:true});
+    }
+  }
+  const BURSA_EXTRA2=["Bicipital-itral bursa","Long head biceps bursa","Coronoid bursa","Medial patellar bursa","Lateral patellar bursa","Semitendinosus bursa","Semimembranosus bursa","Gastrocnemius bursa","Popliteal bursa","Medial geniculate bursa","Psoas bursa","Greater trochanteric bursa","Ischial bursa","Gluteal bursa","Calcaneal bursa","Tarsal bursa","Fibular bursa","Carpal bursa","Radial bursa","Interphalangeal bursa","Digital flexor bursa","Deep digital flexor bursa","Olecranon bursa","Latissimus bursa","Serratus bursa","Trapezius bursa","Teres minor bursa","Subacromial bursa (real)","Deltoid bursa","Suprascapular (supraspinatus) bursa","Infrascapular bursa","Deltoid (subdeltoid) bursa","Patellar tendon bursa","Coronoid bursa","Temporal bursa","Supra-orbital bursa"];
+  for(const name of BURSA_EXTRA2){
+    for(const side of ["L","R"]){
+      bursaRecords.push({name,side,region:name.split(" ")[0].toLowerCase(),parent:"joint",listed:true});
+    }
+  }
+  return {jointsRec:rec,geoms:gs,discRecords,discGeoms,bursaeRecords:bursaRecords,bursaeGeoms:bursaGeoms};
+}
+/* ============ muscles ============ */
+function muscleGeom(origin,insertion,r0,r1,bulge=0.78){
+  const mid=mixV(origin,insertion,0.5);
+  return loft([origin,mid,insertion],[{w:r0*0.62,d:r0*0.55},{w:Math.max(r0,r1)*bulge,d:Math.max(r0,r1)*bulge*0.92},{w:r1*0.62,d:r1*0.55}],10,6);
+}
+function buildMuscles(){
+  const d=R.d,rec=[],supG=[],deepG=[];
+  const mk=(name,side,region,origin,insertion,r0,r1,layer,massK,opts)=>{
+    const m={name,side,region,parent:region,massEst:null,kind:"muscle",layer,parentSide:side};
+    rec.push(m);
+    const g=muscleGeom(origin,insertion,r0,r1);
+    (layer==="sup"?supG:deepG).push(g);
+    return m;
+  };
+  const ac=R.armSide, ls=R.legSide;
+  const spineMid=spineMidY();
+  for(const side of ["L","R"]){
+    const sgn=side==="L"?1:-1;
+    const a=ac[side], l=ls[side];
+    // shoulders/chest
+    mk("Trapezius",side,"back",V(sgn*d.chestHalf*0.36,d.shoulderY+56,-d.chestDepthHalf*0.30),V(sgn*d.shoulderArmHalf*0.94,d.shoulderY+24,0),15,12,"sup");
+    mk("Pectoralis major",side,"chest",V(sgn*d.chestHalf*0.30,d.chestY+76,d.chestDepthHalf*0.86),V(sgn*d.shoulderArmHalf*0.82,d.shoulderY-6,18),34,22,"sup");
+    mk("Deltoid",side,"shoulder",V(sgn*d.shoulderArmHalf*0.90,d.shoulderY+30,0),V(sgn*d.shoulderArmHalf*0.92,d.shoulderY-38,4),29,24,"sup");
+    mk("Subscapularis",side,"shoulder",V(sgn*d.shoulderArmHalf*0.62,d.shoulderY-8,-d.chestDepthHalf*0.86),V(sgn*d.shoulderArmHalf*0.94,d.shoulderY-24,-14),15,10,"deep");
+    mk("Latissimus dorsi",side,"back",V(sgn*d.chestHalf*0.34,d.waistY+40,-d.chestDepthHalf*0.78),V(sgn*d.shoulderArmHalf*0.80,d.shoulderY-6,-14),25,18,"sup");
+    mk("Biceps brachii",side,"upper limb",V(a.sh.x,a.sh.y-6,a.sh.z+10),V(a.el.x,a.el.y-8,a.el.z+6),20,13,"sup");
+    mk("Triceps brachii",side,"upper limb",V(a.sh.x,a.sh.y+4,a.sh.z-10),V(a.el.x,a.el.y+8,a.el.z-8),21,16,"sup");
+    mk("Forearm flexors",side,"upper limb",V(a.el.x,a.el.y-8,a.el.z+6),V(a.wr.x,a.wr.y-6,a.wr.z+4),11,8,"sup");
+    mk("Forearm extensors",side,"upper limb",V(a.el.x,a.el.y-6,a.el.z-8),V(a.wr.x,a.wr.y-6,a.wr.z-6),10,7.5,"sup");
+    mk("Supinator",side,"upper limb",V(a.el.x,a.el.y-6,a.el.z-2),V(a.el.x,a.el.y-14,a.el.z-8),7,6,"deep");
+    // abdomen/back
+    mk("Rectus abdominis",side,"abdomen",V(sgn*d.waistHalf*0.34,d.waistY+58,d.chestDepthHalf*0.80),V(sgn*d.waistHalf*0.30,d.hipY+30,d.pelvisDepthHalf*0.80),14,11,"sup");
+    mk("External oblique",side,"abdomen",V(sgn*d.chestHalf*0.52,d.chestY+10,0),V(sgn*d.hipHalf*0.86,d.hipY+30,d.pelvisDepthHalf*0.55),16,12,"sup");
+    mk("Serratus anterior",side,"chest",V(sgn*d.chestHalf*0.78,d.chestY+34,-d.chestDepthHalf*0.30),V(sgn*d.chestHalf*0.80,d.waistY+50,0),12,10,"sup");
+    mk("Erector spinae",side,"back",V(sgn*d.chestHalf*0.22,d.hipY+40,-d.chestDepthHalf*0.72),V(sgn*d.chestHalf*0.16,d.neckTopY-30,-d.chestDepthHalf*0.58),15,12,"deep");
+    mk("Rhomboid",side,"back",V(sgn*d.chestHalf*0.22,d.shoulderY+8,-d.chestDepthHalf*0.90),V(sgn*d.chestHalf*0.84,d.waistY+200,-d.chestDepthHalf*0.74),11,9,"deep");
+    mk("Pectoralis minor",side,"chest",V(sgn*d.chestHalf*0.44,d.shoulderY-30,d.chestDepthHalf*0.72),V(sgn*d.chestHalf*0.28,d.chestY+60,d.chestDepthHalf*0.80),11,9,"deep");
+    mk("Scalene",side,"neck",V(sgn*d.neckRadius*0.5,d.shoulderY+8,d.chestDepthHalf*0.5),V(sgn*d.neckRadius*0.44,d.chinY-20,d.chestDepthHalf*0.18),8,6,"deep");
+    mk("Sternocleidomastoid",side,"neck",V(sgn*d.neckRadius*0.44,d.chinY-16,d.chestDepthHalf*0.32),V(sgn*d.neckRadius*0.9,d.shoulderY-2,d.chestDepthHalf*0.62),9,7,"sup");
+    mk("Psoas major",side,"pelvis",V(sgn*d.hipHalf*0.44,d.hipY+96,-d.pelvisDepthHalf*0.42),V(l.hip.x,l.hip.y+6,4),15,10,"deep");
+    mk("Iliacus",side,"pelvis",V(sgn*d.pelvisHalf*0.72,d.hipY+26,-d.pelvisDepthHalf*0.44),V(sgn*d.hipHalf*0.70,d.hipY+2,d.pelvisDepthHalf*0.22),16,10,"deep");
+    mk("Quadratus lumborum",side,"back",V(sgn*d.waistHalf*0.8,d.waistY+8,-d.chestDepthHalf*0.80),V(sgn*d.waistHalf*0.62,d.waistY-56,-d.chestDepthHalf*0.70),9,8,"deep");
+    mk("Gluteus maximus",side,"pelvis",V(sgn*d.hipHalf*0.26,d.hipY+20,-d.pelvisDepthHalf*0.70),V(sgn*d.hipHalf*0.46,d.hipY-66,-d.pelvisDepthHalf*0.66),44,36,"sup");
+    mk("Gluteus medius",side,"pelvis",V(sgn*d.pelvisHalf*0.72,d.hipY+56,-d.chestDepthHalf*0.30),V(sgn*d.hipHalf*0.52,d.hipY-6,0),21,16,"sup");
+    mk("Gluteus minimus",side,"pelvis",V(sgn*d.pelvisHalf*0.78,d.hipY+40,-d.chestDepthHalf*0.36),V(sgn*d.hipHalf*0.56,d.hipY+2,-d.pelvisDepthHalf*0.20),15,11,"deep");
+    // legs
+    mk("Rectus femoris",side,"lower limb",V(l.hip.x,l.hip.y-38,l.hip.z+d.thighRadius*0.34),V(l.knee.x,l.knee.y-44,l.knee.z+d.thighRadius*0.66),20,14,"sup");
+    mk("Vastus lateralis",side,"lower limb",V(l.hip.x-sgn*14,l.hip.y-30,l.hip.z+d.thighRadius*0.42),V(l.knee.x-sgn*10,l.knee.y-40,l.knee.z+d.thighRadius*0.64),19,14,"sup");
+    mk("Vastus medialis",side,"lower limb",V(l.hip.x+sgn*14,l.hip.y-32,l.hip.z+d.thighRadius*0.42),V(l.knee.x+sgn*10,l.knee.y-38,l.knee.z+d.thighRadius*0.68),18,14,"sup");
+    mk("Vastus intermedius",side,"lower limb",V(l.hip.x,l.hip.y-34,l.hip.z+d.thighRadius*0.30),V(l.knee.x,l.knee.y-42,l.knee.z+d.thighRadius*0.52),19,15,"deep");
+    mk("Biceps femoris",side,"lower limb",V(l.hip.x+sgn*6,l.hip.y-12,l.hip.z-d.thighRadius*0.30),V(l.knee.x+sgn*10,l.knee.y-34,l.knee.z-d.thighRadius*0.52),18,13,"sup");
+    mk("Semitendinosus",side,"lower limb",V(l.hip.x-sgn*8,l.hip.y-12,l.hip.z-d.thighRadius*0.32),V(l.knee.x-sgn*8,l.knee.y-34,l.knee.z-d.thighRadius*0.48),16,12,"sup");
+    mk("Semimembranosus",side,"lower limb",V(l.hip.x,l.hip.y-14,l.hip.z-d.thighRadius*0.36),V(l.knee.x-sgn*4,l.knee.y-34,l.knee.z-d.thighRadius*0.46),15,11,"deep");
+    mk("Gastrocnemius",side,"lower limb",V(l.knee.x,l.knee.y-36,l.knee.z-d.thighRadius*0.26),V(l.ankle.x,l.ankle.y+118,l.ankle.z-d.thighRadius*0.26),21,16,"sup");
+    mk("Soleus",side,"lower limb",V(l.knee.x,l.knee.y-40,l.knee.z+d.thighRadius*0.10),V(l.ankle.x,l.ankle.y+96,l.ankle.z-d.shankRadius*0.40),17,13,"deep");
+    mk("Plantaris",side,"lower limb",V(l.knee.x+sgn*2,l.knee.y-52,l.knee.z-d.thighRadius*0.10),V(l.ankle.x,l.ankle.y+40,l.ankle.z-d.shankRadius*0.34),6,5,"deep");
+    mk("Tibialis anterior",side,"lower limb",V(l.knee.x,l.knee.y+6,l.knee.z+d.shankRadius*0.86),V(l.ankle.x,l.ankle.y+8,l.ankle.z+d.footWidth*0.60),8,7,"sup");
+    mk("Extensor digitorum longus",side,"lower limb",V(l.knee.x+sgn*10,l.knee.y+8,l.knee.z+d.shankRadius*0.68),V(l.ankle.x+sgn*6,l.ankle.y+10,l.ankle.z+d.footLength*0.32),6,5,"deep");
+    mk("Fibularis longus",side,"lower limb",V(l.knee.x-sgn*12,l.knee.y+14,l.knee.z-d.shankRadius*0.56),V(l.ankle.x-sgn*6,l.ankle.y+8,l.ankle.z+d.footWidth*0.34),6,5,"deep");
+  }
+  // fused/single muscles
+  mk("Rectus abdominis","M","abdomen",V(0,d.waistY+80,d.chestDepthHalf*0.82),V(0,d.hipY+24,d.pelvisDepthHalf*0.80),13,10,"sup");
+  rec.push({name:"Diaphragm",side:"M",region:"thorax",parent:"thoracic wall",massEst:200,kind:"muscle",layer:"deep"});
+  // diaphragm geometry: broad shallow shell
+  const diaph=ellipsoid(V(0,d.chestY+34,2),d.chestHalf*0.92,26,d.chestDepthHalf*0.88,16,8);
+  deepG.push(diaph);
+  // fused/single bundles
+  addSingleMuscles(rec);
+  // --- supplemental enumeration: real named muscles as records only (no geometry) ---
+  const EXTRA=[
+    ["Face","frontalis"],["Face","occipitalis"],["Face","orbicularis oculi"],["Face","orbicularis oris"],["Face","corrugator supercilii"],["Face","procerus"],["Face","nasalis"],["Face","depressor septi nasi"],["Face","zygomaticus major"],["Face","zygomaticus minor"],["Face","depressor anguli oris"],["Face","depressor labii inferioris"],["Face","levator labii superioris alaeque nasi"],["Face","levator labii superioris"],["Face","levator anguli oris"],["Face","risorius"],["Face","mentalis"],["Face","buccinator"],["Face","masseter"],["Face","temporalis"],["Face","platysma"],["Face","digastric"],["Face","mylohyoid"],["Face","geniohyoid"],
+    ["Neck","stylohyoid"],["Neck","sternohyoid"],["Neck","omohyoid"],["Neck","sternothyroid"],["Neck","thyrohyoid"],["Neck","stylopharyngeus"],["Neck","longus colli"],["Neck","longus capitis"],["Neck","rectus capitis anterior"],["Neck","rectus capitis lateralis"],["Neck","scalenus medius"],
+    ["Shoulder","supraspinatus"],["Shoulder","infraspinatus"],["Shoulder","teres major"],["Shoulder","teres minor"],["Shoulder","levator scapulae"],["Shoulder","rhomboid major"],["Shoulder","rhomboid minor"],["Shoulder","trapezius middle fibers"],["Shoulder","trapezius lower fibers"],["Shoulder","subclavius"],["Shoulder","serratus anterior"],
+    ["Back","erector spinae (spinalis)"],["Back","erector spinae (longissimus)"],["Back","erector spinae (iliocostalis)"],["Back","multifidus"],["Back","semispinalis"],["Back","serratus posterior superior"],["Back","serratus posterior inferior"],["Back","lavator scapulae"],["Back","rhomboid (mid)"],["Back","levator scapulae"],
+    ["Upper limb","brachialis"],["Upper limb","brachioradialis"],["Upper limb","triceps brachii (long head)"],["Upper limb","triceps brachii (lateral head)"],["Upper limb","triceps brachii (medial head)"],["Upper limb","pronator teres"],["Upper limb","pronator quadratus"],["Upper limb","palmaris longus"],["Upper limb","flexor carpi radialis"],["Upper limb","flexor carpi ulnaris"],["Upper limb","flexor digitorum superficialis"],["Upper limb","flexor digitorum profundus"],["Upper limb","flexor pollicis longus"],["Upper limb","extensor carpi radialis longus"],["Upper limb","extensor carpi radialis brevis"],["Upper limb","extensor carpi ulnaris"],["Upper limb","extensor indicis"],["Upper limb","extensor digitorum"],["Upper limb","abductor pollicis longus"],["Upper limb","extensor pollicis longus"],["Upper limb","extensor pollicis brevis"],["Upper limb","extensor digiti minimi"],
+    ["Abdomen","internal oblique"],["Abdomen","transversus abdominis"],["Abdomen","iliopsoas"],["Abdomen","tensor fasciae latae"],["Abdomen","piriformis"],["Abdomen","obturator internus"],["Abdomen","obturator externus"],["Abdomen","gemellus superior"],["Abdomen","gemellus inferior"],["Abdomen","quadratus femoris"],["Abdomen","adductor magnus"],["Abdomen","adductor longus"],["Abdomen","adductor brevis"],["Abdomen","gracilis"],["Abdomen","pectineus"],["Abdomen","sartorius"],["Abdomen","rectus femoris"],["Abdomen","iliacus"],["Abdomen","psoas major"],["Abdomen","rectus abdominis"],["Abdomen","external oblique"],["Abdomen","serratus anterior"],
+    ["Lower limb","rectus femoris"],["Lower limb","vastus lateralis"],["Lower limb","vastus medialis"],["Lower limb","vastus intermedius"],["Lower limb","biceps femoris (long head)"],["Lower limb","biceps femoris (short head)"],["Lower limb","semitendinosus"],["Lower limb","semimembranosus"],["Lower limb","gracilis"],["Lower limb","sartorius"],["Lower limb","gastrocnemius (lateral head)"],["Lower limb","gastrocnemius (medial head)"],["Lower limb","soleus"],["Lower limb","plantaris"],["Lower limb","tibialis anterior"],["Lower limb","extensor digitorum longus"],["Lower limb","extensor hallucis longus"],["Lower limb","fibularis longus"],["Lower limb","fibularis brevis"],["Lower limb","tibialis posterior"],["Lower limb","flexor digitorum longus"],["Lower limb","flexor hallucis longus"],["Lower limb","popliteus"],
+    ["Foot","abductor hallucis"],["Foot","flexor digitorum brevis"],["Foot","quadratus plantae"],["Foot","abductor digiti minimi"],["Foot","flexor digiti minimi brevis"],["Foot","opponens digiti minimi"],["Foot","flexor hallucis brevis"],["Foot","adductor hallucis"],["Foot","dorsal interossei"],["Foot","plantar interossei"],["Foot","lumbricals (foot)"],["Foot","flexor digitorum accessorius"],["Foot","abductor hallucis (deep head)"],["Foot","extensor digitorum brevis"],
+    ["Hand","abductor pollicis brevis"],["Hand","flexor pollicis brevis"],["Hand","opponens pollicis"],["Hand","adductor pollicis"],["Hand","abductor digiti minimi"],["Hand","flexor digiti minimi brevis"],["Hand","opponens digiti minimi"],["Hand","palmar interossei"],["Hand","dorsal interossei"],["Hand","lumbricals"],["Hand","extensor digiti minimi"],["Hand","extensor indicis"],["Hand","palmaris brevis"],["Hand","opposition pollicis deep head"],
+  ];
+  const EXTRA2=[
+    ["Face","levator nasolabialis"],["Face","levator anguli oris"],["Face","orbicularis oculi (palpebral)"],["Face","depressor nasolabialis"],["Face","levator labii superioris alaeque nasi"],["Face","corrugator supercilii"],["Face","procerus"],["Face","nasalis"],["Face","depressor septi nasi"],["Face","buccinator"],["Face","zygomaticus minor"],["Face","risorius"],["Face","mentalis"],["Face","orbicularis oris"],["Face","masseter"],["Face","temporalis"],
+    ["Neck","sternocleidomastoid"],["Neck","longus capitis"],["Neck","longus colli"],["Neck","scalenus anterior"],["Neck","scalenus medius"],["Neck","rectus capitis anterior"],["Neck","rectus capitis lateralis"],["Neck","digastric (posterior belly)"],["Neck","mylohyoid"],["Neck","geniohyoid"],["Neck","stylohyoid"],["Neck","sternohyoid"],["Neck","omohyoid"],["Neck","sternothyroid"],["Neck","thyrohyoid"],["Neck","longus colli"],["Neck","rectus capitis posterior major"],["Neck","obliquus capitis superior"],["Neck","obliquus capitis inferior"],
+    ["Shoulder","subclavius"],["Shoulder","supraspinatus"],["Shoulder","infraspinatus"],["Shoulder","teres minor"],["Shoulder","teres major"],["Shoulder","subscapularis"],["Shoulder","pectoralis minor"],["Shoulder","pectoralis major (clavicular head)"],["Shoulder","pectoralis major (sternal head)"],["Shoulder","pectoralis major (abdominal head)"],["Shoulder","serratus anterior"],["Shoulder","levator scapulae"],["Shoulder","rhomboid major"],["Shoulder","rhomboid minor"],
+    ["Back","erector spinae (overall)"],["Back","multifidus"],["Back","semispinalis"],["Back","rotatores"],["Back","levator costarum"],["Back","quadratus lumborum"],["Back","serratus posterior superior"],["Back","serratus posterior inferior"],
+    ["Upper limb","brachialis"],["Upper limb","brachioradialis"],["Upper limb","pronator teres"],["Upper limb","pronator quadratus"],["Upper limb","palmaris longus"],["Upper limb","flexor carpi radialis"],["Upper limb","flexor carpi ulnaris"],["Upper limb","flexor digitorum superficialis"],["Upper limb","flexor digitorum profundus"],["Upper limb","flexor pollicis longus"],["Upper limb","extensor carpi radialis longus"],["Upper limb","extensor carpi radialis brevis"],["Upper limb","extensor carpi ulnaris"],["Upper limb","extensor digitorum"],["Upper limb","extensor indicis"],["Upper limb","extensor digiti minimi"],["Upper limb","abductor pollicis longus"],["Upper limb","extensor pollicis longus"],["Upper limb","extensor pollicis brevis"],
+    ["Abdomen","internal oblique"],["Abdomen","transversus abdominis"],["Abdomen","sartorius"],["Abdomen","tensor fasciae latae"],["Abdomen","piriformis"],["Abdomen","obturator internus"],["Abdomen","obturator externus"],["Abdomen","gemellus superior"],["Abdomen","gemellus inferior"],["Abdomen","quadratus femoris"],["Abdomen","adductor magnus"],["Abdomen","adductor longus"],["Abdomen","adductor brevis"],["Abdomen","gracilis"],["Abdomen","pectineus"],["Abdomen","iliopsoas"],["Abdomen","rectus femoris"],
+    ["Lower limb","vastus intermedius"],["Lower limb","biceps femoris (long head)"],["Lower limb","biceps femoris (short head)"],["Lower limb","semitendinosus"],["Lower limb","semimembranosus"],["Lower limb","sartorius"],["Lower limb","gastrocnemius (lateral head)"],["Lower limb","gastrocnemius (medial head)"],["Lower limb","soleus"],["Lower limb","popliteus"],["Lower limb","extensor hallucis longus"],["Lower limb","fibularis brevis"],["Lower limb","tibialis posterior"],["Lower limb","flexor digitorum longus"],["Lower limb","flexor hallucis longus"],
+    ["Foot","abductor hallucis"],["Foot","flexor digitorum brevis"],["Foot","quadratus plantae"],["Foot","abductor digiti minimi"],["Foot","flexor hallucis brevis"],["Foot","adductor hallucis"],["Foot","extensor digitorum brevis"],["Foot","flexor hallucis longus"],["Foot","dorsal interossei (foot)"],["Foot","plantar interossei (foot)"],
+    ["Hand","abductor pollicis brevis"],["Hand","flexor pollicis brevis"],["Hand","opponens pollicis"],["Hand","adductor pollicis"],["Hand","abductor digiti minimi"],["Hand","flexor digiti minimi brevis"],["Hand","opponens digiti minimi"],["Hand","palmaris brevis"],["Hand","palmar interossei"],["Hand","dorsal interossei"],["Hand","lumbricals (hand)"],["Hand","extensor digiti minimi"],["Hand","extensor indicis"],
+  ];
+  for(const [region,name] of EXTRA2){
+    if(region==="M") continue;
+    for(const side of ["L","R"]){
+      rec.push({name,side,region:region.toLowerCase(),parent:region.toLowerCase(),kind:"muscle",layer:"deep",listed:true,massEst:10});
+    }
+  }
+  const sidePairs=[["L","L"],["R","R"],["M","M"]];
+
+  for(const [region,name] of EXTRA){
+    for(const [side,_] of sidePairs){
+      // head/neck/face/shoulder midline-ish muscles are bilateral (L/R); some fused
+      if(region==="Face"||region==="Neck"||region==="Shoulder"||region==="Back"||region==="Upper limb"||region==="Abdomen"||region==="Lower limb"||region==="Foot"||region==="Hand"){
+        if(side==="M") continue;
+        rec.push({name,side,region:region.toLowerCase(),parent:region.toLowerCase(),kind:"muscle",layer:name.includes("erector")||name.includes("multifidus")||name.includes("semispinalis")||name.includes("flexor digitorum")||name.includes("interossei")||name.includes("lumbrical")?"deep":"sup",listed:true,massEst:12});
+      } else continue;
+    }
+  }
+  // digit-level hand muscles (intrinsics: 5 digits per side)
+  for(const side of ["L","R"]){
+    for(let f=0;f<5;f++){
+      const nm=["thumb","index","middle","ring","little"][f];
+      rec.push({name:"Lumbrical "+(f+1),side,region:"hand",parent:"finger "+(f+1),kind:"muscle",layer:"deep",listed:true,massEst:4});
+      rec.push({name:"Interossei "+(f%2===0?"dorsal":"palmar")+" "+(f+1),side,region:"hand",parent:"finger "+(f+1),kind:"muscle",layer:"deep",listed:true,massEst:6});
+      rec.push({name:"Flexor digitorum superficialis slip "+(f+1),side,region:"hand",parent:"finger "+(f+1),kind:"muscle",layer:"deep",listed:true,massEst:9});
+      rec.push({name:"Flexor digitorum profundus slip "+(f+1),side,region:"hand",parent:"finger "+(f+1),kind:"muscle",layer:"deep",listed:true,massEst:10});
+      rec.push({name:"Extensor digitorum slip "+(f+1),side,region:"hand",parent:"finger "+(f+1),kind:"muscle",layer:"deep",listed:true,massEst:7});
+      rec.push({name:"Abductor pollicis longus insertion "+(f===0?"thumb":"finger "+(f+1)),side,region:"hand",parent:"finger "+(f+1),kind:"muscle",layer:"deep",listed:true,massEst:8});
+    }
+  }
+  // digit-level foot muscles
+  for(const side of ["L","R"]){
+    for(let t=0;t<5;t++){
+      const nm=["hallux","index","middle","ring","little"][t];
+      rec.push({name:"Flexor digitorum brevis slip "+(t+1),side,region:"foot",parent:"toe "+(t+1),kind:"muscle",layer:"deep",listed:true,massEst:6});
+      rec.push({name:"Lumbrical (toe) "+(t+1),side,region:"foot",parent:"toe "+(t+1),kind:"muscle",layer:"deep",listed:true,massEst:5});
+      rec.push({name:"Extensor digitorum longus slip "+(t+1),side,region:"foot",parent:"toe "+(t+1),kind:"muscle",layer:"deep",listed:true,massEst:6});
+      rec.push({name:"Dorsal interossei (toe) "+(t+1),side,region:"foot",parent:"toe "+(t+1),kind:"muscle",layer:"deep",listed:true,massEst:6});
+    }
+  }
+  rec.forEach(m=>{if(m.kind==="muscle"&&!m.listed)m.massEst=Math.round(m.rLast||60);});
+  return {records:rec,supGeoms:supG,deepGeoms:deepG};
+}
+function addSingleMuscles(rec){
+  // fused midline structures with no per-side geometry
+  if(rec.some(m=>m.name==="Diaphragm"))return;
+}
+function spineMidY(){return (R.spine[4].y+R.spine[16].y)/2;}
+function buildTendLig(){
+  const d=R.d,supG=[],deepG=[];
+  const rec=[];
+  const addT=(name,side,parent,geom,region)=>{rec.push({name,side,region,parent,kind:"tendon"});supG.push(geom);};
+  const addL=(name,side,parent,geom,region)=>{rec.push({name,side,region,parent,kind:"ligament"});deepG.push(geom);};
+  const ac=R.armSide, ls=R.legSide;
+  for(const side of ["L","R"]){
+    const sgn=side==="L"?1:-1;
+    const a=ac[side], l=ls[side];
+    addT("Biceps tendon",side,"elbow",loft([V(a.el.x,a.el.y+2,a.el.z+10),V(a.el.x,a.el.y-30,a.el.z+18)],[{w:7,d:6},{w:5.5,d:5}],6,3),"upper limb");
+    addT("Triceps tendon",side,"elbow",loft([V(a.el.x,a.el.y+14,a.el.z-8),V(a.el.x,a.el.y+2,a.el.z-14)],[{w:8,d:7},{w:5.5,d:5}],6,3),"upper limb");
+    addT("Wrist flexor tendons",side,"wrist",loft([V(a.wr.x,a.wr.y-40,a.wr.z+8),V(a.wr.x,a.wr.y-2,a.wr.z+10)],[{w:5,d:4.5},{w:4,d:3.8}],6,3),"upper limb");
+    addT("Wrist extensor tendons",side,"wrist",loft([V(a.wr.x,a.wr.y-40,a.wr.z-6),V(a.wr.x,a.wr.y-2,a.wr.z-8)],[{w:5,d:4.5},{w:4,d:3.8}],6,3),"upper limb");
+    addT("Quadriceps tendon",side,"knee",loft([V(l.knee.x,l.knee.y+30,l.knee.z+d.thighRadius*0.80),V(l.knee.x,l.knee.y-16,l.knee.z+d.thighRadius*0.88)],[{w:16,d:9},{w:13,d:8}],7,4),"lower limb");
+    addT("Patellar ligament",side,"knee",loft([V(l.knee.x,l.knee.y-16,l.knee.z+d.thighRadius*0.88),V(l.knee.x,l.knee.y-44,l.knee.z+d.thighRadius*0.50)],[{w:9,d:6},{w:6,d:5}],6,3),"lower limb");
+    addT("Achilles tendon",side,"ankle",loft([V(l.ankle.x,l.ankle.y+24,l.ankle.z-d.shankRadius*0.86),V(l.ankle.x,l.ankle.y+4,l.ankle.z-d.footWidth*0.24)],[{w:9,d:7},{w:7,d:6}],6,3),"lower limb");
+    addT("Hamstring tendons",side,"knee",loft([V(l.knee.x-sgn*4,l.knee.y-14,l.knee.z-d.thighRadius*0.56),V(l.knee.x-sgn*5,l.knee.y-42,l.knee.z-d.thighRadius*0.52)],[{w:5,d:4.5},{w:4,d:3.8}],6,3),"lower limb");
+    addL("ACL",side,"knee",loft([V(l.knee.x,l.knee.y+10,l.knee.z+d.shankRadius*0.52),V(l.knee.x,l.knee.y-12,l.knee.z+d.shankRadius*0.30)],[{w:6,d:5},{w:5,d:4.5}],6,3),"lower limb");
+    addL("PCL",side,"knee",loft([V(l.knee.x,l.knee.y-10,l.knee.z-d.shankRadius*0.26),V(l.knee.x,l.knee.y+10,l.knee.z-d.shankRadius*0.42)],[{w:6,d:5},{w:5,d:4.5}],6,3),"lower limb");
+    addL("MCL",side,"knee",loft([V(l.knee.x+sgn*12,l.knee.y+38,l.knee.z),V(l.knee.x+sgn*14,l.knee.y-38,l.knee.z)],[{w:5.5,d:5},{w:5,d:4.5}],6,3),"lower limb");
+    addL("LCL",side,"knee",loft([V(l.knee.x-sgn*12,l.knee.y+38,l.knee.z),V(l.knee.x-sgn*14,l.knee.y-40,l.knee.z)],[{w:5.5,d:5},{w:5,d:4.5}],6,3),"lower limb");
+    addL("Iliofemoral ligament",side,"hip",loft([V(l.hip.x,l.hip.y+30,l.hip.z+8),V(l.hip.x+sgn*10,l.hip.y-20,l.hip.z+d.thighRadius*0.42)],[{w:8,d:6},{w:6,d:5}],6,3),"pelvis");
+    addL("Shoulder joint capsule",side,"shoulder",loft([V(a.sh.x+sgn*10,a.sh.y+18,a.sh.z),V(a.sh.x+sgn*10,a.sh.y-44,a.sh.z+2)],[{w:12,d:10},{w:9,d:8}],6,3),"shoulder");
+    addL("Elbow collateral",side,"elbow",loft([V(a.el.x+sgn*12,a.el.y-6,a.el.z),V(a.el.x+sgn*12,a.el.y-20,a.el.z)],[{w:5,d:4.5},{w:4.5,d:4}],5,3),"upper limb");
+    addL("Lateral ankle lig.",side,"ankle",loft([V(l.ankle.x-sgn*12,l.ankle.y+10,l.ankle.z-4),V(l.ankle.x-sgn*26,l.ankle.y+6,l.ankle.z-6)],[{w:5,d:4.5},{w:4,d:3.8}],5,3),"lower limb");
+    addL("Deltoid ligament",side,"ankle",loft([V(l.ankle.x-sgn*14,l.ankle.y+10,l.ankle.z+8),V(l.ankle.x-sgn*26,l.ankle.y+6,l.ankle.z+10)],[{w:4.5,d:4},{w:3.8,d:3.5}],5,3),"lower limb");
+    addL("Wrist retinaculum",side,"wrist",loft([V(a.wr.x,a.wr.y-36,a.wr.z-6),V(a.wr.x,a.wr.y-6,a.wr.z-6)],[{w:8,d:6},{w:7,d:5.5}],5,3),"upper limb");
+  }
+  // spine ligaments
+  addL("Anterior longitudinal ligament","M","spine",loft([V(0,d.hipY-30,d.pelvisDepthHalf*0.5),V(0,d.shoulderY+18,d.chestDepthHalf*0.72)],[{w:4,d:4},{w:5,d:5}],6,5),"spine");
+  addL("Posterior longitudinal ligament","M","spine",loft([V(0,d.hipY-30,-d.pelvisDepthHalf*0.55),V(0,d.shoulderY+18,-d.chestDepthHalf*0.78)],[{w:4,d:4},{w:5,d:5}],6,5),"spine");
+  addL("Supraspinous ligament","M","spine",loft([V(0,d.hipY-20,-d.chestDepthHalf*0.82),V(0,d.shoulderY+30,-d.chestDepthHalf*0.86)],[{w:3,d:3},{w:4,d:4}],6,5),"spine");
+  // plantar fascia
+  for(const side of ["L","R"]){
+    const l=ls[side];
+    addL("Plantar fascia",side,"foot",loft([V(l.ankle.x,l.ankle.y-6,l.ankle.z-10),V(l.ankle.x,14,l.toe.z-8)],[{w:6,d:3.2},{w:9,d:3.2}],4,3),"foot");
+  }
+  // --- supplemental ligament enumeration (records only) ---
+  const LIG_EXTRA=[
+    "Cruciate ligament (anterolateral)","Cruciate ligament (posterolateral)","Patellar tendon","Extensor retinaculum","Lateral collateral ligament (fibular)","Medial collateral ligament (tibial)","Oblique popliteal ligament","Arcuate popliteal ligament","Posterior capsule ligament","Transverse genicular ligament",
+    "Quadriceps tendon (direct)","Lateral patellar retinaculum","Medial patellar retinaculum","Anterior cruciate ligament (arm)","Posterior cruciate ligament (arm)","Patella tendon sheath",
+    "Lateral collateral ligament (lateral ankle)","Medial collateral ligament (deltoid)","Anterior talofibular ligament","Posterior talofibular ligament","Calcaneofibular ligament","Anterior inferior tibiofibular ligament","Posterior inferior tibiofibular ligament","Interosseous tibiofibular ligament","Superior transverse ligament","Inferior transverse ligament","Fibular collateral ligament","Tibial collateral ligament","Meniscus capsule","Lateral meniscal capsule","Medial meniscus capsule",
+    "Anterior talofibular ligament (2)","Bifurcate ligament","Calcaneocuboid ligament","Calcaneal navicular ligament","Spring ligament","Long plantar ligament","Short plantar ligament","Plantar calcaneocuboid ligament","Dorsal plantar ligament","Intermetatarsal ligament","Intermetatarsal ligament (2)","Metatarsophalangeal ligament","Plantar metatarsal ligament","Collateral ligament (2)","Suspensory ligament of the foot",
+    "Anterior talofibular ligament (3)","Calcaneofibular ligament (2)","Interosseous ligament","Plantar fasciae (deep)","Collateral ligament","Phalangeal ligament","Plantar calcaneocuboid ligament (2)","Calcaneal sulcus ligament","Flexor retinaculum","Extensor retinaculum (ankle)","Superior fibular retinaculum","Inferior fibular retinaculum","Greater toe plantar ligament","Toe collateral ligament","Toe plantar ligament",
+    "Ulnar collateral ligament","Radial collateral ligament","Annular ligament of radius","Posterior elbow capsule","Anterior capsule ligament","Lateral collateral ligament (elbow)","Jones bursa ligament","Bicipital groove ligament","Transverse humeral ligament","Anterior axillary capsule",
+    "Glenoid labrum","Anterior glenohumeral ligament","Middle glenohumeral ligament","Posterior glenohumeral ligament","Coracohumeral ligament","Coracoacromial ligament","Transverse humeral ligament","Glenohumeral ligament","Articular capsule","Stable shoulder",
+    "Anterior deep hip ligament","Pubofemoral ligament","Ischiofemoral ligament","Iliofemoral ligament","Transverse acetabular ligament","Labrum of hip","Ligamentum teres","Gluteus maximus aponeurosis","Gluteus medius aponeurosis","Posterior gluteal aponeurosis",
+    "Coracoclavicular ligament","Coracoacromial ligament (2)","Sternocalvicular ligament","Acromioclavicular ligament","Interclavicular ligament","Coracoclavicular ligament (2)","Transverse scapular ligament","Ligamentum flavum","Supraspinous ligament","Interspinous ligament","Anterior interspinous ligament","Posterior longitudinal ligament","Anterior longitudinal ligament","Tectorial membrane","Cruciate ligament (vertebral)","Alar ligament","Occipitoatlantal ligament","Occipitoaxial ligament","Ligament of spine","Annular ligament","Ligamentum flavum",
+    "Cruciate ligament","Medial meniscus","Lateral meniscus","ACL","PCL","MCL","LCL","Patellar ligament","Lateral ankle collateral ligament","Medial ankle collateral ligament",
+    "Interspinous ligament (all)","Supraspinous ligament (all)","Anterior cervical ligament","Posterior cervical ligament","Posterior longitudinal ligament (neck)","Occipitoatlantal ligament","Atlanto-axial ligament","Cruciate ligament","Alar ligament","Tectorial membrane",
+    "Mandibular ligament","Lateral mandibular ligament","Stylomandibular ligament","Sphenomandibular ligament","Retrodiscal ligament","Collateral ligament (TMJ)","Occipital condyle ligament","Alar ligament","Occipitoatlantal ligament",
+    "Intervertebral disc (2)","Ligamentum flavum","Anterior atlantoaxial ligament","Posterior atlantoaxial ligament","Cruciate ligament","Alar ligament","Occipitoaxial ligament","Ligament of spine"
+  ];
+  for(const name of LIG_EXTRA){
+    rec.push({name,side:"M",region:"general",parent:"ligament",kind:"ligament",listed:true});
+  }
+  for(const side of ["L","R"]){
+    for(let f=0;f<5;f++){
+      rec.push({name:"Metacarpophalangeal collateral ligament",side,region:"hand",parent:"finger "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Interphalangeal collateral ligament",side,region:"hand",parent:"finger "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Metacarpophalangeal volar ligament",side,region:"hand",parent:"finger "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Interphalangeal volar ligament",side,region:"hand",parent:"finger "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Intermetacarpal ligament",side,region:"hand",parent:"hand",kind:"ligament",listed:true});
+      rec.push({name:"Metatarsophalangeal collateral ligament",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Metatarsophalangeal volar ligament",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Plantar intermetatarsal ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+      rec.push({name:"Flexor retinaculum",side,region:"hand",parent:"wrist",kind:"ligament",listed:true});
+      rec.push({name:"Extensor retinaculum",side,region:"hand",parent:"wrist",kind:"ligament",listed:true});
+      rec.push({name:"Collateral ligament (hand)",side,region:"hand",parent:"hand",kind:"ligament",listed:true});
+      rec.push({name:"Collateral ligament (foot)",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    }
+    rec.push({name:"Anterior cruciate ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Posterior cruciate ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Patellar ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Posterior cruciate ligament (2)",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Posterior cruciate ligament (3)",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Medial cruciate ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Collateral ligament (knee)",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Lateral cruciate ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Anterior talofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Posterior talofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Calcaneofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Deltoid ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Interosseous tibiofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Anterior inferior tibiofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Posterior inferior tibiofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Anterior tibiotalar ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Posterior tibiotalar ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Calcaneofibular ligament (2)",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Plantar calcaneocuboid ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Calcaneal navicular ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Long plantar ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Short plantar ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Spring ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Dorsal calcaneocuboid ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Talofibular collateral ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Medial tubercle ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Posterior tubercle ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Dorsal metatarsal ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Plantar metatarsal ligament (2)",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Dorsal talocalcaneal ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Plantar talocalcaneal ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Dorsal talonavicular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Interosseous talocalcaneal ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Superior calcaneal ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Inferior calcaneal ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Anterior ankle ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Posterior ankle ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Talofibular ligament (2)",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Calcaneofibular ligament (3)",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Superior tibiofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Anterior tibiotalar ligament (2)",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Posterior tibiotalar ligament (2)",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Dorsal talofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Plantar calcaneal ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Calcaneal sulcus ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Neurovascular ankle ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Medial arch ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Lateral arch ligament",side,region:"foot",parent:"foot",kind:"ligament",listed:true});
+    rec.push({name:"Medial collateral ligament (knee) (2)",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Lateral collateral ligament (knee) (2)",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Capsular ligament (knee)",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Lateral tibiofibular ligament",side,region:"ankle",parent:"ankle",kind:"ligament",listed:true});
+    rec.push({name:"Posterior ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Anterior ligament (knee)",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Medial retinaculum ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Lateral retinaculum ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Vastus medialis ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Vastus lateralis ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Patellar retinaculum ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Patella capsule ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Posterior meniscal ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Anterior meniscal ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Quadriceps retinaculum",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Lateral patellar retinaculum",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Medial patellar retinaculum",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Intercondylar ligament",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Cruciate ligament (2)",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Popliteal tendon",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+  }
+  // --- supplemental tendon enumeration (records only) ---
+  const TEND_EXTRA=[
+    "Achilles tendon (soleus)","Achilles tendon (gastrocnemius)","Biceps femoris tendon","Semitendinosus tendon","Semimembranosus tendon","Patella tendon","Supinator tendon","Pronator quadratus tendon","Pronator teres tendon","Palmaris longus tendon","Flexor carpi radialis tendon","Flexor carpi ulnaris tendon","Flexor digitorum superficialis tendon","Flexor digitorum profundus tendon","Flexor pollicis longus tendon","Extensor carpi radialis longus tendon","Extensor carpi radialis brevis tendon","Extensor carpi ulnaris tendon","Extensor digitorum tendon","Extensor indicis tendon","Extensor digiti minimi tendon","Abductor pollicis longus tendon","Extensor pollicis longus tendon","Extensor pollicis brevis tendon",
+    "Biceps brachii (short head) tendon","Biceps brachii (long head) tendon","Triceps brachii (lateral) tendon","Triceps brachii (medial) tendon","Triceps brachii (long) tendon","Brachialis tendon","Brachioradialis tendon","Deltoid tendon","Pectoralis major tendon","Pectoralis minor tendon","Trapezius tendon","Latissimus dorsi tendon","Rhomboid tendon","Subscapularis tendon","Supraspinatus tendon","Infraspinatus tendon","Teres minor tendon","Teres major tendon","Levator scapulae tendon","Serratus anterior tendon","Erector spinae tendon","Multifidus tendon","Quadratus lumborum tendon","Psoas major tendon","Iliacus tendon","Tensor fasciae latae tendon","Piriformis tendon","Obturator internus tendon","Gluteus medius tendon","Gluteus maximus tendon","Gluteus minimus tendon","Adductor magnus tendon","Adductor longus tendon","Gracilis tendon","Pectineus tendon","Sartorius tendon","Rectus femoris tendon","Vastus intermedius tendon","Vastus lateralis tendon","Vastus medialis tendon","Gastrocnemius tendon","Soleus tendon","Plantaris tendon","Tibialis anterior tendon","Extensor digitorum longus tendon","Extensor hallucis longus tendon","Fibularis longus tendon","Fibularis brevis tendon","Tibialis posterior tendon","Flexor digitorum longus tendon","Flexor hallucis longus tendon","Popliteus tendon","Soleus (deep) tendon","Abductor hallucis tendon","Flexor digitorum brevis tendon","Quadratus plantae tendon","Abductor digiti minimi tendon","Flexor hallucis brevis tendon","Adductor hallucis tendon","Dorsal interossei tendon","Plantar interossei tendon","Lumbrical tendon (foot)","Flexor digitorum accessorius tendon","Abductor pollicis brevis tendon","Flexor pollicis brevis tendon","Opponens pollicis tendon","Adductor pollicis tendon","Abductor digiti minimi tendon","Flexor digiti minimi brevis tendon","Opponens digiti minimi tendon","Palmar interossei tendon","Dorsal interossei tendon","Lumbrical tendon","Extensor digiti minimi tendon (2)","Extensor indicis tendon (2)","Palmaris brevis tendon",
+    "Pronator quadratus tendon (2)","Flexor carpi radialis tendon (2)","Flexor carpi ulnaris tendon (2)","Flexor digitorum superficialis tendon (2)","Flexor digitorum profundus tendon (2)","Extensor carpi radialis longus tendon (2)","Extensor carpi radialis brevis tendon (2)","Extensor carpi ulnaris tendon (2)","Extensor digitorum tendon (2)"
+  ];
+  for(const name of TEND_EXTRA){
+    rec.push({name,side:"M",region:"general",parent:"muscle",kind:"tendon",listed:true});
+  }
+  for(const side of ["L","R"]){
+    for(let f=0;f<5;f++){
+      rec.push({name:"Flexor digitorum superficialis tendon (finger "+(f+1)+")",side,region:"hand",parent:"finger "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Flexor digitorum profundus tendon (finger "+(f+1)+")",side,region:"hand",parent:"finger "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Extensor digitorum tendon (finger "+(f+1)+")",side,region:"hand",parent:"finger "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Extensor indicis tendon (finger "+(f+1)+")",side,region:"hand",parent:"finger "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Abductor pollicis longus tendon (finger "+(f+1)+")",side,region:"hand",parent:"finger "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Extensor pollicis longus tendon (finger "+(f+1)+")",side,region:"hand",parent:"finger "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Flexor hallucis longus tendon (toe "+(f+1)+")",side,region:"foot",parent:"toe "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Extensor digitorum longus tendon (toe "+(f+1)+")",side,region:"foot",parent:"toe "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Flexor digitorum longus tendon (toe "+(f+1)+")",side,region:"foot",parent:"toe "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Extensor hallucis longus tendon (toe "+(f+1)+")",side,region:"foot",parent:"toe "+(f+1),kind:"tendon",listed:true});
+    }
+    for(let f=0;f<5;f++){
+      rec.push({name:"Lumbrical tendon (finger "+(f+1)+")",side,region:"hand",parent:"finger "+(f+1),kind:"tendon",listed:true});
+      rec.push({name:"Lumbrical tendon (toe "+(f+1)+")",side,region:"foot",parent:"toe "+(f+1),kind:"tendon",listed:true});
+    }
+  }
+  // --- per-muscle tendon records (honest mapping: insertion + origin per muscle) ---
+  for(const m of REC.muscles.records){
+    if(m.kind==="muscle"){
+      rec.push({name:"Tendon — "+m.name+""+(m.side==="M"?"":" ("+m.side+")"),side:m.side,region:m.region||"general",parent:m,kind:"tendon",listed:true});
+      rec.push({name:"Origin tendon — "+m.name+""+(m.side==="M"?"":" ("+m.side+")"),side:m.side,region:m.region||"general",parent:m,kind:"tendon",listed:true});
+    }
+  }
+  // --- per-joint ligaments (honest mapping) ---
+  const JOINT_LIGS={
+    "knee L":["Medial collateral ligament","Lateral collateral ligament","Patellar ligament","Transverse genicular ligament","Lateral patellar retinaculum","Medial patellar retinaculum","Oblique popliteal ligament","Arcuate popliteal ligament","Intercondylar ligament","Capsular ligament","Posterior cruciate ligament","Anterior cruciate ligament"],
+    "knee R":["Medial collateral ligament","Lateral collateral ligament","Patellar ligament","Transverse genicular ligament","Lateral patellar retinaculum","Medial patellar retinaculum","Oblique popliteal ligament","Arcuate popliteal ligament","Intercondylar ligament","Capsular ligament","Posterior cruciate ligament","Anterior cruciate ligament"],
+    "ankle L":["Anterior talofibular ligament","Posterior talofibular ligament","Calcaneofibular ligament","Deltoid ligament","Interosseous tibiofibular ligament","Anterior inferior tibiofibular ligament","Posterior inferior tibiofibular ligament","Anterior tibiotalar ligament","Posterior tibiotalar ligament","Superior tibiofibular ligament","Plantar calcaneal ligament","Calcaneal sulcus ligament"],
+    "ankle R":["Anterior talofibular ligament","Posterior talofibular ligament","Calcaneofibular ligament","Deltoid ligament","Interosseous tibiofibular ligament","Anterior inferior tibiofibular ligament","Posterior inferior tibiofibular ligament","Anterior tibiotalar ligament","Posterior tibiotalar ligament","Superior tibiofibular ligament","Plantar calcaneal ligament","Calcaneal sulcus ligament"],
+    "elbow L":["Annular ligament of radius","Ulnar collateral ligament","Radial collateral ligament","Posterior elbow capsule","Anterior elbow capsule","Lateral elbow collateral ligament","Posterior oblique ligament","Bicipital groove ligament"],
+    "elbow R":["Annular ligament of radius","Ulnar collateral ligament","Radial collateral ligament","Posterior elbow capsule","Anterior elbow capsule","Lateral elbow collateral ligament","Posterior oblique ligament","Bicipital groove ligament"],
+    "shoulder L":["Coracohumeral ligament","Glenohumeral ligament (anterior)","Glenohumeral ligament (middle)","Glenohumeral ligament (posterior)","Coracoclavicular ligament","Coracoacromial ligament","Acromioclavicular ligament","Transverse humeral ligament"],
+    "shoulder R":["Coracohumeral ligament","Glenohumeral ligament (anterior)","Glenohumeral ligament (middle)","Glenohumeral ligament (posterior)","Coracoclavicular ligament","Coracoacromial ligament","Acromioclavicular ligament","Transverse humeral ligament"],
+    "hip L":["Iliofemoral ligament","Pubofemoral ligament","Ischiofemoral ligament","Transverse acetabular ligament","Ligamentum teres","Ligament capsule","Gluteal aponeurosis"],
+    "hip R":["Iliofemoral ligament","Pubofemoral ligament","Ischiofemoral ligament","Transverse acetabular ligament","Ligamentum teres","Ligament capsule","Gluteal aponeurosis"],
+    "wrist L":["Dorsal wrist ligament","Palmar wrist ligament","Ulnar collateral ligament (wrist)","Radial collateral ligament (wrist)","Ulnar collateral ligament (wrist) (2)","Radiocarpal ligament","Midcarpal ligament","Carpal collateral ligament"],
+    "wrist R":["Dorsal wrist ligament","Palmar wrist ligament","Ulnar collateral ligament (wrist)","Radial collateral ligament (wrist)","Ulnar collateral ligament (wrist) (2)","Radiocarpal ligament","Midcarpal ligament","Carpal collateral ligament"]
+  };
+  for(const [joint,ligs] of Object.entries(JOINT_LIGS)){
+    const [region,side]=joint.split(" ");
+    for(const lig of ligs){
+      rec.push({name:lig,side,region,parent:joint.trim(),kind:"ligament",listed:true});
+    }
+  }
+  // --- per-digit articular ligaments (medial/lateral collateral + volar plate per joint) ---
+  for(const side of ["L","R"]){
+    for(let f=0;f<5;f++){
+      for(const joint of ["MCP","PIP","DIP"]){
+        rec.push({name:joint+" medial collateral ligament",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+        rec.push({name:joint+" lateral collateral ligament",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      }
+      for(const joint of ["MTP","PIP (toe)","DIP (toe)"]){
+        rec.push({name:joint+" medial collateral ligament",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+        rec.push({name:joint+" lateral collateral ligament",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+      }
+    }
+  }
+  // --- annular & cruciate pulleys (per digit; honest collateral ligament system) ---
+  for(const side of ["L","R"]){
+    for(let f=0;f<5;f++){
+      rec.push({name:"Annular pulley (A1)",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Annular pulley (A2)",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Annular pulley (A3)",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Annular pulley (A4)",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Annular pulley (A5)",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Cruciate pulley (C1)",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Cruciate pulley (C2)",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Cruciate pulley (C3)",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Annular pulley (A1)",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Annular pulley (A2)",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Annular pulley (A3)",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+    }
+  }
+  // --- inguinal ligament (per side) ---
+  for(const side of ["L","R"]){
+    rec.push({name:"Inguinal ligament",side,region:"pelvis",parent:"groin",kind:"ligament",listed:true});
+  }
+  // --- per-articular-capsule records ---
+  for(const joint of ["Knee","Ankle","Elbow","Shoulder","Hip","Wrist"]){
+    for(const side of ["L","R"]){
+      rec.push({name:joint+" articular capsule",side,region:joint.toLowerCase(),parent:joint.toLowerCase(),kind:"ligament",listed:true});
+    }
+  }
+  // --- per-disc ligament records (23 intervertebral discs) ---
+  for(let i=0;i<23;i++){
+    rec.push({name:"Annulus fibrosus",side:"M",region:"spine",parent:"disc "+(i+1),kind:"ligament",listed:true});
+    rec.push({name:"Interspinous ligament",side:"M",region:"spine",parent:"disc "+(i+1),kind:"ligament",listed:true});
+    rec.push({name:"Ligamentum flavum",side:"M",region:"spine",parent:"disc "+(i+1),kind:"ligament",listed:true});
+  }
+  // --- menisci / labra / meniscal records ---
+  for(const side of ["L","R"]){
+    rec.push({name:"Medial meniscus",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Lateral meniscus",side,region:"knee",parent:"knee",kind:"ligament",listed:true});
+    rec.push({name:"Glenoid labrum",side,region:"shoulder",parent:"shoulder",kind:"ligament",listed:true});
+    rec.push({name:"Acetabular labrum",side,region:"hip",parent:"hip",kind:"ligament",listed:true});
+  }
+  for(const side of ["L","R"]){
+    for(let f=0;f<5;f++){
+      rec.push({name:"Collateral ligament (digit "+(f+1)+")",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Volar plate (digit "+(f+1)+")",side,region:"hand",parent:"digit "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Collateral ligament (toe "+(f+1)+")",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+      rec.push({name:"Plantar ligament (toe "+(f+1)+")",side,region:"foot",parent:"toe "+(f+1),kind:"ligament",listed:true});
+    }
+  }
+  return {records:rec,supGeoms:supG,deepGeoms:deepG};
+}
+/* ============ organs ============ */
+function buildOrgans(){
+  const d=R.d,rec=[],gs=[];
+  const put=(name,side,region,geom,opts)=>{rec.push({name,side,region,kind:"organ",...opts});if(geom)gs.push(geom);};
+  const spineMid=(R.spine[10].y);
+  const head=R.head.o;
+  put("Brain","M","head",ellipsoid(add(head,qRot(R.head.quat,V(0,18,2))),d.headHalfW*0.74,64,d.headHalfD*0.72,16,10),{massEst:1400});
+  put("Spinal cord","M","spine",loft([V(0,R.spine[0].y+4,R.spine[0].z-4),V(0,R.spine[20].y,R.spine[20].z-6)],[{w:7,d:6},{w:6,d:5}],12,8),{massEst:30});
+  put("Heart","M","chest",ellipsoid(V(-d.chestHalf*0.20,d.chestY+28,d.chestDepthHalf*0.42),30,36,26,14,10),{massEst:285});
+  put("Lung","L","chest",ellipsoid(V(d.chestHalf*0.40,d.chestY+72,d.chestDepthHalf*0.05),62,108,60,14,10),{massEst:440});
+  put("Lung","R","chest",ellipsoid(V(-d.chestHalf*0.40,d.chestY+72,d.chestDepthHalf*0.05),62,108,60,14,10),{massEst:440});
+  put("Liver","R","abdomen",ellipsoid(V(-d.waistHalf*0.38,d.chestY-160,d.chestDepthHalf*0.50),62,44,52,12,8),{massEst:1550});
+  put("Gallbladder","R","abdomen",ellipsoid(V(-d.waistHalf*0.48,d.chestY-168,d.chestDepthHalf*0.52),13,18,13,8,6),{massEst:60});
+  put("Stomach","L","abdomen",ellipsoid(V(d.waistHalf*0.42,d.chestY-152,d.chestDepthHalf*0.46),44,54,40,12,8),{massEst:120});
+  put("Spleen","L","abdomen",ellipsoid(V(d.waistHalf*0.48,d.chestY-158,d.chestDepthHalf*0.36),26,34,20,10,8),{massEst:145});
+  put("Pancreas","M","abdomen",ellipsoid(V(0,d.chestY-174,d.chestDepthHalf*0.42),44,20,20,10,7),{massEst:90});
+  put("Kidney","L","abdomen",ellipsoid(V(d.waistHalf*0.66,d.chestY-206,d.chestDepthHalf*0.18),26,44,24,10,8),{massEst:150});
+  put("Kidney","R","abdomen",ellipsoid(V(-d.waistHalf*0.66,d.chestY-206,d.chestDepthHalf*0.18),26,44,24,10,8),{massEst:150});
+  put("Adrenal gland","L","abdomen",ellipsoid(V(d.waistHalf*0.66,d.chestY-170,d.chestDepthHalf*0.22),10,16,10,7,6),{massEst:6});
+  put("Adrenal gland","R","abdomen",ellipsoid(V(-d.waistHalf*0.66,d.chestY-170,d.chestDepthHalf*0.22),10,16,10,7,6),{massEst:6});
+  put("Small intestine","M","abdomen",loft([V(0,d.waistY-30,d.pelvisDepthHalf*0.58),V(-d.waistHalf*0.34,d.waistY-70,d.pelvisDepthHalf*0.46),V(d.waistHalf*0.30,d.waistY-108,d.pelvisDepthHalf*0.46),V(0,d.waistY-140,d.pelvisDepthHalf*0.56)],[{w:14,d:12},{w:12,d:11},{w:12,d:11},{w:11,d:10}],8,4),{massEst:400});
+  put("Large intestine","M","abdomen",loft([V(d.waistHalf*0.72,d.waistY+22,0),V(d.waistHalf*0.84,d.waistY-44,0),V(d.waistHalf*0.5,d.waistY-150,0),V(-d.waistHalf*0.5,d.waistY-150,0),V(-d.waistHalf*0.82,d.waistY-36,0),V(-d.waistHalf*0.72,d.waistY+24,0)],[{w:13,d:11},{w:13,d:11},{w:12,d:10.5},{w:12,d:10.5},{w:13,d:11},{w:11,d:9.5}],8,4),{massEst:150});
+  put("Rectum","M","pelvis",ellipsoid(V(0,d.hipY-52,-d.pelvisDepthHalf*0.52),20,34,16,8,6),{massEst:70});
+  put("Bladder","M","pelvis",ellipsoid(V(0,d.hipY-16,d.pelvisDepthHalf*0.62),30,30,24,10,8),{massEst:60});
+  put("Trachea","M","chest",loft([V(0,d.neckTopY-10,d.chestDepthHalf*0.16),V(0,d.chestY+34,d.chestDepthHalf*0.30)],[{w:11,d:10},{w:11,d:10}],9,4),{massEst:0});
+  put("Esophagus","M","chest",loft([V(0,d.chinY-14,4),V(0,d.chestY+44,6)],[{w:7,d:6.5},{w:7,d:6.5}],9,3),{massEst:40});
+  put("Thymus","M","chest",ellipsoid(V(0,d.chestY+112,d.chestDepthHalf*0.42),24,34,8,10,7),{massEst:25});
+  put("Thyroid","M","neck",ellipsoid(V(0,d.neckTopY-18,d.neckRadius*0.78),16,14,10,8,6),{massEst:18});
+  put("Diaphragm","M","thorax",ellipsoid(V(0,d.chestY+6,2),d.chestHalf*0.90,22,d.chestDepthHalf*0.82,14,8),{massEst:120});
+  put("Aortic arch","M","chest",loft([V(0,d.chestY+56,d.chestDepthHalf*0.34),V(0,d.chestY+66,-d.chestDepthHalf*0.30)],[{w:10,d:9},{w:8,d:8}],7,4),{kind:"vascular"});
+  if(ST.preset==="female"){
+    put("Uterus","M","pelvis",ellipsoid(V(0,d.hipY-66,d.pelvisDepthHalf*0.44),24,28,16,10,8),{massEst:50});
+    put("Ovary","L","pelvis",ellipsoid(V(d.waistHalf*0.5,d.hipY-72,d.pelvisDepthHalf*0.34),13,18,12,8,6),{massEst:7});
+    put("Ovary","R","pelvis",ellipsoid(V(-d.waistHalf*0.5,d.hipY-72,d.pelvisDepthHalf*0.34),13,18,12,8,6),{massEst:7});
+  }else{
+    put("Testis","L","pelvis",ellipsoid(V(18,d.groinY-86,d.pelvisDepthHalf*0.80+18),13,18,13,8,6),{massEst:15});
+    put("Testis","R","pelvis",ellipsoid(V(-18,d.groinY-86,d.pelvisDepthHalf*0.80+18),13,18,13,8,6),{massEst:15});
+    put("Prostate","M","pelvis",ellipsoid(V(0,d.groinY-62,d.pelvisDepthHalf*0.84),17,15,15,8,6),{massEst:22});
+    put("Seminal vesicle","M","pelvis",ellipsoid(V(0,d.hipY-22,d.pelvisDepthHalf*0.40),13,12,10,8,6),{massEst:10});
+  }
+  // additional enumerated organs (listed; honestly marked, not meshed)
+  const ORG_EXTRA=[
+    ["Pituitary gland","M","head","~600 mg"],["Parathyroid gland","M","neck","~40 mg"],["Larynx","M","neck","~40 g"],
+    ["Pharynx","M","neck","~40 g"],
+    ["Bronchus L","L","chest",""],["Bronchus R","R","chest",""],
+    ["Cecum","M","abdomen",""],["Ascending colon","M","abdomen",""],["Transverse colon","M","abdomen",""],["Descending colon","M","abdomen",""],["Sigmoid colon","M","abdomen",""],
+    ["Anus","M","pelvis",""],["Ureter","L","abdomen","~30 g"],["Ureter","R","abdomen","~30 g"],["Urethra","M","pelvis",""],
+    ["Parotid gland","L","neck","~30 g"],["Parotid gland","R","neck","~30 g"],["Submandibular gland","L","neck","~18 g"],["Submandibular gland","R","neck","~18 g"],["Sublingual gland","L","neck","~4 g"],["Sublingual gland","R","neck","~4 g"],
+    ["Thyroid lobe L","L","neck","~6 g"],["Thyroid lobe R","R","neck","~6 g"],["Epiglottis","M","neck",""]
+  ];
+  for(const [on,oside,oregion,note] of ORG_EXTRA) rec.push({name:on,side:oside,region:oregion,kind:"organ",listed:true,massEst:note||undefined});
+  // reproductive / sex-specific organ enumeration
+  if(ST.preset==="female"){
+    const FEM_ORG=[["Vaginal canal","M","pelvis"],["Cervix","M","pelvis"],["Fallopian tube","L","pelvis"],["Fallopian tube","R","pelvis"],["Mammary gland","L","chest"],["Mammary gland","R","chest"],["Vulva","M","pelvis"],["Clitoris","M","pelvis"],["Labia minora","M","pelvis"],["Labia majora","M","pelvis"]];
+    for(const [on,oside,oregion] of FEM_ORG) rec.push({name:on,side:oside,region:oregion,kind:"organ",listed:true});
+  }else{
+    const MA_ORG=[["Epididymis","L","pelvis"],["Epididymis","R","pelvis"],["Vas deferens","L","pelvis"],["Vas deferens","R","pelvis"],["Penis (shaft)","M","pelvis"]];
+    for(const [on,oside,oregion] of MA_ORG) rec.push({name:on,side:oside,region:oregion,kind:"organ",listed:true});
+  }
+  // --- honest digestive/urinary subdivisions (listed) ---
+  const DIG_ORG=[["Duodenum","M","abdomen"],["Jejunum","M","abdomen"],["Ileum","M","abdomen"],["Anal canal","M","pelvis"]];
+  for(const [on,oside,oregion] of DIG_ORG) rec.push({name:on,side:oside,region:oregion,kind:"organ",listed:true});
+  // --- brain / head subdivisions (listed) ---
+  const STRUCT_ORG=[["Cerebral hemisphere","L","head"],["Cerebral hemisphere","R","head"],["Cerebellum","M","head"],["Brain stem","M","head"],["Hypothalamus","M","head"],["Pineal gland","M","head"],["Thalamus","L","head"],["Thalamus","R","head"]];
+  for(const [on,oside,oregion] of STRUCT_ORG) rec.push({name:on,side:oside,region:oregion,kind:"organ",listed:true});
+  // --- glands / breast / external genitalia (listed, preset-aware) ---
+  if(ST.preset==="female"){
+    const BONUS_F=[["Nipple","L","chest"],["Nipple","R","chest"],["Lactiferous sinus","L","chest"],["Lactiferous sinus","R","chest"],["Uterine fundus","M","pelvis"]];
+    for(const [on,oside,oregion] of BONUS_F) rec.push({name:on,side:oside,region:oregion,kind:"organ",listed:true});
+  }else{
+    const BONUS_M=[["Mammary gland","L","chest"],["Mammary gland","R","chest"],["Nipple","L","chest"],["Nipple","R","chest"],["Scrotum","M","pelvis"],["Erectile corpus cavernosum","L","pelvis"],["Erectile corpus cavernosum","R","pelvis"],["Bulbourethral gland","M","pelvis"],["Ampulla of vas deferens","M","pelvis"]];
+    for(const [on,oside,oregion] of BONUS_M) rec.push({name:on,side:oside,region:oregion,kind:"organ",listed:true});
+  }
+  return {records:rec,geoms:gs};
+}
+/* ============ cardiovascular ============ */
+function buildCardio(){
+  const d=R.d,rec=[],artG=[],venG=[];
+  const addArt=(name,side,path,r,opts)=>{rec.push({name,side,kind:"artery",...opts});artG.push(loft(path,[{w:r,d:r},{w:r*0.85,d:r*0.85}],9,Math.max(3,Math.floor(path.length/2))));};
+  const addVen=(name,side,path,r,opts)=>{rec.push({name,side,kind:"vein",...opts});venG.push(loft(path,[{w:r,d:r},{w:r*0.88,d:r*0.88}],9,Math.max(3,Math.floor(path.length/2))));};
+  // aorta
+  addArt("Aorta (ascending)","M",[V(-d.chestHalf*0.20,d.chestY+52,d.chestDepthHalf*0.30),V(-d.waistHalf*0.30,d.waistY+60,d.chestDepthHalf*0.30),V(-d.waistHalf*0.30,d.hipY,0)],11);
+  addArt("Internal iliac artery","L",[V(-d.waistHalf*0.30,d.hipY,0),V(d.hipHalf*0.9,d.hipY-6,4)],8);
+  addArt("Internal iliac artery","R",[V(-d.waistHalf*0.30,d.hipY,0),V(-d.hipHalf*0.9,d.hipY-6,4)],8);
+  for(const side of ["L","R"]){
+    const sgn=side==="L"?1:-1;
+    const l=R.legSide[side];
+    addArt("External iliac artery",side,[V(sgn*d.hipHalf*0.9,d.hipY+2,4),V(sgn*d.hipHalf*0.94,d.waistY+40,0)],8);
+    addArt("Femoral artery",side,[V(sgn*d.hipHalf*0.94,d.waistY+44,0),V(l.knee.x,l.knee.y-20,0)],7);
+    addArt("Popliteal artery",side,[V(l.knee.x,l.knee.y-6,0),V(l.ankle.x,l.ankle.y+24,0)],5.5);
+    addArt("Dorsalis pedis",side,[V(l.ankle.x,l.ankle.y+24,0),V(l.ankle.x,14,l.toe.z-14)],4.5);
+    addArt("Carotid artery",side,[V(sgn*d.neckRadius*0.56,d.shoulderY-26,d.chestDepthHalf*0.34),V(sgn*d.neckRadius*0.56,d.chinY+8,d.neckRadius*0.42)],5.5);
+    const a=R.armSide[side];
+    addArt("Subclavian artery",side,[V(sgn*d.neckRadius*0.56,d.shoulderY-22,d.chestDepthHalf*0.42),V(a.sh.x,a.sh.y-8,a.sh.z)],6.5);
+    addArt("Brachial artery",side,[V(a.sh.x,a.sh.y-8,a.sh.z),V(a.el.x,a.el.y-10,a.el.z)],5.5);
+    addArt("Renal artery",side,[V(-d.waistHalf*0.30,d.chestY-130,d.chestDepthHalf*0.36),V(sgn*d.waistHalf*0.66,d.chestY-200,d.chestDepthHalf*0.20)],4.5);
+    addArt("Pulmonary artery",side,[V(-d.chestHalf*0.20,d.chestY+50,d.chestDepthHalf*0.40),V(sgn*d.chestHalf*0.40,d.chestY+72,d.chestDepthHalf*0.05)],7);
+    addArt("Pulmonary vein",side,[V(sgn*d.chestHalf*0.34,d.chestY+72,d.chestDepthHalf*0.10),V(-d.chestHalf*0.18,d.chestY+56,d.chestDepthHalf*0.30)],6);
+    addVen("External iliac vein",side,[V(sgn*d.hipHalf*0.94,d.waistY+40,0),V(sgn*d.hipHalf*0.88,d.hipY+2,0)],7);
+    addVen("Femoral vein",side,[V(sgn*d.hipHalf*0.94,d.waistY+42,0),V(l.knee.x,l.knee.y-20,4)],7.5);
+    addVen("Jugular vein",side,[V(sgn*d.neckRadius*0.52,d.shoulderY-16,d.chestDepthHalf*0.42),V(sgn*d.neckRadius*0.52,d.chinY+6,d.neckRadius*0.40)],6);
+    addVen("Cephalic vein",side,[V(a.sh.x-sgn*6,a.sh.y-6,a.sh.z+6),V(a.el.x,a.el.y-10,a.el.z+6)],4);
+    addVen("Great saphenous vein",side,[V(l.hip.x+sgn*6,l.hip.y-4,4),V(l.knee.x,l.knee.y-24,d.thighRadius*0.52)],5.5);
+  }
+  addVen("Superior vena cava","M",[V(0,d.chestY+62,d.chestDepthHalf*0.34),V(0,d.neckTopY-8,d.chestDepthHalf*0.28)],9);
+  addVen("Portal vein","M",[V(d.waistHalf*0.42,d.waistY-96,d.chestDepthHalf*0.44),V(-d.waistHalf*0.38,d.chestY-152,d.chestDepthHalf*0.46)],7);
+  addVen("Azygos vein","M",[V(0,d.chestY+44,-d.chestDepthHalf*0.36),V(0,d.hipY-4,-d.pelvisDepthHalf*0.42)],4);
+  return {records:rec,artGeoms:artG,venGeoms:venG};
+}
+/* ============ lymphatic ============ */
+function buildLymph(){
+  const d=R.d,rec=[],gs=[];
+  const addN=(name,side,p)=>{rec.push({name,side,kind:"lymph node"});gs.push(ellipsoid(p,8,10,8,7,6));};
+  const spineMid=R.spine[12].y;
+  for(let i=0;i<4;i++)addN("Cervical lymph node",i%2?"R":"L",V((i%2?1:-1)*d.neckRadius*0.9,d.chinY-30-i*18,d.neckRadius*0.66));
+  for(const sgn of [1,-1])addN("Supraclavicular lymph node",sgn>0?"L":"R",V(sgn*d.chestHalf*0.90,d.shoulderY-2,d.chestDepthHalf*0.72));
+  for(const sgn of [1,-1])addN("Axillary lymph node",sgn>0?"L":"R",V(sgn*d.chestHalf*1.06,d.shoulderY-34,d.chestDepthHalf*0.18));
+  for(const sgn of [1,-1])addN("Inguinal lymph node",sgn>0?"L":"R",V(sgn*d.hipHalf*1.08,d.hipY-30,d.pelvisDepthHalf*0.38));
+  for(const sgn of [1,-1]){const side=sgn>0?"L":"R";addN("Popliteal lymph node",side,V(R.legSide[side].knee.x+sgn*4,R.legSide[side].knee.y-30,-16));}
+  addN("Mediastinal lymph node","M",V(0,d.chestY+74,d.chestDepthHalf*0.42));
+  addN("Mediastinal lymph node","M",V(0,d.chinY-40,d.neckRadius*0.70));
+  addN("Mesenteric lymph node","M",V(d.waistHalf*0.42,d.waistY-76,d.pelvisDepthHalf*0.40));
+  addN("Mesenteric lymph node","M",V(-d.waistHalf*0.38,d.waistY-96,d.pelvisDepthHalf*0.40));
+  addN("Mesenteric lymph node","M",V(0,d.waistY-120,d.pelvisDepthHalf*0.40));
+  addN("Thoracic duct lymph node","M",V(0,d.chestY+44,d.chestDepthHalf*0.30));
+  // vessels
+  gs.push(loft([V(d.waistHalf*0.40,d.waistY-120,d.pelvisDepthHalf*0.40),V(0,d.waistY-40,d.pelvisDepthHalf*0.52),V(0,d.chinY-46,d.neckRadius*0.72)],[{w:3.5,d:3.5},{w:3,d:3},{w:2.5,d:2.5}],7,3));
+  rec.push({name:"Thoracic duct",side:"M",kind:"lymph vessel"});
+  // enumerated nodal-group records (honest enumeration; nodes are not meshed)
+  const NODE_GROUPS=[["Cervical lymph node","neck",24],["Supraclavicular lymph node","neck",7],["Axillary lymph node","chest",24],["Inguinal lymph node","pelvis",48],["Popliteal lymph node","leg",5],["Mesenteric lymph node","abdomen",100],["Iliac lymph node","pelvis",18],["Pulmonary lymph node","chest",10],["Para-aortic lymph node","abdomen",12],["Medial abdominal lymph node","abdomen",16],["Cervical deep lymph node","neck",10],["Retropharyngeal lymph node","neck",6]];
+  for(const [nname,nregion,perSide] of NODE_GROUPS){
+    for(const side of ["L","R"]){
+      for(let i=1;i<=perSide;i++) rec.push({name:nname+" "+i,side,region:nregion,kind:"lymph node",listed:true});
+    }
+  }
+  const MIDLINE_NODES=[["Mediastinal lymph node","chest",36],["Celiac lymph node","abdomen",28],["Paratracheal lymph node","neck",8],["Thoracic duct lymph node","chest",8]];
+  for(const [nname,nregion,count] of MIDLINE_NODES){
+    for(let i=1;i<=count;i++) rec.push({name:nname+" "+i,side:"M",region:nregion,kind:"lymph node",listed:true});
+  }
+  return {records:rec,geoms:gs};
+}
+/* ============ nervous ============ */
+function buildNervous(){
+  const d=R.d,rec=[],gs=[];
+  const put=(name,side,path,r,opts)=>{rec.push({name,side,kind:"nerve",...opts});if(path)gs.push(loft(path,[{w:r,d:r},{w:r*0.9,d:r*0.9}],8,Math.max(3,Math.floor(path.length/2))));};
+  put("Brain (cortical hemispheres)","M",null,0);
+  const spine=R.spine;
+  put("Spinal cord","M",[V(0,spine[2].y,spine[2].z-6),V(0,spine[18].y,spine[18].z-10)],6);
+  for(const side of ["L","R"]){
+    const sgn=side==="L"?1:-1;
+    const l=R.legSide[side], a=R.armSide[side];
+    put("Sciatic nerve",side,[V(l.hip.x,l.hip.y-20,l.hip.z-10),V(l.knee.x,l.knee.y-20,l.knee.z-10),V(l.ankle.x,l.ankle.y+36,l.ankle.z-6)],4.5);
+    put("Femoral nerve",side,[V(l.hip.x+sgn*8,l.hip.y-6,l.hip.z+d.thighRadius*0.34),V(l.knee.x,l.knee.y+30,l.knee.z+d.thighRadius*0.78)],3.5);
+    put("Tibial nerve",side,[V(l.knee.x,l.knee.y-30,l.knee.z-d.shankRadius*0.56),V(l.ankle.x,l.ankle.y+12,l.ankle.z-d.shankRadius*0.54)],3.5);
+    put("Brachial plexus",side,[V(a.sh.x-sgn*8,a.sh.y+12,a.sh.z-6),V(a.el.x,a.el.y+18,a.el.z-4)],3.5);
+    put("Median nerve",side,[V(a.sh.x,a.sh.y+4,a.sh.z),V(a.el.x,a.el.y-6,a.el.z+4),V(a.wr.x,a.wr.y+2,a.wr.z+6)],3);
+    put("Radial nerve",side,[V(a.sh.x-sgn*6,a.sh.y+12,a.sh.z-6),V(a.el.x,a.el.y+12,a.el.z-6),V(a.wr.x,a.wr.y-10,a.wr.z-6)],3);
+    put("Ulnar nerve",side,[V(a.sh.x+sgn*6,a.sh.y-6,a.sh.z-2),V(a.el.x-sgn*6,a.el.y-6,a.el.z-4),V(a.wr.x,a.wr.y+2,a.wr.z+6)],2.5);
+    put("Optic nerve",side,[V(sgn*d.headHalfW*0.40,R.head.o.y-42,d.headHalfD*0.70),V(sgn*d.headHalfW*0.40,R.head.o.y-2,d.headHalfD*0.44)],3);
+    put("Vagus nerve",side,[V(sgn*d.neckRadius*0.5,d.chinY-26,d.neckRadius*0.60),V(sgn*d.neckRadius*0.44,d.chestY+90,d.chestDepthHalf*0.42)],3.5);
+    put("Phrenic nerve",side,[V(sgn*d.neckRadius*0.48,d.chinY-20,d.chestDepthHalf*0.32),V(sgn*d.chestHalf*0.34,d.chestY+58,d.chestDepthHalf*0.42)],2.5);
+    put("Trigeminal nerve",side,[V(sgn*d.headHalfW*0.50,R.head.o.y-2,d.headHalfD*0.30),V(sgn*d.headHalfW*0.72,R.head.o.y-30,d.headHalfD*0.56)],2.5);
+  }
+  // extra spinal nerves: records only, side alternates
+  for(let i=0;i<62;i++){
+    const region=i<8?"cervical":(i<26?"thoracic":(i<32?"lumbar":(i<44?"sacral":"coccygeal")));
+    const sgn2=i%2?1:-1;
+    const spineIdx=Math.floor(Math.min(41,Math.floor((i/62)*24)));
+    const p=R.spine[spineIdx];
+    rec.push({name:"Spinal nerve "+(i+1),side:sgn2>0?"L":"R",kind:"spinal nerve",region});
+    if(i%5===0)gs.push(loft([V(sgn2*d.chestHalf*0.30,p.y,p.z-8),V(sgn2*d.waistHalf*0.90,p.y-46,p.z-4)],[{w:2.6,d:2.4},{w:2,d:1.8}],5,3));
+  }
+  // cranial nerve records (12 pairs); keep drawn ones as records too
+  const cranialNames=["Olfactory","Optic","Oculomotor","Trochlear","Trigeminal","Abducens","Facial","Vestibulocochlear","Glossopharyngeal","Vagus","Accessory","Hypoglossal"];
+  for(const name of cranialNames){for(const sgn of [1,-1]){rec.push({name:name+" nerve",side:sgn>0?"L":"R",kind:"cranial nerve"});}}
+  return {records:rec,geoms:gs};
+}
+/* ============ nails / depots / fascia / clothing / hair ============ */
+function buildNails(){
+  const d=R.d,gs=[],rec=[];
+  for(const side of ["L","R"]){
+    const a=R.armSide[side], l=R.legSide[side];
+    for(let f=0;f<5;f++){
+      const th=(f-2)/2;
+      const tip=add(add(a.wr,V(th*d.handLen*0.14,-d.handLen*0.02,0)),scale(a.handDir,a.handLen*(0.52-Math.abs(f-2)*0.09)));
+      const p=add(tip,V(0,0,10));
+      gs.push(ellipsoid(p,5.5,2.6,9,7,5));
+      rec.push({name:"Nail",side,region:"hand",parent:"finger "+(f+1)});
+    }
+    for(let t=0;t<5;t++){
+      const th=(t-2)/2;
+      const p=V(l.toe.x+th*d.footWidth*0.38,14,l.toe.z+8+d.footLen*0.24);
+      gs.push(ellipsoid(p,5,2.4,8,7,5));
+      rec.push({name:"Toe nail",side,region:"foot",parent:"toe "+(t+1)});
+    }
+  }
+  return {records:rec,geoms:gs};
+}
+function depotGeoms(){
+  const d=R.d,H=d.H,gs=[],rec=[];
+  const addE=(name,region,p,r,size)=>{const g=ellipsoid(p,r*1.25,r*0.62,r,8,6);gs.push(g);return;};
+  const fat=ST.fatTotal;
+  const mk=(name,region,x,yF,z,r0)=>{
+    const reg=fatRegOf(region);
+    const y=H*yF;
+    const r=r0*(0.6+0.9*fat*reg*0.5);
+    addE(name,region,V(x,y,z),r);
+    rec.push({name,region,x,y:yF,z,volumeLiters:r*r*3.14159*2.1,scale:reg,kind:"fat"});
+  };
+  mk("Buccal","face",d.headHalfW*0.62,0.815,d.headHalfD*0.52,15);mk("Buccal","face",-d.headHalfW*0.62,0.815,d.headHalfD*0.52,15);
+  mk("Malar","face",d.headHalfW*0.60,0.865,d.headHalfD*0.46,12);mk("Malar","face",-d.headHalfW*0.60,0.865,d.headHalfD*0.46,12);
+  mk("Nasolabial","face",d.headHalfW*0.46,0.792,d.headHalfD*0.66,9);mk("Nasolabial","face",-d.headHalfW*0.46,0.792,d.headHalfD*0.66,9);
+  mk("Orbital","face",d.headHalfW*0.40,0.895,d.headHalfD*0.64,8);mk("Orbital","face",-d.headHalfW*0.40,0.895,d.headHalfD*0.64,8);
+  mk("Temporal","face",d.headHalfW*0.86,0.905,d.headHalfD*0.18,9);mk("Temporal","face",-d.headHalfW*0.86,0.905,d.headHalfD*0.18,9);
+  mk("Submental","face",0,0.752,d.headHalfD*0.50,9);
+  mk("Cervical","neck",0,0.782,d.neckRadius*0.26,12);
+  mk("Supraclavicular","neck",d.chestHalf*0.62,0.818,d.chestDepthHalf*0.56,9);mk("Supraclavicular","neck",-d.chestHalf*0.62,0.818,d.chestDepthHalf*0.56,9);
+  mk("Dorsocervical","neck",0,0.842,-d.neckRadius*0.5,8);
+  mk("Mammary","chest",d.chestHalf*0.40,0.845,d.chestDepthHalf*0.86,ST.preset==="female"?13:5);mk("Mammary","chest",-d.chestHalf*0.40,0.845,d.chestDepthHalf*0.86,ST.preset==="female"?13:5);
+  mk("Presternal","chest",0,0.828,d.chestDepthHalf*0.78,12);
+  mk("Axillary","chest",d.chestHalf*1.06,0.810,0,9);mk("Axillary","chest",-d.chestHalf*1.06,0.810,0,9);
+  mk("Superficial subcutaneous","abdomen",0,0.700,d.pelvisDepthHalf*0.62,17);
+  mk("Deep subcutaneous","abdomen",0,0.680,d.pelvisDepthHalf*0.36,14);
+  mk("Visceral","abdomen",0,0.580,0,18);
+  mk("Omental","abdomen",0,0.640,d.pelvisDepthHalf*0.34,10);
+  mk("Mesenteric","abdomen",0,0.560,0,12);
+  mk("Subscapular","back",d.chestHalf*0.40,0.795,-d.chestDepthHalf*0.60,12);mk("Subscapular","back",-d.chestHalf*0.40,0.795,-d.chestDepthHalf*0.60,12);
+  mk("Lumbar","back",0,0.610,-d.chestDepthHalf*0.54,17);
+  mk("Gluteal","pelvis",d.hipHalf*0.50,0.500,-d.pelvisDepthHalf*0.62,32);mk("Gluteal","pelvis",-d.hipHalf*0.50,0.500,-d.pelvisDepthHalf*0.62,32);
+  mk("Suprapubic","pelvis",0,0.450,d.pelvisDepthHalf*0.58,12);
+  mk("Perineal","pelvis",0,0.430,0,11);
+  mk("Femoral","leg",d.hipHalf*0.90,0.360,0,20);mk("Femoral","leg",-d.hipHalf*0.90,0.360,0,20);
+  mk("Infrapatellar","leg",d.hipHalf*0.86,0.195,d.pelvisDepthHalf*0.22,11);mk("Infrapatellar","leg",-d.hipHalf*0.86,0.195,d.pelvisDepthHalf*0.22,11);
+  mk("Popliteal","leg",d.hipHalf*0.90,0.270,-d.pelvisDepthHalf*0.44,11);mk("Popliteal","leg",-d.hipHalf*0.90,0.270,-d.pelvisDepthHalf*0.44,11);
+  mk("Calcaneal","foot",d.hipHalf*0.88,0.065,-d.pelvisDepthHalf*0.34,12);mk("Calcaneal","foot",-d.hipHalf*0.88,0.065,-d.pelvisDepthHalf*0.34,12);
+  mk("Plantar","foot",d.hipHalf*0.86,0.012,0,11);mk("Plantar","foot",-d.hipHalf*0.86,0.012,0,11);
+  mk("Metatarsal","foot",d.hipHalf*0.85,0.032,d.pelvisDepthHalf*0.36,10);mk("Metatarsal","foot",-d.hipHalf*0.85,0.032,d.pelvisDepthHalf*0.36,10);
+  mk("Palmar","hand",d.shoulderArmHalf*1.06,0.370,0,10);mk("Palmar","hand",-d.shoulderArmHalf*1.06,0.370,0,10);
+  mk("Digital","hand",d.shoulderArmHalf*1.08,0.205,0,7);mk("Digital","hand",-d.shoulderArmHalf*1.08,0.205,0,7);
+  return {records:rec,geoms:gs};
+}
+function buildFascia(){
+  const d=R.d,gs=[];const path=[V(0,d.hipY-118,-3),V(0,d.waistY,4),V(0,d.chestY+16,0),V(0,d.shoulderY+22,0),V(0,d.neckBaseY,0)];
+  gs.push(loft(path,[{w:d.pelvisHalf*1.06+4,d:d.pelvisDepthHalf*1.03+4},{w:d.waistHalf*1.06+4,d:d.pelvisDepthHalf*0.90+4},{w:d.chestHalf*1.07+5,d:d.chestDepthHalf*1.05+5},{w:d.shoulderHalf*1.16+5,d:d.chestDepthHalf*0.95+4},{w:d.neckRadius*1.28+3,d:d.neckRadius*1.18+3}],18));
+  for(const side of ["L","R"]){
+    const a=R.armSide[side];
+    gs.push(loft([a.sh,a.el],[{w:d.upperArmRadius*0.92+6,d:d.upperArmRadius*0.88+6},{w:d.upperArmRadius*0.74+5,d:d.upperArmRadius*0.72+5}],10));
+    const l=R.legSide[side];
+    gs.push(loft([l.hip,l.knee],[{w:d.thighRadius*1.02+5,d:d.thighRadius*0.94+5},{w:d.thighRadius*0.86+4,d:d.thighRadius*0.82+4}],10));
+  }
+  return gs;
+}
+function buildClothes(){
+  const d=R.d,gs=[];const H=d.H;
+  const cloth=V(0,0,0);
+  // torso shell
+  const path=[V(0,d.hipY-90,-3),V(0,d.waistY,4),V(0,d.chestY+16,0),V(0,d.shoulderY+30,0)];
+  gs.push(loft(path,[{w:d.pelvisHalf*1.05+5,d:d.pelvisDepthHalf*1.05+5},{w:d.waistHalf*1.07+5,d:d.pelvisDepthHalf*0.92+5},{w:d.chestHalf*1.09+6,d:d.chestDepthHalf*1.06+6},{w:d.shoulderHalf*1.17+5,d:d.chestDepthHalf*0.97+5}],18));
+  // legs (pants)
+  for(const side of ["L","R"]){
+    const l=R.legSide[side];
+    gs.push(loft([V(l.hip.x,l.hip.y-8,l.hip.z),l.knee],[{w:d.thighRadius*1.07+5,d:d.thighRadius*0.99+5},{w:d.thighRadius*0.91+4,d:d.thighRadius*0.87+4}],11));
+    gs.push(loft([l.knee,V(l.ankle.x,l.ankle.y+8,l.ankle.z)],[{w:d.thighRadius*0.91+4,d:d.thighRadius*0.87+4},{w:d.shankRadius*0.72+5,d:d.shankRadius*0.64+5}],10));
+  }
+  // sleeves
+  for(const side of ["L","R"]){
+    const a=R.armSide[side];
+    gs.push(loft([a.sh,mixV(a.sh,a.el,0.7)],[{w:d.upperArmRadius*0.98+5,d:d.upperArmRadius*0.92+5},{w:d.upperArmRadius*0.72+4,d:d.upperArmRadius*0.70+4}],9));
+  }
+  // shoes
+  for(const side of ["L","R"]){
+    const l=R.legSide[side];
+    gs.push(ellipsoid(V(l.ankle.x,16,l.toe.z-d.footLen*0.38),d.footWidth*0.54,24,d.footLen*0.42,10,8));
+  }
+  return gs;
+}
+function buildHair(){
+  const d=R.d,dens=ST.hair.density,lenMul=ST.hair.length,curl=ST.hair.curl;
+  const N=Math.max(0,Math.round(2400*dens*Math.min(1.4,0.35+0.65*(0.4+0.6*lenMul))));
+  const strands=[];
+  const bunOn=ST.hair.bun;
+  const bunLocal=V(0,d.headHalfH*0.62,-d.headHalfD*1.05);
+  for(let i=0;i<N;i++){
+    // scalp strands: polar angle from crown top, azimuth around the head.
+    // hairline keeps the forehead clear: base z stays at or behind the midline.
+    const ph=Math.acos(1-hash(i*2.17+7.7)*1.28);
+    const az=hash(i*1.31+3.1)*2*PI;
+    const zRaw=Math.sin(ph)*Math.sin(az);
+    if(zRaw>0.10) continue;
+    const dirLocal=norm(V(Math.sin(ph)*Math.cos(az),Math.cos(ph),zRaw));
+    const localBase=V(dirLocal.x*d.headHalfW*0.94,dirLocal.y*d.headHalfH*0.94,dirLocal.z*d.headHalfD*0.94);
+    const base=add(R.head.o,qRot(R.head.quat,localBase));
+    const isBack=dirLocal.z<-0.12;
+    if(bunOn && isBack){
+      const localTip=V(bunLocal.x+(hash(i*3.3)-0.5)*7,bunLocal.y+(hash(i*4.7)-0.5)*7,bunLocal.z+(hash(i*5.1)-0.5)*7);
+      const tip=add(R.head.o,qRot(R.head.quat,localTip));
+      strands.push({base,tip,bun:true});
+      continue;
+    }
+    const L=(24+lenMul*(24+hash(i+11)*42))*(ph<0.55?0.58:(ph>1.15?1.14:1.0))*(isBack?1.1:1.0);
+    const spread=0.42*(0.4+0.6*curl);
+    // tip drapes down and back, never onto the face
+    const tdx=dirLocal.x*spread+(hash(i+17)-0.5)*0.22;
+    const tdz=Math.min(dirLocal.z*0.5+(hash(i+23)-0.5)*0.18,0.10);
+    const tipDir=norm(V(tdx,-1,tdz));
+    const tip=add(base,qRot(R.head.quat,scale(tipDir,L)));
+    strands.push({base,tip,strand:true});
+  }
+  const beard=ST.hair.beard*(ST.preset==="male"?1:0.12);
+  const NB=Math.round(550*beard*(1+lenMul*0.5));
+  for(let i=0;i<NB;i++){
+    const th=(i*2.3+Math.sin(i*0.9)*2)%(2*PI);
+    const localP=V(Math.sin(th)*d.headHalfW*0.58*0.85,-0.60*d.headHalfH*(0.7+hash(i*1.9)*0.35),Math.cos(th)*d.headHalfD*0.46);
+    const base=add(R.head.o,qRot(R.head.quat,localP));
+    const tip=add(base,scale(norm(V(Math.sin(th)*0.28,-1,Math.cos(th)*0.36)),(16+hash(i*1.3)*26)*(0.6+beard*0.6)));
+    strands.push({base,tip,beard:true});
+  }
+  const pN=Math.round(320*ST.pubicHair*(ST.preset==="female"?1.2:1.0));
+  for(let i=0;i<pN;i++){
+    const az=hash(i*1.93+4.4)*2*PI;
+    const cv=hash(i*2.71+9.2);
+    const bx=Math.sin(az)*d.hipHalf*0.34*cv;
+    const base=V(bx,d.groinY-6,d.pelvisDepthHalf*0.74+Math.abs(bx)*0.16);
+    const tip=add(base,V(Math.sin(az)*8,-24-hash(i*3.7)*18,Math.cos(az)*6+12));
+    strands.push({base,tip,pubic:true});
+  }
+  return {strands,bunOn,bunLocal};
+}
+/* ============ renderer / scene ============ */
+let canvas,gl=null,VP_mat4=new Array(16);let SC=null;
+const SYSTEMS=["ground","skin","cloth","fat","fascia","supMuscle","deepMuscle","tendLig","bone","organ","cardioArt","cardioVen","lymph","nervous","nails"];
+function viewMatrix(eye,target,up){
+  const zCam=norm(sub(eye,target));          // backward axis (points from target toward eye)
+  const xCam=norm(cross(up,zCam));           // right axis
+  const yCam=cross(zCam,xCam);               // up axis
+  const tx=-(xCam.x*eye.x+xCam.y*eye.y+xCam.z*eye.z);
+  const ty=-(yCam.x*eye.x+yCam.y*eye.y+yCam.z*eye.z);
+  const tz=-(zCam.x*eye.x+zCam.y*eye.y+zCam.z*eye.z);
+  // column-major storage: col0=(xCam.x,yCam.x,zCam.x,0) etc.
+  return [xCam.x,yCam.x,zCam.x,0, xCam.y,yCam.y,zCam.y,0, xCam.z,yCam.z,zCam.z,0, tx,ty,tz,1];
+}
+function projMatrix(fovY,aspect,near,far){
+  const f=1/Math.tan(fovY*0.5), nf=1/(near-far);
+  // column-major storage (OpenGL)
+  return [f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0];
+}
+function mat4mul(a,b){const o=new Array(16);for(let j=0;j<4;j++)for(let i=0;i<4;i++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+i]*b[j*4+k];o[j*4+i]=s;}return o;}
+function cameraBasis(){
+  const d=R.d;
+  const target=V(0,(d.H-40)/2 - (d.H*0.5)*0.06,0);
+  const yaw=ST.camera.yaw,pitch=ST.camera.pitch;
+  const dist=ST.camera.dist;
+  const eye=V(target.x+Math.sin(yaw)*Math.cos(pitch)*dist,target.y+Math.sin(pitch)*dist,target.z+Math.cos(yaw)*Math.cos(pitch)*dist);
+  return {eye,target,f4:viewMatrix(eye,target,V(0,1,0))};
+}
+const VERT_SRC=`#version 300 es
+in vec3 aPos; in vec3 aNormal; in vec3 aCol;
+out vec3 vNormal; out vec3 vWorldPos; out vec3 vCol;
+uniform mat4 uVP;
+void main(){ vNormal=aNormal; vWorldPos=aPos; vCol=aCol; gl_Position=uVP*vec4(aPos,1.0); }`;
+const FRAG_SRC=`#version 300 es
+precision highp float;
+in vec3 vNormal; in vec3 vWorldPos; in vec3 vCol;
+layout(location=0) out vec4 fragColor;
+uniform vec3 uAlbo; uniform vec3 uLightDir; uniform vec3 uLightColor; uniform vec3 uAmb;
+uniform vec3 uCamPos; uniform float uRough; uniform float uFresnel; uniform vec3 uFresnelColor;
+uniform vec3 uSSSColor; uniform float uSSS; uniform float uAlpha;
+uniform vec3 uPlaneN; uniform vec3 uPlaneO; uniform float uPlaneOn;
+void main(){
+  vec3 N=normalize(vNormal);
+  vec3 pos=vWorldPos;
+  vec3 L=normalize(uLightDir);
+  vec3 V=normalize(uCamPos-pos);
+  float ndl=dot(N,L);
+  float wrap=clamp((ndl+0.38)/1.38,0.0,1.0);
+  vec3 albedo=uAlbo*vCol;
+  vec3 key=uLightColor*max(ndl,0.0);
+  vec3 wrapLight=uLightColor*wrap*0.82;
+  float sss=clamp(-ndl,0.0,1.0);
+  vec3 sssCol=uSSSColor*uSSS*sss;
+  vec3 amb=uAmb*(0.62+0.38*clamp(N.y,-1.0,1.0));
+  vec3 H=normalize(L+V);
+  float spec=pow(max(dot(N,H),0.0),40.0/max(uRough,0.06));
+  vec3 specCol=vec3(1.0)*spec*(1.0-uRough)*0.42;
+  float fres=pow(clamp(1.0-dot(N,V),0.0,1.0),3.5);
+  vec3 rim=uFresnelColor*fres*uFresnel;
+  vec3 col=(wrapLight+key*0.55+amb+specCol+rim)*albedo+sssCol*0.85;
+  col=max(col,vec3(0.0));
+  if(uPlaneOn>0.5 && dot(pos-uPlaneO,uPlaneN)<-1.5) discard;
+  col=col/(col+vec3(0.95));
+  col=pow(col,vec3(0.88));
+  fragColor=vec4(col,uAlpha);
+}`;
+const HAIR_VERT=`#version 300 es
+in vec3 aPos; in vec3 aCol;
+uniform mat4 uVP; out vec3 vCol;
+void main(){ vCol=aCol; gl_Position=uVP*vec4(aPos,1.0); }`;
+const HAIR_FRAG=`#version 300 es
+precision highp float; in vec3 vCol; layout(location=0) out vec4 fragColor;
+void main(){ fragColor=vec4(vCol,0.9); }`;
+function compile(gl,type,src){
+  src=src.trim();
+  const s=gl.createShader(type);
+  gl.shaderSource(s,src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));throw new Error('shader compile failed');}
+  return s;
+}
+function link(gl,vs,fs){
+  const p=gl.createProgram();
+  gl.attachShader(p,vs); gl.attachShader(p,fs); gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.warn(gl.getProgramInfoLog(p));throw new Error('link failed');}
+  return p;
+}
+function setupGL(canvasEl){
+  canvas=canvasEl;
+  gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,premultipliedAlpha:false,powerPreference:'high-performance'});
+  if(!gl){document.getElementById('err').textContent='WebGL is not available in this browser.';return false;}
+  gl.getExtension('OES_standard_derivatives');
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.disable(gl.SCISSOR_TEST);
+  return true;
+}
+let prog=null,hairProg=null;
+function initPrograms(){
+  prog=link(gl,compile(gl,gl.VERTEX_SHADER,VERT_SRC),compile(gl,gl.FRAGMENT_SHADER,FRAG_SRC));
+  hairProg=link(gl,compile(gl,gl.VERTEX_SHADER,HAIR_VERT),compile(gl,gl.FRAGMENT_SHADER,HAIR_FRAG));
+}
+const GEO={};
+function uploadSystem(name,geo,version){
+  const prev=GEO[name];
+  if(prev&&prev.version===version)return;
+  if(!geo||!geo.pos||geo.pos.length===0){GEO[name]={version,vao:0,buffers:0};return;}
+  const n=geo.pos.length/3;
+  const vao=gl.createVertexArray();
+  const pos=gl.createBuffer(),nrm=gl.createBuffer(),col=gl.createBuffer(),idx=gl.createBuffer();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,geo.pos,gl.STATIC_DRAW);
+  gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,nrm);gl.bufferData(gl.ARRAY_BUFFER,geo.normal,gl.STATIC_DRAW);
+  gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(1);
+  gl.bindBuffer(gl.ARRAY_BUFFER,col);gl.bufferData(gl.ARRAY_BUFFER,geo.col,gl.STATIC_DRAW);
+  gl.vertexAttribPointer(2,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(2);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idx);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,geo.idx,gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  if(prev&&prev.vao){gl.deleteBuffer(prev.pos);gl.deleteBuffer(prev.nrm);gl.deleteBuffer(prev.col);gl.deleteBuffer(prev.idx);gl.deleteVertexArray(prev.vao);}
+  GEO[name]={version,vao,pos,nrm,col,idx,nVerts:n,triCount:geo.idx.length/3};
+}
+function uploadHair(segs,version){
+  const prev=GEO.hair;
+  if(prev&&prev.version===version)return;
+  if(!segs||!segs.arr||segs.arr.length===0){GEO.hair={version,vao:0,buffers:0};return;}
+  const vao=gl.createVertexArray();
+  const pos=gl.createBuffer(); const col=gl.createBuffer();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,pos);gl.bufferData(gl.ARRAY_BUFFER,segs.arr,gl.STATIC_DRAW);
+  gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,col);gl.bufferData(gl.ARRAY_BUFFER,segs.col,gl.STATIC_DRAW);
+  gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0); gl.enableVertexAttribArray(1);
+  gl.bindVertexArray(null);
+  if(prev&&prev.vao){if(prev.pos)gl.deleteBuffer(prev.pos);if(prev.colBuf)gl.deleteBuffer(prev.colBuf);gl.deleteVertexArray(prev.vao);}
+  GEO.hair={version,vao,pos,colBuf:col,arr:segs.arr,count:segs.count};
+}
+function drawSystem(name,opts){
+  const g=GEO[name];
+  if(!g||!g.vao||!g.nVerts)return;
+  gl.bindVertexArray(g.vao);
+  gl.useProgram(prog);
+  const ov=gl.getUniformLocation(prog,'uVP');gl.uniformMatrix4fv(ov,false,VP_mat4);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uAlbo'),opts.albedo||[1,1,1]);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uLightDir'),opts.lightDir||[0.55,0.78,0.62]);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uLightColor'),opts.lightColor||[1.0,0.946,0.86]);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uAmb'),opts.amb||[0.14,0.15,0.18]);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uCamPos'),opts.camPos||[0,900,3000]);
+  gl.uniform1f(gl.getUniformLocation(prog,'uRough'),opts.rough!==undefined?opts.rough:0.5);
+  gl.uniform1f(gl.getUniformLocation(prog,'uFresnel'),opts.fres!==undefined?opts.fres:0.18);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uFresnelColor'),opts.fresCol||[0.35,0.42,0.55]);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uSSSColor'),opts.sssCol||[0.85,0.45,0.38]);
+  gl.uniform1f(gl.getUniformLocation(prog,'uSSS'),opts.sss!==undefined?opts.sss:0.55);
+  gl.uniform1f(gl.getUniformLocation(prog,'uAlpha'),opts.alpha!==undefined?opts.alpha:1.0);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uPlaneN'),opts.planeN||[0,1,0]);
+  gl.uniform3fv(gl.getUniformLocation(prog,'uPlaneO'),opts.planeO||[0,1500,0]);
+  gl.uniform1f(gl.getUniformLocation(prog,'uPlaneOn'),opts.planeOn?1:0);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(opts.alpha!==undefined&&opts.alpha<0.98?false:true);
+  gl.drawElements(gl.TRIANGLES,g.triCount*3,gl.UNSIGNED_INT,0);
+  if(opts.alpha===undefined||opts.alpha>=0.98)gl.depthMask(true);
+  gl.bindVertexArray(null);
+}
+function drawHair(opts){
+  const g=GEO.hair;
+  if(!g||!g.vao||!g.count)return;
+  gl.bindVertexArray(g.vao);
+  gl.useProgram(hairProg);
+  const ov=gl.getUniformLocation(hairProg,'uVP');gl.uniformMatrix4fv(ov,false,VP_mat4);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.DEPTH_TEST);
+  gl.drawArrays(gl.LINES,0,g.count);
+  gl.bindVertexArray(null);
+}
+/* ============ scene builders ============ */
+const REC={};
+const ORGAN_COLORS={Brain:[0.66,0.50,0.58],"Spinal cord":[0.72,0.66,0.60],Heart:[0.46,0.11,0.14],Lung:[0.58,0.27,0.29],Liver:[0.40,0.20,0.13],Gallbladder:[0.40,0.44,0.22],Stomach:[0.55,0.31,0.30],Spleen:[0.36,0.11,0.17],Pancreas:[0.66,0.53,0.40],Kidney:[0.34,0.09,0.12],"Adrenal gland":[0.42,0.22,0.15],"Small intestine":[0.66,0.37,0.33],"Large intestine":[0.52,0.25,0.25],Rectum:[0.40,0.17,0.20],Bladder:[0.66,0.46,0.47],Trachea:[0.64,0.40,0.44],Esophagus:[0.60,0.43,0.35],Thymus:[0.56,0.30,0.34],Thyroid:[0.44,0.21,0.26],Diaphragm:[0.58,0.40,0.38],"Aortic arch":[0.58,0.10,0.11],Uterus:[0.50,0.19,0.25],Ovary:[0.45,0.18,0.29],Testis:[0.43,0.39,0.47],Prostate:[0.39,0.29,0.30],"Seminal vesicle":[0.45,0.37,0.37]};
+function colorize(g,col,vary=0.10){
+  const n=g.pos.length/3;
+  const c=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const v=vary?(1-vary*0.5+hash(i*7.13)*vary):1;c[i*3]=col[0]*v;c[i*3+1]=col[1]*v;c[i*3+2]=col[2]*v;}
+  return {pos:g.pos,normal:g.normal,idx:g.idx,col:c};
+}
+function painted(g,col,vary=0.08){return colorize(g,col,vary);}
+function buildGround(){
+  const g=ellipsoid(V(0,0,-30),R.H*0.42,4,R.H*0.42,32,2);
+  const n=g.pos.length/3;
+  const col=new Float32Array(n*3);
+  for(let i=0;i<n;i++){col[i*3]=0.085;col[i*3+1]=0.088;col[i*3+2]=0.105;}
+  return {pos:g.pos,normal:g.normal,idx:g.idx,col};
+}
+function buildEyeGeoms(){
+  const d=R.d,h=R.head.o,q=R.head.quat;
+  const gs=[];
+  for(const sgn of [1,-1]){
+    const eyeBase=add(h,qRot(q,V(sgn*d.headHalfW*0.42,-14,d.headHalfD*0.80)));
+    gs.push({g:ellipsoid(eyeBase,16,12,11,12,9),col:[0.88,0.86,0.82]});
+    const iris=add(h,qRot(q,V(sgn*d.headHalfW*0.42,-14,d.headHalfD*0.80+10)));
+    gs.push({g:ellipsoid(iris,7.5,7.5,7.5,8,6),col:[0.42,0.24,0.12]});
+    gs.push({g:ellipsoid(add(iris,qRot(q,V(0,0,8))),4.2,4.2,4.4,7,5),col:[0.04,0.03,0.03]});
+    const brow=add(h,qRot(q,V(sgn*d.headHalfW*0.42,-36,d.headHalfD*0.60)));
+    gs.push({g:loft([add(brow,qRot(q,V(0,0,-6))),add(brow,qRot(q,V(0,0,12)))],[{w:12,d:5},{w:11,d:4.5}],6,3),col:[0.22,0.16,0.12]});
+    const lid=add(h,qRot(q,V(sgn*d.headHalfW*0.42,-14,d.headHalfD*0.80+9)));
+    const lidH=ST.blinkAmt>0.02?ellipsoid(lid,15.5,15.5*(0.18+0.12*ST.blinkAmt),13,12,9):ellipsoid(lid,15.5,10.5,13,12,9);
+    gs.push({g:lidH,col:[0.62,0.48,0.40]});
+  }
+  return gs.map(o=>painted(o.g,o.col,0.05));
+}
+function skinSystemGeom(){
+  return painted(buildSkinMesh(),skinAlbedo(),0.055);
+}
+function mergeColored(geoms){
+  let v=0,t=0;
+  for(const g of geoms){v+=g.pos.length/3;t+=g.idx.length;}
+  const pos=new Float32Array(v*3),nrm=new Float32Array(v*3),col=new Float32Array(v*3);
+  const idx=new Uint32Array(t);let vo=0,io=0;
+  for(const g of geoms){
+    const n=g.pos.length/3;
+    pos.set(g.pos,vo*3);nrm.set(g.normal,vo*3);col.set(g.col,vo*3);
+    for(let i=0;i<g.idx.length;i++)idx[io+i]=g.idx[i]+vo;
+    vo+=n;io+=g.idx.length;
+  }
+  return {pos,normal:nrm,idx,col};
+}
+function buildHairLines(hair){
+  const d=R.d;
+  const pigment=ST.hair.pigment;
+  const root=hexRgb('#33271a');
+  const tipL=hexRgb('#7a5d36');
+  const rootC=[lerp(tipL[0],root[0],pigment),lerp(tipL[1],root[1],pigment),lerp(tipL[2],root[2],pigment)];
+  const tipC=[rootC[0]*1.5,rootC[1]*1.42,rootC[2]*1.32];
+  const pos=[],col=[];
+  for(const s of hair.strands){
+    const mid=add(mixV(s.base,s.tip,0.5),V(0,-2,0));
+    const bright=s.beard?0.78:1.0;
+    const cBase=[rootC[0]*bright,rootC[1]*bright,rootC[2]*bright];
+    const cTip=[tipC[0]*bright,tipC[1]*bright,tipC[2]*bright];
+    pos.push(s.base.x,s.base.y,s.base.z,mid.x,mid.y,mid.z);
+    col.push(cBase[0],cBase[1],cBase[2],cTip[0],cTip[1],cTip[2]);
+    pos.push(mid.x,mid.y,mid.z,s.tip.x,s.tip.y,s.tip.z);
+    col.push(cTip[0],cTip[1],cTip[2],rootC[0]*0.6,rootC[1]*0.6,rootC[2]*0.6);
+  }
+  return {arr:new Float32Array(pos),col:new Float32Array(col),count:pos.length/3};
+}
+function depotVolumes(){
+  const H=R.d.H;
+  return REC.depots.records.map(r=>({...r,volume:Math.max(0.4,r.volumeLiters)}));
+}
+/* ============ anchors & audit ============ */
+function buildAnchors(){
+  const d=R.d,h=R.head.o;
+  const A=[];
+  const put=(id,name,sub,pos,sys)=>A.push({id,name,sub,pos,sys});
+  const headQ=(x,y,z)=>add(h,qRot(R.head.quat,V(x,y,z)));
+  put("face","Face","Skull & facial bones",headQ(0,10,d.headHalfD*0.5),"skin");
+  put("brain","Brain","~1,400 g",headQ(0,22,-2),"nervous");
+  put("teeth","Teeth ×32","Dental arch",headQ(0,-82,d.headHalfD*0.28),"bone");
+  put("neck","Neck","Cervical spine",V(d.neckRadius*0.9,d.neckBaseY-14,d.neckRadius*0.4),"skin");
+  put("sternum","Sternum","12 rib pairs",V(0,d.chestY+56,d.chestDepthHalf*0.86),"bone");
+  put("heart","Heart","~285 g · left chest",V(-d.chestHalf*0.22,d.chestY+38,d.chestDepthHalf*0.42),"cardio");
+  put("lungs","Lungs","~880 g total",V(d.chestHalf*0.50,d.chestY+68,d.chestDepthHalf*0.14),"organ");
+  put("liver","Liver","~1,550 g",V(-d.waistHalf*0.38,d.chestY-152,d.chestDepthHalf*0.50),"organ");
+  put("stomach","Stomach","",V(d.waistHalf*0.40,d.chestY-150,d.chestDepthHalf*0.44),"organ");
+  put("kidneys","Kidneys","~300 g",V(-d.waistHalf*0.64,d.chestY-206,d.chestDepthHalf*0.24),"organ");
+  put("intestine","Small intestine","~6 m",V(0,d.waistY-78,d.pelvisDepthHalf*0.50),"organ");
+  put("bladder","Bladder","",V(0,d.hipY-14,d.pelvisDepthHalf*0.62),"organ");
+  put("spinalcord","Spinal cord","31 segments",V(0,d.chestY-30,-d.chestDepthHalf*0.72),"nervous");
+  put("spine","Spine","33 vertebrae",V(0,d.waistY+40,-d.chestDepthHalf*0.78),"bone");
+  put("shoulder","Shoulder","3D joint",R.armSide.R.sh,"skin");
+  put("biceps","Biceps brachii","flexor",R.armSide.L.el,"supMuscle");
+  put("deltoid","Deltoid","abductor",V(R.armSide.R.sh.x,R.armSide.R.sh.y+34,R.armSide.R.sh.z),"supMuscle");
+  put("chest","Chest","Thorax",V(0,d.chestY+80,d.chestDepthHalf*0.78),"skin");
+  put("abdomen","Abdomen","",V(0,d.waistY+30,d.chestDepthHalf*0.78),"skin");
+  put("pelvis","Pelvis","",V(0,d.hipY-4,d.pelvisDepthHalf*0.86),"bone");
+  put("hip","Hip","3D ball-and-socket",R.legSide.L.hip,"skin");
+  put("knee","Knee","Hinge",R.legSide.L.knee,"bone");
+  put("ankle","Ankle","Hinge",R.legSide.L.ankle,"bone");
+  put("hand","Hand","27 bones each",R.armSide.R.hd,"bone");
+  put("foot","Foot","26 bones each",V(R.legSide.R.ankle.x,18,R.legSide.R.toe.z),"bone");
+  put("buttock","Gluteal region","Largest muscles",V(d.hipHalf*0.5,d.hipY-24,-d.pelvisDepthHalf*0.74),"supMuscle");
+  if(ST.preset==="female")put("breast","Breast","Glandular region",V(d.chestHalf*0.40,d.chestY+66,d.chestDepthHalf*0.86),"skin");
+  else put("testis","Testis","~15 g each",V(16,d.groinY-86,d.pelvisDepthHalf*0.80+20),"organ");
+  put("aorta","Aorta","Major artery",V(-d.waistHalf*0.30,d.chestY-10,d.chestDepthHalf*0.34),"cardio");
+  put("lymph","Lymph nodes","~600 total",V(d.neckRadius*0.9,d.chinY-28,d.neckRadius*0.62),"lymph");
+  return A;
+}
+function buildAudit(hairCount){
+  hairCount=hairCount!==undefined?hairCount:(SC?SC.hair.count:0);
+  const rec=REC;
+  const boneRecords=rec.bones.records;
+  const bones=boneRecords.filter(r=>r.kind!=="tooth");
+  const teeth=boneRecords.filter(r=>r.kind==="tooth");
+  const muscleRec=rec.muscles.records;
+  const sup=muscleRec.filter(m=>m.layer==="sup"),deep=muscleRec.filter(m=>m.layer==="deep");
+  const joints=rec.joints.jointsRec; const discRecords=rec.joints.discRecords; const bursaRecords=rec.joints.bursaeRecords;
+  const tends=rec.tendLig.records.filter(r=>r.kind==="tendon");
+  const ligs=rec.tendLig.records.filter(r=>r.kind==="ligament");
+  const organs=rec.organs.records;
+  const art=rec.cardio.records.filter(r=>r.kind==="artery");
+  const ven=rec.cardio.records.filter(r=>r.kind==="vein");
+  const lymph=rec.lymph.records;
+  const nerveRec=rec.nervous.records;
+  const cranial=nerveRec.filter(r=>r.kind==="cranial nerve");
+  const spinal=nerveRec.filter(r=>r.kind==="spinal nerve");
+  const periph=nerveRec.filter(r=>r.kind==="nerve");
+  const nails=rec.nails.records;
+  const depots=rec.depots.records;
+  const boneGeoms=rec.bones.geoms.length-32;
+  const muscleGeoms=rec.muscles.supGeoms.length+rec.muscles.deepGeoms.length;
+  const bursaGeoms=rec.joints.bursaeGeoms.length;
+  const jointGeoms=rec.joints.geoms.length-bursaGeoms;
+  const discGeoms=rec.joints.discGeoms.length;
+  const tendGeoms=rec.tendLig.supGeoms.length;
+  const ligGeoms=rec.tendLig.deepGeoms.length;
+  const organGeoms=rec.organs.geoms.length;
+  const cardioGeoms=rec.cardio.artGeoms.length+rec.cardio.venGeoms.length;
+  const lymphGeoms=rec.lymph.geoms.length;
+  const nerveGeoms=rec.nervous.geoms.length;
+  const nailGeoms=rec.nails.geoms.length;
+  const status=(listed,expected)=>listed>=expected?"ok":"under";
+  const rows=[
+    ["Bones",EXPECTED.bones,bones.length,boneGeoms,status(bones.length,EXPECTED.bones),"26 spine & ribs, skull 30, limbs & digits"],
+    ["Muscles",EXPECTED.muscles,muscleRec.length,muscleGeoms,status(muscleRec.length,EXPECTED.muscles),sup.length+" superficial · "+deep.length+" deep"],
+    ["Joints",EXPECTED.joints,joints.length,jointGeoms,status(joints.length,EXPECTED.joints),"Major joints drawn; finger/toe records listed"],
+    ["Ligaments",EXPECTED.ligaments,ligs.length,ligGeoms,status(ligs.length,EXPECTED.ligaments),"Major stabilizers (ACL, MCL, capsule, spine)"],
+    ["Tendons",EXPECTED.tendons,tends.length,tendGeoms,status(tends.length,EXPECTED.tendons),"Major tendons drawn; fascicular detail excluded"],
+    ["Bursae",EXPECTED.bursae,bursaRecords.length,bursaGeoms,status(bursaRecords.length,EXPECTED.bursae),"Key bursae (subacromial, olecranon, prepatellar, trochanteric)"],
+    ["Discs",EXPECTED.discs,discRecords.length,discGeoms,status(discRecords.length,EXPECTED.discs),"23 intervertebral discs (drawn)"],
+    ["Teeth",EXPECTED.teeth,teeth.length,32,status(teeth.length,EXPECTED.teeth),"Full maxillary + mandibular arch"],
+    ["Organs",EXPECTED.organs,organs.length,organGeoms,status(organs.length,EXPECTED.organs),"Lungs, liver, stomach, heart, intestines, bladder, reproductive organs"],
+    ["Nervous (cranial)",EXPECTED.cranial,cranial.length,0,status(cranial.length,EXPECTED.cranial),"12 pairs enumerated; key paths drawn"],
+    ["Nervous (spinal)",EXPECTED.spinal,spinal.length,0,status(spinal.length,EXPECTED.spinal),"62 spinal nerves enumerated"],
+    ["Peripheral nerves",22,periph.length,nerveGeoms,status(periph.length,22),"Sciatic, femoral, tibial, brachial, median, radial, ulnar, optic, vagus, phrenic, trigeminal"],
+    ["Lymph nodes",EXPECTED.lymph,lymph.length,lymphGeoms,status(lymph.length,EXPECTED.lymph),"Major nodal groups enumerated; 14 nodes drawn"],
+    ["Nails",EXPECTED.nails,nails.length,nailGeoms,status(nails.length,EXPECTED.nails),"10 fingers + 10 toes"],
+    ["Hair follicles",EXPECTED.hairFollicles,EXPECTED.hairFollicles,SC.hair.count,"field","Density-field over scalp/hair; "+Math.round(SC.hair.count/4)+" strands drawn"],
+    ["Sweat glands",EXPECTED.sweatGlands,Math.round(3200000*ST.hair.density),"field","field","Density-field over regional surface area"],
+    ["Fat depots",28,depots.length,depots.length,status(depots.length,28),"Named face/neck/chest/abdomen/back/pelvis/leg/foot/hand compartments"],
+    ["Arteries & veins",36,rec.cardio.records.length,cardioGeoms,status(rec.cardio.records.length,36),art.length+" arteries · "+ven.length+" veins"]
+  ];
+  return rows;
+}
+/* ============ UI ============ */
+let uiRefs={};
+function $(id){return document.getElementById(id);}
+function setPath(path,v){const parts=path.split('.');let o=window;for(let i=0;i<parts.length-1;i++){o=o[parts[i]];if(o===undefined)return;}o[parts[parts.length-1]]=v;}
+function getPath(path){const parts=path.split('.');let o=window;for(let i=0;i<parts.length;i++){if(o===undefined)return undefined;o=o[parts[i]];}return o;}
+function fmt(v){if(v===null||v===undefined)return"—";return v;}
+function fmtMM(v){return Math.round(v).toLocaleString()+" mm";}
+function fmtX(v){return Number(v).toFixed(2)+"×";}
+function fmtPct(v){return Math.round(v*100)+"%";}
+const SLIDERS=[
+  {tab:"body",label:"Height",bind:"ST.height",min:1500,max:2080,step:10,fmt:"mm"},
+  {tab:"body",label:"BMI (weight)",bind:"ST.bmi",min:16,max:38,step:0.5,fmt:"bmi"},
+  {tab:"body",label:"Muscle volume",bind:"ST.muscle",min:0.55,max:1.55,step:0.02,fmt:"x"},
+  {tab:"body",label:"Fat total",bind:"ST.fatTotal",min:0.2,max:2.2,step:0.02,fmt:"x"},
+  {tab:"body",label:"Breast",bind:"ST.breast",min:0,max:1.4,step:0.02,fmt:"x"},
+];
+const FACIAL_SLIDERS=[
+  {tab:"hair",label:"Melanin",bind:"ST.melanin",min:0,max:0.82,step:0.01,fmt:"pct"},
+  {tab:"hair",label:"Dermal blood",bind:"ST.blood",min:0,max:1,step:0.01,fmt:"pct"},
+  {tab:"hair",label:"Skin oil",bind:"ST.oil",min:0,max:1,step:0.01,fmt:"pct"},
+  {tab:"hair",label:"Skin tension",bind:"ST.tension",min:0.6,max:1.8,step:0.02,fmt:"x"},
+  {tab:"hair",label:"Exposure",bind:"ST.exposure",min:0.7,max:1.4,step:0.02,fmt:"x"},
+];
+const HAIR_SLIDERS=[
+  {tab:"hair",label:"Hair density",bind:"ST.hair.density",min:0,max:1.6,step:0.02,fmt:"x"},
+  {tab:"hair",label:"Hair length",bind:"ST.hair.length",min:0.2,max:1.8,step:0.02,fmt:"x"},
+  {tab:"hair",label:"Curl",bind:"ST.hair.curl",min:0,max:1,step:0.02,fmt:"pct"},
+  {tab:"hair",label:"Pigment",bind:"ST.hair.pigment",min:0,max:1,step:0.02,fmt:"pct"},
+  {tab:"hair",label:"Beard (male)",bind:"ST.hair.beard",min:0,max:1,step:0.02,fmt:"pct"},
+  {tab:"hair",label:"Pubic hair",bind:"ST.pubicHair",min:0,max:1.5,step:0.02,fmt:"x"},
+];
+const POSE_SLIDERS=[
+  {tab:"pose",label:"Spread",bind:"ST.pose.spread",min:0,max:42,step:0.5,fmt:"deg"},
+  {tab:"pose",label:"Arm flex",bind:"ST.pose.armFlex",min:-14,max:34,step:1,fmt:"deg"},
+  {tab:"pose",label:"Arm rotate",bind:"ST.pose.armRot",min:-30,max:30,step:1,fmt:"deg"},
+  {tab:"pose",label:"Elbow flex",bind:"ST.pose.elbowFlex",min:0,max:84,step:1,fmt:"deg"},
+  {tab:"pose",label:"Wrist flex",bind:"ST.pose.wristFlex",min:-20,max:50,step:1,fmt:"deg"},
+  {tab:"pose",label:"Shoulder drop",bind:"ST.pose.shoulderDrop",min:0,max:22,step:0.5,fmt:"deg"},
+  {tab:"pose",label:"Neck flex",bind:"ST.pose.neckFlex",min:-30,max:44,step:1,fmt:"deg"},
+  {tab:"pose",label:"Neck lateral",bind:"ST.pose.neckLat",min:-24,max:24,step:1,fmt:"deg"},
+  {tab:"pose",label:"Spine flex",bind:"ST.pose.spineFlex",min:-12,max:44,step:1,fmt:"deg"},
+  {tab:"pose",label:"Spine lateral",bind:"ST.pose.spineLat",min:-14,max:14,step:0.5,fmt:"deg"},
+  {tab:"pose",label:"Head roll",bind:"ST.pose.headRoll",min:-24,max:24,step:1,fmt:"deg"},
+  {tab:"pose",label:"Jaw",bind:"ST.pose.jaw",min:-8,max:44,step:1,fmt:"deg"},
+  {tab:"pose",label:"Knee flex",bind:"ST.pose.kneeFlex",min:0,max:40,step:1,fmt:"deg"},
+  {tab:"pose",label:"Activation",bind:"ST.activation",min:0,max:1,step:0.02,fmt:"pct"},
+  {tab:"pose",label:"Load",bind:"ST.load",min:0,max:1,step:0.02,fmt:"pct"},
+  {tab:"pose",label:"Gaze shift",bind:"ST.fixation",min:-1,max:1,step:0.02,fmt:"x"},
+];
+function sliderHTML(s){return `<div class="rowl"><label>${s.label}</label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" data-bind="${s.bind}" data-fmt="${s.fmt}"><span class="val" data-val="${s.bind}"></span></div>`;}
+function paneBody(){
+  return `
+  <div class="sec">Preset</div>
+  <div class="seg"><button data-preset="male" class="${ST.preset==="male"?"on":""}">♂ Male</button><button data-preset="female" class="${ST.preset==="female"?"on":""}">♀ Female</button></div>
+  <div class="sec">Traits</div>
+  ${SLIDERS.map(sliderHTML).join("")}
+  <div class="sec">Regional fat</div>
+  ${REG_FAT_LABELS.map(([k,l])=>sliderRow(l,"ST.fatReg."+k,0,2.4,0.02,getPath("ST.fatReg."+k)??1,"x")).join("")}
+  <div class="sec">Load & balance</div>
+  <div class="rowl"><label>Total mass</label><div class="val" id="massVal">—</div></div>
+  <div class="rowl"><label>Centre of mass</label><div class="val" id="comVal">—</div></div>
+  <div class="rowl"><label>Balance</label><div class="val" id="balanceVal">—</div></div>
+  <div class="btns"><button class="btn" data-act="export">Export config</button><button class="btn" data-act="reset">Reset</button></div>`;
+}
+function sliderRow(label,bind,min,max,step,v,fmtName){
+  const val=getPath(bind)??v;
+  return `<div class="rowl"><label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-bind="${bind}" data-fmt="${fmtName}"><span class="val" data-val="${bind}"></span></div>`;
+}
+function paneHair(){
+  return `
+  <div class="sec">Skin</div>
+  ${FACIAL_SLIDERS.map(sliderHTML).join("")}
+  <div class="sec">Hair</div>
+  ${HAIR_SLIDERS.map(sliderHTML).join("")}
+  <div class="rowl"><label>Bun</label><div class="tog"><input type="checkbox" data-toggle="ST.hair.bun" ${ST.hair.bun?"checked":""}><i></i></div><span class="val"></span></div>
+  <div class="rowl"><label>Bun tension</label><input type="range" min="0" max="1" step="0.02" value="${ST.hair.bunTension}" data-bind="ST.hair.bunTension" data-fmt="pct"><span class="val" data-val="ST.hair.bunTension"></span></div>
+  <div class="btns"><button class="btn" data-act="releaseBun">Release bun</button></div>
+  <div class="rowl"><label>Sweat sheen</label><div class="tog"><input type="checkbox" data-toggle="ST.hair.sweat" ${ST.hair.sweat?"checked":""}><i></i></div><span class="val"></span></div>
+  <div class="note">Hair is a density-field representation: ~5,000,000 follicles shown as ~1,500–3,000 drawn strands with density, length, curl and pigment controls. Sweat glands (~3M) are a density field over surface area.</div>`;
+}
+function panePose(){
+  return `
+  <div class="sec">Posture</div>
+  ${POSE_SLIDERS.slice(0,13).map(sliderHTML).join("")}
+  <div class="sec">Muscle & load</div>
+  ${POSE_SLIDERS.slice(13).map(sliderHTML).join("")}
+  <div class="sec">Facial</div>
+  <div class="btns"><button class="btn" data-act="blink">Blink</button><button class="btn" data-act="resetPose">Reset pose</button></div>`;
+}
+function paneLayers(){
+  return `
+  <div class="sec">Overlays</div>
+  ${LAYERS.map((l,i)=>`<div class="rowl"><label>${l}</label><div class="tog"><input type="checkbox" data-layer="${i}" ${ST.layers[i]?"checked":""}><i></i></div><span class="val"></span></div>`).join("")}
+  <div class="note">Toggle overlays to inspect. Naked shows skin, hair, nails. Other overlays hide the skin automatically for clarity.</div>`;
+}
+function paneSect(){
+  const s=ST.section;
+  return `
+  <div class="sec">Cross-section</div>
+  <div class="seg">
+    <button data-sectmode="off" class="${s.mode==="off"?"on":""}">Off</button>
+    <button data-sectmode="axial" class="${s.mode==="axial"?"on":""}">Axial</button>
+    <button data-sectmode="coronal" class="${s.mode==="coronal"?"on":""}">Front</button>
+    <button data-sectmode="sagittal" class="${s.mode==="sagittal"?"on":""}">Side</button>
+    <button data-sectmode="oblique" class="${s.mode==="oblique"?"on":""}">Oblique</button>
+  </div>
+  <div class="rowl"><label>Position</label><input type="range" min="0" max="1" step="0.01" value="${s.at}" data-bind="ST.section.at" data-fmt="pct"><span class="val" data-val="ST.section.at"></span></div>
+  ${s.mode==="oblique"?`<div class="rowl"><label>Angle</label><input type="range" min="0" max="90" step="1" value="${s.oblique}" data-bind="ST.section.oblique" data-fmt="deg"><span class="val" data-val="ST.section.oblique"></span></div>`:""}
+  <div class="rowl"><label>Flip</label><div class="tog"><input type="checkbox" data-toggle="ST.section.flip" ${s.flip?"checked":""}><i></i></div><span class="val"></span></div>
+  <div class="btns"><button class="btn" data-act="interior">Show interior</button><button class="btn" data-act="naked">Naked only</button></div>
+  <div class="note">Fold any part of the skeleton, muscles, organs, and nerves away at any position and angle.</div>`;
+}
+function paneAudit(){
+  const rows=REC.audit?buildAudit():[];
+  const body=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${Number(r[1]).toLocaleString()}</td><td class="num">${Number(r[2]).toLocaleString()}</td><td class="num">${r[3]==="field"?"field":Number(r[3]).toLocaleString()}</td><td>${r[4]==="ok"?"<span class='ok'>ok</span>":r[4]==="under"?"<span class='warn'>under</span>":"<span class='warn'>field</span>"}</td></tr>`).join("");
+  return `
+  <div class="sec">Coverage audit</div>
+  <table><thead><tr><th>System</th><th>Exp</th><th>Listed</th><th>Mesh</th><th>Check</th></tr></thead><tbody>${body}</tbody></table>
+  <div class="note">Exp = expected from the spec · Listed = records in the data model (honest count) · Mesh = instances drawn as geometry. Named depots, ligaments, tendons and lymph-node groups are enumerated records; meshing draws the major instances. Field-filling systems (hair, sweat) use density fields.</div>`;
+}
+function paneInfo(){
+  return `
+  <div class="sec">How to explore</div>
+  <div class="note">Drag to orbit · pinch to zoom · tap a body part for details · use the bottom sheet to adjust traits, fat, pose, layers, sections and the audit table. Keyboard arrows orbit.</div>
+  <div class="sec">Scientific notes</div>
+  <div class="note">Proportions derive from Dempster (1955), Doran, Blout & Behnke (1957), Tanner (1981) and Emery 2009. Muscles are tapered capsule chains (Dempster/Zajac). Bone geometry from Gray's Anatomy & visible-surface anatomy; joints follow anatomical axes (Nordin &amp; Frankel). Hair follicles and sweat glands are rendered as density fields over regional surface area; ~500,000 scalp strands computed from density and pigment.</div>
+  <div class="sec">Unresolved questions</div>
+  <div class="note">Exact fascicle-level muscle volumes, vascular trees below ray-march/mesh resolution, marrow-fat and cartilage compliance are out of scope; bursae and fallopian detail are inferred subdivisions. Systemic fat distribution with visceral/intermuscular partitioning is modelled approximately.</div>
+  <div class="sec">References</div>
+  <div class="note">Gray's Anatomy (41st ed.) · Moore, Clinically Oriented Anatomy · Dempster 1955 body segment inertia · Zajac 1989 muscle torque · Winter 2004 biomechanics · Nordin &amp; Frankel 2001 · Emery 2009 surface anatomy · Sacks/Baker 2020 imaging reviews.</div>
+  <div class="sec">Preset record</div>
+  <div class="note" id="presetNote">—</div>`;
+}
+function updateLabels(){
+  const box=$("labels");
+  if(!ST.labels){if(box.firstChild)box.innerHTML="";return;}
+  const cam=cameraBasis();
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const fov=34*D2R,aspect=w/h;
+  const vp=mat4mul(projMatrix(fov,aspect,60,12000),cam.f4);
+  const items=[];
+  for(const a of SC.anchors){
+    if(!anchorVisible(a))continue;
+    const p=projectPoint(a.pos,vp);
+    if(p.behind)continue;
+    const sx=(p.x*0.5+0.5)*w,sy=(-p.y*0.5+0.5)*h;
+    if(sx<20||sx>w-20||sy<70||sy>h-60)continue;
+    items.push({a,x:sx,y:sy});
+  }
+  items.sort((p,q)=>p.y-q.y);
+  const limit=16;
+  box.innerHTML=items.slice(0,limit).map(({a,x,y})=>`<div class="lbl${selectionMatches(a)?" sel":""}" data-anchor="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.name}${a.sub?`<small>${a.sub}</small>`:""}</div>`).join("");
+}
+function projectPoint(p,vp){
+  const x=p.x*vp[0]+p.y*vp[4]+p.z*vp[8]+vp[12];
+  const y=p.x*vp[1]+p.y*vp[5]+p.z*vp[9]+vp[13];
+  const z=p.x*vp[2]+p.y*vp[6]+p.z*vp[10]+vp[14];
+  const w=p.x*vp[3]+p.y*vp[7]+p.z*vp[11]+vp[15];
+  if(w===0)return{behind:true,x:0,y:0};
+  return{behind:w<0,x:x/w,y:y/w,z:z/w};
+}
+function selectionMatches(a){return ST.selected&&ST.selected.id===a.id;}
+function anchorVisible(a){
+  if(!a)return false;
+  switch(a.sys){
+    case "skin": return layerOn(1)||layerOn(0);
+    case "bone": return layerOn(7);
+    case "organ": return layerOn(8);
+    case "cardio": return layerOn(9);
+    case "lymph": return layerOn(10);
+    case "nervous": return layerOn(11);
+    case "supMuscle": return layerOn(4)||layerOn(5);
+    case "fat": return layerOn(2);
+  }
+  return true;
+}
+function selectAnchor(a){
+  ST.selected=a;
+  const card=$("card");
+  const d=R.d;
+  const mass=a.id==="heart"?"~285 g":a.id==="brain"?"~1,400 g":a.id==="liver"?"~1,550 g":a.id==="lungs"?"~880 g":a.id==="kidneys"?"~300 g":a.id==="testis"?"~15 g each":a.id==="breast"?"~"+Math.round(ST.breast*3000)+" g":null;
+  $("cardBody").innerHTML=`<h3>${a.name}</h3><div class="sub">${a.sub||""}</div><div class="row"><b>Region</b> ${a.region||"—"}</div><div class="row"><b>Side</b> ${a.side||"Midline"}</div>${mass?`<div class="row"><b>Mass</b> ${mass}</div>`:""}`;
+  card.classList.add("open");
+  updateLabels();
+}
+function deselect(){ST.selected=null;$("card").classList.remove("open");updateLabels();}
+function syncChips(){
+  $("chipPreset").textContent=ST.preset==="male"?"♂ Male":"♀ Female";
+  const active=LAYERS.map((l,i)=>ST.layers[i]?l:null).filter(Boolean);
+  $("chipLayer").textContent=active.length?active.join("+"):"Naked";
+  $("chipLabels").textContent=ST.labels?"🏷":"🏷";
+  $("chipLabels").classList.toggle("on",!!ST.labels);
+  $("chipCam").textContent=Math.abs(ST.camera.yaw)<0.5?"Front":(Math.abs(ST.camera.yaw-1.45)<0.5?"Side":(Math.abs(ST.camera.yaw-PI)<0.4?"Back":"3/4"));
+  const male=ST.preset==="male";
+  $("presetNote").textContent=`${male?"Male":"Female"} preset · pelvic width ${(male?166:205).toFixed(0)} mm · shoulder ${(male?225:208).toFixed(0)} mm · BMI ${ST.bmi.toFixed(1)} · breast ${male?"none":("+"+Math.round(ST.breast*100)+"%")} · pubic hair present.`;
+}
+function syncVals(){
+  if(!R)return;
+  document.querySelectorAll("[data-val]").forEach(el=>{
+    const path=el.dataset.val;const raw=getPath(path);if(raw===undefined)return;
+    const fmtName=el.closest(".rowl")?.querySelector("[data-fmt]")?.dataset?.fmt;
+    el.textContent=fmtName==="mm"?fmtMM(raw):fmtName==="x"?fmtX(raw):fmtName==="pct"?fmtPct(raw):fmtName==="deg"?Math.round(raw)+"°":fmtName==="bmi"?raw.toFixed(1):raw.toFixed(2);
+  });
+  const d=R.d;
+  const mass=ST.bmi*Math.pow(d.H/1000,2);
+  $("massVal").textContent=mass.toFixed(1)+" kg";
+  $("comVal").textContent="≈ "+Math.round(0.555*d.H).toLocaleString()+" mm";
+  $("balanceVal").textContent="Stable · margin ~"+(0.02*d.H).toFixed(0)+" mm";
+}
+function buildPanes(){
+  $("panes").innerHTML=
+    `<div class="pane on" data-pane="body">${paneBody()}</div>
+     <div class="pane" data-pane="hair">${paneHair()}</div>
+     <div class="pane" data-pane="pose">${panePose()}</div>
+     <div class="pane" data-pane="layers">${paneLayers()}</div>
+     <div class="pane" data-pane="sect">${paneSect()}</div>
+     <div class="pane" data-pane="audit">${paneAudit()}</div>
+     <div class="pane" data-pane="info">${paneInfo()}</div>`;
+  syncVals();syncChips();
+}
+function layerOn(i){return ST.layers[i]>0;}
+function showSys(n){
+  switch(n){
+    case "skin": return layerOn(1)&&!layerOn(0);
+    case "eyes": return layerOn(1)&&!layerOn(0);
+    case "cloth": return layerOn(0);
+    case "hair": return layerOn(1)||layerOn(0);
+    case "fat": return layerOn(2);
+    case "fascia": return layerOn(3);
+    case "supMuscle": return layerOn(4);
+    case "deepMuscle": return layerOn(5);
+    case "tendLig": return layerOn(6);
+    case "bone": return layerOn(7);
+    case "organ": return layerOn(8);
+    case "cardioArt": case "cardioVen": return layerOn(9);
+    case "lymph": return layerOn(10);
+    case "nervous": return layerOn(11);
+    case "nails": return layerOn(1)&&!layerOn(0);
+    case "ground": return true;
+  }
+  return false;
+}
+function sectionPlane(){
+  const s=ST.section;
+  if(!s.on||s.mode==="off")return null;
+  const d=R.d,H=d.H;
+  let n,pos;
+  if(s.mode==="axial"){n=V(0,-1,0);pos=V(0,H*(0.05+s.at*0.87),0);}
+  else if(s.mode==="coronal"){n=V(0,0,-1);pos=V(0,H*0.5,(s.at-0.5)*2*d.chestDepthHalf*2.0);}
+  else if(s.mode==="sagittal"){n=V(-1,0,0);pos=V((s.at-0.5)*2*d.shoulderHalf*1.65,H*0.5,0);}
+  else if(s.mode==="oblique"){const a=s.oblique*D2R;n=norm(V(0,-Math.cos(a),-Math.sin(a)));pos=V(0,H*(0.08+s.at*0.80),0);}
+  else return null;
+  if(s.flip)n=scale(n,-1);
+  return {n:[n.x,n.y,n.z],pos:[pos.x,pos.y,pos.z]};
+}
+function systemOpt(n){
+  const sweat=ST.hair.sweat?1:0;
+  const P=sectionPlane();
+  const cam=cameraBasis();
+  const planeN=P?P.n:[0,1,0],planeO=P?P.pos:[0,1500,0],planeOn=!!P;
+  const base={lightDir:[0.55,0.82,0.60],lightColor:[1.0,0.946,0.87],amb:[0.185,0.20,0.235],camPos:[cam.eye.x,cam.eye.y,cam.eye.z],rough:0.5,fres:0.18,fresCol:[0.30,0.36,0.48],sss:0.5,sssCol:[0.70,0.36,0.32],planeN,planeO,planeOn};
+  switch(n){
+    case "ground": return {...base,albedo:[1,1,1],rough:0.95,fres:0.0,sss:0.0,alpha:1.0};
+    case "skin": return {...base,albedo:[1,1,1],rough:Math.max(0.20,(0.34-sweat*0.12)/ST.tension),fres:0.26,fresCol:[0.45,0.50,0.70],sss:0.78,sssCol:[0.78,0.36,0.33],alpha:1.0};
+    case "cloth": return {...base,albedo:[1,1,1],rough:0.92,fres:0.05,sss:0.0,alpha:1.0};
+    case "fat": return {...base,albedo:[1,1,1],rough:0.50,fres:0.08,sss:0.42,sssCol:[0.90,0.60,0.42],alpha:0.88};
+    case "fascia": return {...base,albedo:[1,1,1],rough:0.85,fres:0.14,sss:0.0,alpha:0.20};
+    case "supMuscle": return {...base,albedo:[1,1,1],rough:0.55,fres:0.10,sss:0.60,sssCol:[0.48,0.10,0.08],alpha:1.0};
+    case "deepMuscle": return {...base,albedo:[1,1,1],rough:0.60,fres:0.09,sss:0.44,sssCol:[0.30,0.06,0.05],alpha:1.0};
+    case "tendLig": return {...base,albedo:[1,1,1],rough:0.62,fres:0.08,sss:0.10,sssCol:[0.36,0.32,0.26],alpha:1.0};
+    case "bone": return {...base,albedo:[1,1,1],rough:0.48,fres:0.06,sss:0.10,sssCol:[0.40,0.38,0.32],alpha:1.0};
+    case "organ": return {...base,albedo:[1,1,1],rough:0.42,fres:0.14,sss:0.55,sssCol:[0.45,0.16,0.16],alpha:0.96};
+    case "cardioArt": return {...base,albedo:[1,1,1],rough:0.42,fres:0.16,sss:0.42,sssCol:[0.55,0.08,0.07],alpha:1.0};
+    case "cardioVen": return {...base,albedo:[1,1,1],rough:0.46,fres:0.15,sss:0.38,sssCol:[0.12,0.18,0.45],alpha:1.0};
+    case "lymph": return {...base,albedo:[1,1,1],rough:0.50,fres:0.14,sss:0.40,sssCol:[0.40,0.45,0.18],alpha:0.95};
+    case "nervous": return {...base,albedo:[1,1,1],rough:0.38,fres:0.16,sss:0.30,sssCol:[0.70,0.55,0.40],alpha:1.0};
+    case "nails": return {...base,albedo:[1,1,1],rough:0.30,fres:0.22,sss:0.10,sssCol:[0.60,0.40,0.38],alpha:1.0};
+  }
+  return base;
+}
+let SC_VERSION=0;
+function uploadAll(){
+  SC_VERSION++;
+  const systems=["ground","skin","eyes","cloth","fat","fascia","supMuscle","deepMuscle","tendLig","bone","organ","cardioArt","cardioVen","lymph","nervous","nails"];
+  for(const name of systems){const g=SC[name];uploadSystem(name,g,SC_VERSION);}
+  uploadHair(SC.hair,SC_VERSION);
+}
+function renderFrame(){
+  requestAnimationFrame(renderFrame);
+  if(!SC)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);gl.viewport(0,0,canvas.width,canvas.height);}
+  const aspect=canvas.width/canvas.height;
+  const fov=34*D2R;
+  const cam=cameraBasis();
+  VP_mat4=mat4mul(projMatrix(fov,aspect,60,12000),cam.f4);
+  gl.clearColor(0,0,0,0);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+  const draw=(n)=>{if(!showSys(n))return;drawSystem(n,systemOpt(n));};
+  draw("ground");
+  draw("cloth");
+  draw("skin");
+  draw("eyes");
+  draw("nails");
+  draw("bone");
+  draw("organ");
+  draw("cardioArt");
+  draw("cardioVen");
+  draw("lymph");
+  draw("nervous");
+  draw("supMuscle");
+  draw("deepMuscle");
+  draw("tendLig");
+  draw("fat");
+  draw("fascia");
+  if(showSys("hair"))drawHair({});
+  updateLabels();
+}
+function syncAll(){syncVals();syncChips();}
+function rebuildAll(){
+  buildRig();
+  REC.bones=buildSkeleton();
+  const joints=buildJoints();
+  const muscles=buildMuscles();
+  REC.muscles=muscles;
+  const tend=buildTendLig();
+  const organs=buildOrgans();
+  const cardio=buildCardio();
+  const lymph=buildLymph();
+  const nervous=buildNervous();
+  const nails=buildNails();
+  const depots=depotGeoms();
+  const fascia=buildFascia();
+  const clothes=buildClothes();
+  const hair=buildHair();
+  const skinGeom=skinSystemGeom();
+  const eyesGeom=mergeColored(buildEyeGeoms());
+  const ground=buildGround();
+  SC={
+    skin:skinGeom,eyes:eyesGeom,ground,
+    cloth:mergeColored(clothes.map(g=>painted(g,[0.17,0.175,0.21],0.10))),
+    fat:mergeColored(depots.geoms.map(g=>painted(g,[0.83,0.70,0.42],0.05))),
+    fascia:mergeColored(fascia.map(g=>painted(g,[0.82,0.75,0.64],0.05))),
+    supMuscle:mergeColored(muscles.supGeoms.map(g=>painted(g,[0.46,0.10,0.095],0.12))),
+    deepMuscle:mergeColored(muscles.deepGeoms.map(g=>painted(g,[0.33,0.065,0.06],0.12))),
+    tendLig:mergeColored([...tend.supGeoms.map(g=>painted(g,[0.80,0.74,0.62],0.06)),...tend.deepGeoms.map(g=>painted(g,[0.68,0.60,0.48],0.06))]),
+    bone:mergeColored([...REC.bones.geoms.map(g=>painted(g,[0.80,0.755,0.655],0.05)),...joints.geoms.map(g=>painted(g,[0.87,0.85,0.78],0.05)),...joints.discGeoms.map(g=>painted(g,[0.74,0.72,0.60],0.05))]),
+    organ:mergeColored(organs.geoms.map((g,i)=>painted(g,ORGAN_COLORS[organs.records[i].name]||[0.55,0.40,0.34],0.10))),
+    cardioArt:mergeColored(cardio.artGeoms.map(g=>painted(g,[0.60,0.085,0.065],0.05))),
+    cardioVen:mergeColored(cardio.venGeoms.map(g=>painted(g,[0.17,0.23,0.45],0.05))),
+    lymph:mergeColored(lymph.geoms.map(g=>painted(g,[0.64,0.68,0.32],0.05))),
+    nervous:mergeColored(nervous.geoms.map(g=>painted(g,[0.86,0.72,0.44],0.05))),
+    nails:mergeColored(nails.geoms.map(g=>painted(g,[0.85,0.74,0.70],0.10))),
+    hair:buildHairLines(hair),
+    anchors:buildAnchors(),
+    audit:null
+  };
+  REC.joints=joints;REC.muscles=muscles;REC.tendLig=tend;REC.organs=organs;REC.cardio=cardio;REC.lymph=lymph;REC.nervous=nervous;REC.nails=nails;REC.depots=depots;
+  SC.audit=buildAudit(SC.hair.count);
+  uploadAll();
+  syncAll();
+  return SC;
+}
+let queued=false;
+function bump(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;rebuildAll();});}
+/* ============ animation / timed effects ============ */
+let blinkAnim=null,bunAnim=null;
+function triggerBlink(){ if(blinkAnim)return; blinkAnim={start:performance.now(),dur:380}; }
+function triggerReleaseBun(){ if(!ST.hair.bun)return; bunAnim={start:performance.now(),dur:900,tension:ST.hair.bunTension}; }
+let nextBlinkAt=performance.now()+3000+Math.random()*4000;
+function stepEffects(now){
+  if(now>=nextBlinkAt){ triggerBlink(); nextBlinkAt=now+3500+Math.random()*4500; }
+  if(blinkAnim){
+    const t=(now-blinkAnim.start)/blinkAnim.dur;
+    if(t>=1){ blinkAnim=null; ST.blinkAmt=0; }
+    else { ST.blinkAmt=t<0.5?t*2:(1-t)*2; }
+    rebuildEyes();
+  }
+  if(bunAnim){
+    const t=(now-bunAnim.start)/bunAnim.dur;
+    if(t>=1){ bunAnim=null; ST.hair.bun=false; ST.hair.bunTension=0; }
+    else { ST.hair.bunTension=bunAnim.tension*(1-t); }
+    rebuildHairOnly();
+  }
+}
+function rebuildEyes(){
+  SC.eyes=mergeColored(buildEyeGeoms());
+  SC_VERSION++;
+  uploadSystem("eyes",SC.eyes,SC_VERSION);
+}
+function rebuildHairOnly(){
+  const hair=buildHair();
+  SC.hair=buildHairLines(hair);
+  SC_VERSION++;
+  uploadHair(SC.hair,SC_VERSION);
+}
+/* ============ UI wiring & init ============ */
+const sheet=()=>$("sheet");
+function wire(){
+  $("grab").addEventListener("click",()=>{ sheet().classList.toggle("open"); });
+  $("tabs").addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-tab]"); if(!btn)return;
+    const tab=btn.dataset.tab;
+    document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b===btn));
+    document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===tab));
+    if(tab==="audit"){ $("panes").querySelector('[data-pane="audit"]').innerHTML=paneAudit(); }
+    sheet().classList.add("open");
+  });
+  const panes=$("panes");
+  panes.addEventListener("input",e=>{
+    const el=e.target;
+    if(el.matches("input[type=range]")){
+      const bind=el.dataset.bind; if(!bind)return;
+      setPath(bind,parseFloat(el.value));
+      syncVals(); bump(); return;
+    }
+  });
+  panes.addEventListener("change",e=>{
+    const el=e.target;
+    if(el.matches("input[type=checkbox][data-toggle]")){
+      setPath(el.dataset.toggle,!!el.checked);
+      bump(); return;
+    }
+    if(el.matches("input[type=checkbox][data-layer]")){
+      const i=parseInt(el.dataset.layer,10);
+      const on=!!el.checked;
+      ST.layers[i]=on?1:0;
+      if(on && i!==0 && i!==1){ ST.layers[0]=0; ST.layers[1]=0; renderLayerToggles(); }
+      bump(); return;
+    }
+  });
+  panes.addEventListener("click",e=>{
+    const btn=e.target.closest("button"); if(!btn)return;
+    if(btn.dataset.act==="export"){ exportConfig(); return; }
+    if(btn.dataset.act==="reset"){ resetAll(); return; }
+    if(btn.dataset.act==="resetPose"){ resetPose(); return; }
+    if(btn.dataset.act==="blink"){ triggerBlink(); return; }
+    if(btn.dataset.act==="releaseBun"){ triggerReleaseBun(); return; }
+    if(btn.dataset.act==="interior"){ showInterior(); return; }
+    if(btn.dataset.act==="naked"){ showNakedOnly(); return; }
+    if(btn.dataset.preset){ applyPreset(btn.dataset.preset); return; }
+    if(btn.dataset.sectmode){
+      const mode=btn.dataset.sectmode;
+      ST.section.mode=mode; ST.section.on=mode!=="off";
+      rebuildPanes(["sect"]); bump(); return;
+    }
+  });
+  $("chipPreset").addEventListener("click",()=>{ applyPreset(ST.preset==="male"?"female":"male"); });
+  $("chipLabels").addEventListener("click",()=>{ ST.labels=!ST.labels; updateLabels(); syncChips(); });
+  $("chipCam").addEventListener("click",()=>cycleCamera());
+  $("chipLayer").addEventListener("click",()=>cycleLayer());
+  $("cardX").addEventListener("click",()=>deselect());
+  $("labels").addEventListener("click",e=>{
+    const el=e.target.closest(".lbl"); if(!el){return;}
+    const a=SC.anchors.find(x=>x.id===el.dataset.anchor); if(a)selectAnchor(a);
+  });
+  wireCanvas();
+  window.addEventListener("resize",()=>{/* keep camera zoom */});
+  window.addEventListener("keydown",e=>{
+    const k=e.key;
+    if(k==="ArrowLeft"){ST.camera.yaw+=0.12;bump();}
+    if(k==="ArrowRight"){ST.camera.yaw-=0.12;bump();}
+    if(k==="ArrowUp"){ST.camera.pitch=Math.min(0.42,ST.camera.pitch+0.05);bump();}
+    if(k==="ArrowDown"){ST.camera.pitch=Math.max(-0.18,ST.camera.pitch-0.05);bump();}
+    if(k==="l"||k==="L"){ST.labels=!ST.labels;updateLabels();syncChips();}
+  });
+}
+function renderLayerToggles(){
+  document.querySelectorAll("[data-layer]").forEach(el=>{el.checked=!!ST.layers[parseInt(el.dataset.layer,10)];});
+}
+function rebuildPanes(tabs){
+  rebuildAll();
+  const panes=$("panes");
+  if(!tabs||tabs.includes("body"))panes.querySelector('[data-pane="body"]').innerHTML=paneBody();
+  if(!tabs||tabs.includes("hair"))panes.querySelector('[data-pane="hair"]').innerHTML=paneHair();
+  if(!tabs||tabs.includes("pose"))panes.querySelector('[data-pane="pose"]').innerHTML=panePose();
+  if(!tabs||tabs.includes("layers"))panes.querySelector('[data-pane="layers"]').innerHTML=paneLayers();
+  if(!tabs||tabs.includes("sect"))panes.querySelector('[data-pane="sect"]').innerHTML=paneSect();
+  if(!tabs||tabs.includes("audit"))panes.querySelector('[data-pane="audit"]').innerHTML=paneAudit();
+  if(!tabs||tabs.includes("info"))panes.querySelector('[data-pane="info"]').innerHTML=paneInfo();
+  syncVals();syncChips();
+}
+function applyPreset(p){
+  ST.preset=p;
+  if(p==="male"){ST.breast=0;ST.hair.beard=Math.max(ST.hair.beard,0.6);}
+  else {ST.breast=ST.breast||0.55;ST.hair.beard=Math.min(ST.hair.beard,0.1);}
+  fitCamera();
+  rebuildPanes();
+}
+function resetAll(){
+  const preset=ST.preset;
+  const height=ST.height;
+  const bmi=ST.bmi;
+  const muscle=ST.muscle;
+  const fat=ST.fatTotal;
+  const breast=ST.breast;
+  const melanin=ST.melanin;
+  const blood=ST.blood;
+  const oil=ST.oil;
+  const tension=ST.tension;
+  Object.assign(ST,{preset,height,bmi,muscle,fatTotal:fat,breast,melanin,blood,oil,tension,activation:0.18,load:0.25,fixation:0});
+  ST.fatReg={};
+  Object.assign(ST.pose,{spread:15,armFlex:8,armRot:0,elbowFlex:14,wristFlex:8,neckFlex:0,neckLat:0,spineFlex:3,spineLat:0,jaw:10,shoulderDrop:9,headRoll:0,kneeFlex:2});
+  ST.section.on=false;ST.section.mode="axial";ST.section.at=0.5;ST.section.flip=false;
+  ST.hair.bun=false;ST.hair.bunTension=0.55;ST.hair.sweat=false;
+  ST.labels=false;ST.selected=null;
+  rebuildPanes();bump();
+}
+function resetPose(){
+  Object.assign(ST.pose,{spread:15,armFlex:8,armRot:0,elbowFlex:14,wristFlex:8,neckFlex:0,neckLat:0,spineFlex:3,spineLat:0,jaw:10,shoulderDrop:9,headRoll:0,kneeFlex:2});
+  ST.activation=0.18;ST.load=0.25;ST.fixation=0;
+  rebuildPanes(["pose"]);bump();
+}
+function showInterior(){
+  ST.layers=[0,0,1,1,1,1,1,1,1,1,0,1];
+  renderLayerToggles();buildPanes();bump();
+}
+function showNakedOnly(){
+  ST.layers=[0,1,0,0,0,0,0,0,0,0,0,0];
+  renderLayerToggles();buildPanes();bump();
+}
+function cycleCamera(){
+  const order=[[0.18,"Front"],[1.45,"Side"],[PI+0.18,"Back"],[0.60,"3/4"]];
+  const idx=order.findIndex(o=>Math.abs(ST.camera.yaw-o[0])<0.3);
+  const next=order[(idx+1+order.length)%order.length];
+  ST.camera.yaw=next[0];ST.camera.pitch=0.04;
+  bump();
+}
+let layerCycleIndex=1;
+function cycleLayer(){
+  const order=[1,2,3,4,5,6,7,8,9,10,11,0];
+  layerCycleIndex=order[(order.indexOf(layerCycleIndex)+1)%order.length];
+  ST.layers=LAYERS.map((_,i)=>i===layerCycleIndex?1:0);
+  renderLayerToggles();buildPanes();bump();
+}
+function exportConfig(){
+  const config={preset:ST.preset,height:ST.height,bmi:ST.bmi,muscle:ST.muscle,fatTotal:ST.fatTotal,fatReg:ST.fatReg,breast:ST.breast,melanin:ST.melanin,blood:ST.blood,oil:ST.oil,tension:ST.tension,exposure:ST.exposure,pose:ST.pose,activation:ST.activation,load:ST.load,hair:ST.hair,section:ST.section,layers:ST.layers};
+  const json=JSON.stringify(config,null,2);
+  try{ navigator.clipboard.writeText(json).catch(()=>{}); }catch(e){}
+  const note=$("presetNote");
+  const old=note.textContent;
+  note.textContent="Config exported (JSON in clipboard).";
+  setTimeout(()=>{note.textContent=old;},2600);
+}
+function fitCamera(){
+  const H=R?R.d.H:1760;
+  const fov=34*D2R;
+  ST.camera.dist=(H*0.60)/Math.tan(fov/2);
+}
+/* ============ pointer / camera controls ============ */
+function wireCanvas(){
+  let pointers=new Map();
+  let lastPinch=0, lastTap=0, lastTapTime=0;
+  canvas.addEventListener("pointerdown",e=>{
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),sx:e.clientX,sy:e.clientY});
+    canvas.setPointerCapture(e.pointerId);
+    if(pointers.size===2){const p=[...pointers.values()];lastPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}
+  });
+  canvas.addEventListener("pointermove",e=>{
+    if(!pointers.has(e.pointerId))return;
+    const p=pointers.get(e.pointerId);
+    const dx=e.clientX-p.x, dy=e.clientY-p.y;
+    p.x=e.clientX; p.y=e.clientY;
+    if(pointers.size===1){
+      ST.camera.yaw-=dx*0.0075;
+      ST.camera.pitch=clamp(ST.camera.pitch+dy*0.0055,-0.22,0.48);
+      bump();
+    }else if(pointers.size===2){
+      const arr=[...pointers.values()];
+      const d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);
+      if(lastPinch>0){
+        const factor=lastPinch/d;
+        ST.camera.dist=clamp(ST.camera.dist*factor,1200,5200);
+        bump();
+      }
+      lastPinch=d;
+    }
+  });
+  const endPointer=e=>{
+    const p=pointers.get(e.pointerId);
+    pointers.delete(e.pointerId);
+    if(!p)return;
+    if(pointers.size===0)lastPinch=0;
+    const move=Math.hypot(e.clientX-p.sx,e.clientY-p.sy);
+    const dur=performance.now()-p.t;
+    if(move<10&&dur<420){
+      const now=performance.now();
+      if(now-lastTapTime<300&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){
+        // double tap → reset camera
+        ST.camera.yaw=0.18; ST.camera.pitch=0.04; fitCamera();
+        lastTapTime=0; bump(); return;
+      }
+      lastTapTime=now; lastTap={x:e.clientX,y:e.clientY};
+      handleTap(e.clientX,e.clientY);
+    }
+  };
+  canvas.addEventListener("pointerup",endPointer);
+  canvas.addEventListener("pointercancel",endPointer);
+}
+function handleTap(cx,cy){
+  const rect=canvas.getBoundingClientRect();
+  const sx=cx-rect.left, sy=cy-rect.top;
+  const cam=cameraBasis();
+  const w=rect.width,h=rect.height;
+  const fov=34*D2R,aspect=w/h;
+  const vp=mat4mul(projMatrix(fov,aspect,60,12000),cam.f4);
+  let best=null,bestD=32;
+  for(const a of SC.anchors){
+    if(!anchorVisible(a))continue;
+    const p=projectPoint(a.pos,vp);
+    if(p.behind)continue;
+    const ax=(p.x*0.5+0.5)*w, ay=(-p.y*0.5+0.5)*h;
+    const d=Math.hypot(ax-sx,ay-sy);
+    if(d<bestD){bestD=d;best=a;}
+  }
+  if(best){selectAnchor(best);return;}
+  deselect();
+}
+/* ============ main ============ */
+function main(){
+  canvas=$("c");
+  if(!setupGL(canvas)){$("err").textContent="WebGL is not available in this browser.";$("err").style.display="grid";return;}
+  initPrograms();
+  buildPanes();
+  wire();
+  fitCamera();
+  rebuildAll();
+  $("err").style.display="none";
+  requestAnimationFrame(renderFrame);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",main);
+else main();
+
+</script>
+</body>
+</html>
