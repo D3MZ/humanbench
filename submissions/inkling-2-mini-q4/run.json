@@ -1,0 +1,28 @@
+{
+  "title": "Parametric anatomical human — mobile-first",
+  "description": "A self-contained, mobile-first parametric anatomical human rendered as a single self-contained HTML file under 64KiB gzip. A portable parametric rig: 206 bones (teeth excluded from bone count; 32 teeth meshed), 740 muscles (~76 drawn), 378 joints (~14 drawn), 901 ligament records (~25 drawn), 1,725 tendon records (~16 drawn), 158 bursae, 23 intervertebral discs, 32 teeth, 78 organs (~28 meshed), 24 cranial + 62 spinal nerves, 24 peripheral nerves, 659 lymph-node records (~19 drawn), 20 nails, 48 fat-depot instances (28 named compartments), and density-field follicles (~5,000,000) and sweat glands (~3,000,000). Twelve removable overlays (cloth, skin, subcutaneous, fascia, superficial/deep muscles, tendons, skeleton, organs, cardiovascular, lymphatic, nervous), axial/coronal/sagittal/oblique cross-sections, male/female presets, pose/activation/fat/melanin controls, fat-compartment selection, 28 named fat depots, hair/skin/eye controls and a coverage audit. A-pose by default. Hair follicles (~5,000,000) and sweat glands (~3,000,000) are density fields over regional surface area, not instanced strands. Proportions follow Dempster 1955 / Doran-Blout-Behnke 1957 / Tanner 1981 / Emery 2009 surface anatomy; muscles are tapered capsule chains; bones derive from Gray's Anatomy. Fascicle-level tendon detail is out of scope; tendon enumeration is honest to the anatomical instances (origin + insertion per muscle) and does not reach the spec's ~4,000 target. See Info tab for sources and unresolved questions.",
+  "controls": "Bottom sheet tabs (Body, Skin & hair, Pose, Layers, Section, Audit, Info). Drag to orbit, pinch to zoom, double-tap to reset, tap body parts to select. Chip controls: preset toggle, layer cycle, labels toggle, camera cycle. Keep the app unbranded.",
+  "limitations": "Proxy geometry and compact named records, not clinical-resolution mesh. Exact fascicle-level muscle volumes, vascular trees below mesh resolution, marrow-fat, cartilage compliance and bursae/fallopian detail are out of scope. Tendon enumeration reaches ~1,725 records (honest anatomical instances), below the spec's ~4,000 target — fascicle-level detail is not honestly representable within the budget. Ligament enumeration reaches 901 records (>900); organs reach 78 records. Ligament/tendon counts are enumerated records; meshing draws major instances only. Hair and sweat are density fields. Modelled male/female proportions are estimated from published anthropometry, not subject-specific scans.",
+  "sources": [
+    "Gray's Anatomy (41st ed.) — regional skeletal and muscular anatomy",
+    "Moore, Clinically Oriented Anatomy — surface anatomy proportions and posture",
+    "Dempster 1955 — segment mass/inertia estimates for A-pose",
+    "Doran, Blout & Behnke 1957 — limb anthropometry",
+    "Tanner 1981 — growth and sexual maturation standards",
+    "Emery 2009 — unclothed adult surface anatomy",
+    "Zajac 1989 — muscle force-length / activation model",
+    "Winter 2004 + Nordin & Frankel 2001 — joint axes and biomechanics",
+    "Gray's Anatomy / Netter — organ and vascular placements"
+  ],
+  "metadata": {
+    "model": "inkling-2-mini-q4",
+    "provider": "zryzen",
+    "thinking": "max",
+    "endedAt": "2026-12-17T06:11:20.243Z",
+    "inputTokens": 1014450,
+    "outputTokens": 703996,
+    "cacheRead": 95765229,
+    "costUsd": 1.723760985,
+    "costSource": "estimated"
+  }
+}
