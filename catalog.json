@@ -1,5 +1,25 @@
 [
   {
+    "id": "8b3113bb7c512ab56416401f",
+    "title": "Parametric anatomical human — mobile-first",
+    "preview": "preview.png",
+    "htmlBytes": 182801,
+    "gzipBytes": 45160,
+    "model": "inkling-2-mini-q4",
+    "provider": "zryzen",
+    "thinking": "max",
+    "costUsd": 1.723760985,
+    "costSource": "estimated",
+    "endedAt": "2026-12-17T06:11:20.243Z",
+    "durationMs": 9576931,
+    "inputTokens": 1014450,
+    "outputTokens": 703996,
+    "cacheRead": 95765229,
+    "cacheWrite": 0,
+    "events": 1466,
+    "turns": 734
+  },
+  {
     "id": "614e24aafd944a559631a487",
     "title": "Human body — compressed parametric anatomical model",
     "preview": "preview.png",

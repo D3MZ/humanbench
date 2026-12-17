@@ -1,0 +1,19 @@
+{
+  "id": "8b3113bb7c512ab56416401f",
+  "title": "Parametric anatomical human — mobile-first",
+  "description": "A self-contained, mobile-first parametric anatomical human rendered as a single self-contained HTML file under 64KiB gzip. A portable parametric rig: 206 bones (teeth excluded from bone count; 32 teeth meshed), 740 muscles (~76 drawn), 378 joints (~14 drawn), 901 ligament records (~25 drawn), 1,725 tendon records (~16 drawn), 158 bursae, 23 intervertebral discs, 32 teeth, 78 organs (~28 meshed), 24 cranial + 62 spinal nerves, 24 peripheral nerves, 659 lymph-node records (~19 drawn), 20 nails, 48 fat-depot instances (28 named compartments), and density-field follicles (~5,000,000) and sweat glands (~3,000,000). Twelve removable overlays (cloth, skin, subcutaneous, fascia, superficial/deep muscles, tendons, skeleton, organs, cardiovascular, lymphatic, nervous), axial/coronal/sagittal/oblique cross-sections, male/female presets, pose/activation/fat/melanin controls, fat-compartment selection, 28 named fat depots, hair/skin/eye controls and a coverage audit. A-pose by default. Hair follicles (~5,000,000) and sweat glands (~3,000,000) are density fields over regional surface area, not instanced strands. Proportions follow Dempster 1955 / Doran-Blout-Behnke 1957 / Tanner 1981 / Emery 2009 surface anatomy; muscles are tapered capsule chains; bones derive from Gray's Anatomy. Fascicle-level tendon detail is out of scope; tendon enumeration is honest to the anatomical instances (origin + insertion per muscle) and does not reach the spec's ~4,000 target. See Info tab for sources and unresolved questions.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "inkling-2-mini-q4",
+    "provider": "zryzen",
+    "thinking": "max",
+    "costUsd": 1.723760985,
+    "endedAt": "2026-12-17T06:11:20.243Z",
+    "inputTokens": 1014450,
+    "outputTokens": 703996,
+    "cacheRead": 95765229
+  }
+}
