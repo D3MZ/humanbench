@@ -1,0 +1,16 @@
+{
+  "id": "7dd7122ad9bf240f04fdf988",
+  "title": "Skeletal study — unfinished",
+  "description": "Bonsai 2 27B generated the rig, skeleton and partial muscle geometry. GPT-6.3 Astra adapted the diagnostic geometry fixes and added a canvas viewer to show the unfinished result. Left: skeleton. Right: skeleton with muscle geometry.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "bonsai2-27b + gpt-6.3-astra",
+    "provider": "zryzen + openai",
+    "thinking": "mixed",
+    "costUsd": 0.3993127999999999,
+    "endedAt": "2026-12-17T16:33:07.606Z"
+  }
+}
