@@ -57,7 +57,11 @@ export class PreviewRenderer {
         'style="border:0;display:block;width:100vw;height:100vh"></iframe>',
       );
       const frame = page.locator('iframe');
-      await frame.evaluate((element, source) => { element.srcdoc = source; }, document(html));
+      await frame.evaluate(async (element, source) => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        element.getBoundingClientRect();
+        element.srcdoc = source;
+      }, document(html));
       const deadline = Date.now() + 30_000;
       let child;
       while (Date.now() < deadline) {

@@ -228,7 +228,7 @@ function traceView(run, events) {
   input.oninput();
 }
 
-function player(run, html) {
+async function player(run, html) {
   const frame = element('iframe');
   frame.title = run.title;
   frame.setAttribute('sandbox', 'allow-scripts');
@@ -236,8 +236,14 @@ function player(run, html) {
   // The opaque-origin frame has no access to the gallery, storage or popups.
   // Put the policy before any code, including submissions with no <head>.
   const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; worker-src blob:";
-  frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${policy}">${html.replace(/^\s*<!doctype html>/i, '')}`;
+  // Let the dialog lay out the frame before its document boots. Entries
+  // commonly size their canvas from clientWidth/innerWidth on first render;
+  // a frame attached in the same task can report 0×0 and stay blank.
   panel.replaceChildren(frame);
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  if (!frame.isConnected) return;
+  frame.getBoundingClientRect();
+  frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${policy}">${html.replace(/^\s*<!doctype html>/i, '')}`;
 }
 
 let pending;
@@ -267,7 +273,7 @@ async function route() {
   const [file, render] = { play: ['entry.txt', player], details: ['run.json', details], trace: ['trace.json', traceView] }[view];
   try {
     const data = await load(root(run) + file, signal);
-    if (!signal.aborted) render(run, data);
+    if (!signal.aborted) await render(run, data);
   } catch {
     if (signal.aborted) return;
     const retry = element('button', 'Try again');
