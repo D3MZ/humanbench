@@ -1,5 +1,25 @@
 [
   {
+    "id": "331fb715d85749a91dbbc536",
+    "title": "Parametric human anatomy in twelve layers",
+    "preview": "preview.png",
+    "htmlBytes": 84668,
+    "gzipBytes": 63135,
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "openai + openrouter",
+    "thinking": "max",
+    "costUsd": 1.3264294328400021,
+    "costSource": "trace",
+    "endedAt": "2026-12-19T06:18:15.963Z",
+    "durationMs": 25159190,
+    "inputTokens": 2368518,
+    "outputTokens": 1005159,
+    "cacheRead": 213027712,
+    "cacheWrite": 0,
+    "events": 2113,
+    "turns": 1018
+  },
+  {
     "id": "7dd7122ad9bf240f04fdf988",
     "title": "Skeletal study — unfinished",
     "preview": "preview.png",
