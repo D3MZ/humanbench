@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { stageSubmission } from '../submission.mjs';
 
-test('only the four new regular files from the expected PR are eligible', t => {
+test('only the three new regular files from the expected PR are eligible', t => {
   const repo = mkdtempSync(join(tmpdir(), 'submission-'));
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.org',
@@ -19,13 +19,13 @@ test('only the four new regular files from the expected PR are eligible', t => {
   const base = commit();
   const dir = join(repo, 'submissions', 'Human study #2 🐈');
   mkdirSync(dir, { recursive: true });
-  for (const file of ['index.html', 'preview.png', 'run.json', 'trace.json']) writeFileSync(join(dir, file), file);
+  for (const file of ['index.html', 'run.json', 'trace.json']) writeFileSync(join(dir, file), file);
   const head = commit(base);
   const merge = commit(base, head);
   const stage = (revision, sha = head) => stageSubmission(repo, revision, sha, join(repo, 'out'));
   assert.throws(() => stage(merge, base), /head/i);
   writeFileSync(join(repo, 'build.mjs'), '');
-  assert.throws(() => stage(commit(base, head)), /four/i);
+  assert.throws(() => stage(commit(base, head)), /three/i);
   rmSync(join(repo, 'build.mjs'));
   rmSync(join(dir, 'trace.json'));
   symlinkSync('run.json', join(dir, 'trace.json'));

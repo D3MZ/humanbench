@@ -7,6 +7,19 @@ import test from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { submissionId, bundle, LIMIT, measure, build, publicTrace, summarize } from '../build.mjs';
 
+// Only the PNG header is needed by the bundler; production previews come from
+// the Playwright renderer at a fixed 432×768 phone viewport.
+function previewPng(tag = 0, width = 432, height = 768) {
+  const png = Buffer.alloc(33);
+  Buffer.from('89504e470d0a1a0a', 'hex').copy(png, 0);
+  png.writeUInt32BE(13, 8);
+  png.write('IHDR', 12, 'ascii');
+  png.writeUInt32BE(width, 16);
+  png.writeUInt32BE(height, 20);
+  png[32] = tag;
+  return png;
+}
+
 const log = [
   { type: 'session', cwd: 'private' },
   { type: 'model_change', modelId: 'example', provider: 'test' },
@@ -95,36 +108,44 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   writeFileSync(join(dir, 'run.json'), readFileSync('docs/example.json'));
   writeFileSync(join(dir, 'index.html'), '<html>hello</html>');
   writeFileSync(join(dir, 'trace.json'), JSON.stringify(publicTrace(log)));
-  writeFileSync(join(dir, 'preview.webp'), Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64'));
-  build(src, site);
+  const image = previewPng(1);
+  build(src, site, {}, {}, new Map([['Human Study #1 🐈', image]]));
   const page = readFileSync(join(site, 'index.html'), 'utf8');
   assert.equal(page.match(/<table>/g)?.length, 4);
   assert.doesNotMatch(page, /<textarea|id="edit"|id="reset"|class="details"/);
   const row = JSON.parse(readFileSync(join(site, 'catalog.json'))).find(r => r.title === 'Human study');
   assert.equal(row.costUsd, 0.45);
   assert.equal(row.thinking, 'high');
+  assert.equal(row.preview, 'preview.png');
   const out = join(site, 'runs', row.id);
   assert.equal(JSON.parse(readFileSync(join(out, 'run.json'))).metadata.thinking, row.thinking);
-  assert.deepEqual(readdirSync(out).sort(), ['entry.txt', 'preview.webp', 'run.json', 'trace.json']);
+  assert.deepEqual(readdirSync(out).sort(), ['entry.txt', 'preview.png', 'run.json', 'trace.json']);
   assert.equal(readFileSync(join(out, 'entry.txt'), 'utf8'), '<html>hello</html>');
+  assert.deepEqual(readFileSync(join(out, 'preview.png')), image);
   const revision = { [row.id]: 'unchanged' };
   const original = readFileSync(join(dir, 'run.json'));
   rmSync(join(dir, 'run.json'));
   assert.deepEqual(build(src, site, revision, revision), [row]);
-  assert.throws(() => build(src, site, revision, { [row.id]: 'changed' }), /four submission files|ENOENT/);
+  assert.throws(() => build(src, site, revision, { [row.id]: 'changed' }), /Missing rendered preview/);
+  assert.throws(() => build(src, site, revision, { [row.id]: 'changed' },
+    new Map([['Human Study #1 🐈', image]])), /ENOENT/);
   writeFileSync(join(dir, 'run.json'), original);
-  const retry = () => build(src, join(root, 'retry'));
+  const refreshed = previewPng(2);
+  build(src, site, revision, revision, new Map([['Human Study #1 🐈', refreshed]]));
+  assert.deepEqual(readFileSync(join(out, 'preview.png')), refreshed);
+  assert.throws(() => build(src, join(root, 'bad'), {}, {}, new Map([['Human Study #1 🐈', previewPng(0, 900, 900)]])), /432×768/);
+  const retry = () => build(src, join(root, 'retry'), {}, {}, new Map([['Human Study #1 🐈', image]]));
   const trace = join(dir, 'trace.json');
   const clean = readFileSync(trace, 'utf8');
   const manifest = join(dir, 'run.json');
   const entry = JSON.parse(readFileSync(manifest));
   writeFileSync(trace, JSON.stringify([{ role: 'user', content: 'Build' }, { role: 'assistant', content: 'Done' }]));
-  const { summary } = bundle(manifest);
+  const { summary } = bundle(manifest, image);
   assert.equal(summary.thinking, 'max');
   assert.equal(summary.costSource, 'estimated');
   assert.equal(summary.costUsd, entry.metadata.costUsd);
   writeFileSync(manifest, JSON.stringify({ ...entry, metadata: { ...entry.metadata, thinking: 'xhigh', maxThinking: 'XHigh' } }));
-  const native = bundle(manifest);
+  const native = bundle(manifest, image);
   assert.equal(native.summary.thinking, 'xhigh');
   assert.equal(native.summary.maxThinking, 'xhigh');
   assert.equal(JSON.parse(native.files.get('run.json')).metadata.maxThinking, 'xhigh');
@@ -136,6 +157,10 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   writeFileSync(trace, clean);
   writeFileSync(join(dir, 'index.html'), '<html>ghp_' + 'a'.repeat(35));
   assert.throws(retry, /credentials/);
+  writeFileSync(join(dir, 'index.html'), '<html>hello</html>');
+  writeFileSync(join(dir, 'preview.png'), image);
+  assert.throws(retry, /three submission files/);
+  rmSync(join(dir, 'preview.png'));
   writeFileSync(join(dir, 'extra'), 'oops');
   assert.throws(retry, /files/);
 });

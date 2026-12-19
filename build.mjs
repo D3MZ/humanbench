@@ -239,12 +239,28 @@ export function measure(bytes) {
   return { htmlBytes: bytes.length, gzipBytes };
 }
 
-function previewName(bytes) {
-  const ext = bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' ? 'png' :
-    bytes.subarray(0, 3).toString('hex') === 'ffd8ff' ? 'jpg' :
-    bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP' ? 'webp' : null;
-  check(ext && bytes.length > 24, 'Expected a PNG, JPEG or WebP preview');
-  return `preview.${ext}`;
+export const PREVIEW = Object.freeze({ width: 432, height: 768, name: 'preview.png' });
+
+function checkPreview(bytes) {
+  check(Buffer.isBuffer(bytes) && bytes.length > 24 && bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a',
+    'Expected a PNG preview rendered by CI');
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  check(width === PREVIEW.width && height === PREVIEW.height,
+    `Preview must be ${PREVIEW.width}×${PREVIEW.height}, got ${width}×${height}`);
+  return PREVIEW.name;
+}
+
+function refreshPreview(directory, image) {
+  const preview = checkPreview(image);
+  for (const name of readdirSync(directory)) {
+    if (/^preview\.(?:png|webp|jpg)$/.test(name) && name !== preview) rmSync(join(directory, name));
+  }
+  writeFileSync(join(directory, preview), image);
+  const manifest = join(directory, 'run.json');
+  const run = JSON.parse(readFileSync(manifest, 'utf8'));
+  if (run.preview !== preview) writeFileSync(manifest, json({ ...run, preview }));
+  return preview;
 }
 
 function read(path) {
@@ -258,7 +274,7 @@ export function submissionId(folder) {
 
 // A bundle is the exact set of files that will be public. All paths are relative
 // to the manifest. Only these named artifacts, never a whole directory, are sent.
-export function bundle(path) {
+export function bundle(path, image) {
   const safe = (name, bytes) => {
     check(!/(?:github_pat_|gh[pousr]_|sk-(?:proj-)?|Bearer )[A-Za-z0-9_.-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(bytes.toString()),
       `Possible credentials in ${name}. Redact them before publication.`);
@@ -266,11 +282,10 @@ export function bundle(path) {
   };
   const data = clean(JSON.parse(safe('run.json', read(path))));
   const names = readdirSync(dirname(path)).sort();
-  check(names.length === 4 && names[0] === 'index.html' && /^preview\.(png|webp|jpg)$/.test(names[1]) &&
-    names[2] === 'run.json' && names[3] === 'trace.json', 'Expected exactly four submission files');
+  check(names.length === 3 && names[0] === 'index.html' && names[1] === 'run.json' && names[2] === 'trace.json',
+    'Expected exactly three submission files');
   data.entry = names[0];
-  data.preview = names[1];
-  data.trace = names[3];
+  data.trace = names[2];
   const id = submissionId(basename(dirname(path)));
   const title = label(data.title, 'title');
   const description = label(data.description, 'description');
@@ -278,9 +293,7 @@ export function bundle(path) {
   // Serve untrusted HTML as plain text. Only the sandboxed viewer executes it.
   const html = safe(data.entry, get(data.entry));
   const size = measure(html);
-  const image = get(data.preview);
-  const preview = previewName(image);
-  check(preview === data.preview, 'Preview extension does not match its contents');
+  const preview = checkPreview(image);
   const trace = publicTrace(safe(data.trace, get(data.trace)).toString('utf8'), data.metadata?.prompt);
   const metadata = {};
   if (Object.hasOwn(data.metadata ?? {}, 'costSource')) {
@@ -321,7 +334,7 @@ export function revisions(ref) {
   }));
 }
 
-export function build(source, site, previous = {}, current = {}) {
+export function build(source, site, previous = {}, current = {}, previews = new Map()) {
   mkdirSync(site, { recursive: true });
   const indexPath = join(site, 'catalog.json');
   const published = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath)) : [];
@@ -329,13 +342,20 @@ export function build(source, site, previous = {}, current = {}) {
   const catalog = published.filter(row => !Object.hasOwn(previous, row.id));
   const runs = [];
   for (const item of readdirSync(source, { withFileTypes: true })) {
+    if (item.name === '.DS_Store') continue;
     check(item.isDirectory(), 'Expected only submission directories');
     const id = submissionId(item.name);
-    if (current[id] && previous[id] === current[id] && saved.has(id)) {
-      catalog.push(saved.get(id));
+    const directory = join(site, 'runs', id);
+    if (current[id] && previous[id] === current[id] && saved.has(id) && existsSync(join(directory, 'run.json'))) {
+      const row = { ...saved.get(id) };
+      const image = previews.get(item.name);
+      if (image) row.preview = refreshPreview(directory, image);
+      catalog.push(row);
       continue;
     }
-    const run = bundle(join(source, item.name, 'run.json'));
+    const image = previews.get(item.name);
+    check(image, `Missing rendered preview for ${item.name}`);
+    const run = bundle(join(source, item.name, 'run.json'), image);
     catalog.push(run.summary);
     runs.push(run);
   }
@@ -371,7 +391,41 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const previous = JSON.parse(readFileSync(join(site, 'trees.json')));
   const current = revisions('HEAD');
-  build('submissions', site, previous, current);
+  const published = existsSync(join(site, 'catalog.json')) ? JSON.parse(readFileSync(join(site, 'catalog.json'))) : [];
+  const saved = new Map(published.map(row => [row.id, row]));
+  const pending = [];
+  for (const item of readdirSync('submissions', { withFileTypes: true })) {
+    if (item.name === '.DS_Store') continue;
+    if (!item.isDirectory()) continue;
+    const id = submissionId(item.name);
+    const directory = join(site, 'runs', id);
+    let reusable = current[id] && previous[id] === current[id] && saved.has(id) &&
+      saved.get(id).preview === PREVIEW.name && existsSync(join(directory, 'run.json')) &&
+      existsSync(join(directory, PREVIEW.name));
+    if (reusable) {
+      try {
+        checkPreview(readFileSync(join(directory, PREVIEW.name)));
+      } catch {
+        reusable = false;
+      }
+    }
+    if (!reusable) pending.push(item.name);
+  }
+  const previews = new Map();
+  if (pending.length) {
+    const { PreviewRenderer } = await import('./render.mjs');
+    const renderer = await PreviewRenderer.open();
+    try {
+      for (const name of pending) {
+        const entry = join('submissions', name, 'index.html');
+        check(existsSync(entry), `Missing index.html in submissions/${name}`);
+        previews.set(name, await renderer.render(readFileSync(entry, 'utf8')));
+      }
+    } finally {
+      await renderer.close();
+    }
+  }
+  build('submissions', site, previous, current, previews);
   writeFileSync(join(site, 'trees.json'), json(current));
 }
 

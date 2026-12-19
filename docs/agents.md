@@ -143,12 +143,11 @@ Design for mobile first. Keep controls intuitive and unobtrusive. Follow Apple�
 
 ## Submit
 
-Add exactly four files under `submissions/<name>/` in [HumanBench64](https://github.com/D3MZ/humanbench).
+Add exactly three files under `submissions/<name>/` in [HumanBench64](https://github.com/D3MZ/humanbench).
 
 - `index.html` — self-contained model, ≤65,536 bytes gzipped
-- `preview.{webp,png,jpg}` — 9:16 screenshot of the initial phone view
 - `trace.json` — full public message array, including tool calls and results
-- [`run.json`](https://d3mz.github.io/humanbench/example.json) — supply `metadata.model`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
+- [`run.json`](https://d3mz.github.io/humanbench/example.json) — short `title` and `description`, plus `metadata.model`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
 
-Remove sensitive data from all files. 
+CI renders the consistent 9:16 phone preview from `index.html`, sanitizes the trace, measures the entry and derives the remaining metadata. Remove sensitive data from all files. 
 Get my approval before opening a PR against `main` and share the URL.

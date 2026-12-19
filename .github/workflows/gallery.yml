@@ -39,6 +39,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts
+      - name: Install Chromium for CI-rendered previews
+        run: npx playwright-core install --with-deps chromium --only-shell
       - run: git fetch --depth=1 origin refs/heads/gallery-data:refs/remotes/origin/gallery-data
       - name: Strip private submission data before caching or publishing
         run: |
@@ -53,7 +55,7 @@ jobs:
       - name: Save prepared entries for subsequent releases
         working-directory: _site
         run: |
-          git add -f -- catalog.json runs trees.json
+          git add -f -A -- catalog.json runs trees.json
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish entries from $(git -C .. rev-parse HEAD)"
             git push origin HEAD:refs/heads/gallery-data

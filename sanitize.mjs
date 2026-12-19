@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
-import { bundle } from './build.mjs';
+import { publicTrace } from './build.mjs';
 import { clean } from './privacy.mjs';
 
 // Use the same observable event allowlist as the gallery. Never execute entries.
@@ -17,14 +17,13 @@ for (const dir of readdirSync('submissions', { withFileTypes: true })) {
   const run = readFileSync(path, 'utf8');
   const data = JSON.parse(run);
   const sanitized = clean(data);
-  const { files } = bundle(path);
   if (JSON.stringify(data) !== JSON.stringify(sanitized)) {
     if (!check) writeFileSync(path, JSON.stringify(sanitized, null, 2) + '\n');
     changed++;
   }
   const trace = join(folder, 'trace.json');
   const original = readFileSync(trace, 'utf8');
-  const output = files.get('trace.json').toString();
+  const output = JSON.stringify(publicTrace(original, data.metadata?.prompt), null, 2) + '\n';
   if (original !== output && original !== JSON.stringify(JSON.parse(output))) {
     if (!check) writeFileSync(trace, output);
     changed++;

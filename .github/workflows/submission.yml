@@ -45,6 +45,8 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm ci --ignore-scripts
+      - name: Install Chromium for the CI-rendered preview
+        run: npx playwright-core install --with-deps chromium --only-shell
       - name: Validate only the proposed submission
         env:
           PR: ${{ needs.identify.outputs.number }}
@@ -74,7 +76,7 @@ jobs:
           current=$(gh api "$endpoint")
           if ! jq -e --arg sha "$HEAD_SHA" '
             .state == "open" and .draft == false and .base.ref == "main" and
-            .head.sha == $sha and .changed_files == 4
+            .head.sha == $sha and .changed_files == 3
           ' <<< "$current" > /dev/null; then
             echo 'PR changed or no longer eligible; leaving it alone.'
             exit 0
