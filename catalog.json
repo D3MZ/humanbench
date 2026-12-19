@@ -342,7 +342,7 @@
   {
     "id": "c9e51236a1a44175013603e9",
     "title": "Human Anatomy",
-    "preview": "preview.webp",
+    "preview": "preview.png",
     "htmlBytes": 86332,
     "gzipBytes": 65112,
     "model": "gpt-6.2-sol",
