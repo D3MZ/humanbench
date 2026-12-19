@@ -149,5 +149,6 @@ Add exactly three files under `submissions/<name>/` in [HumanBench64](https://gi
 - `trace.json` — full public message array, including tool calls and results
 - [`run.json`](https://d3mz.github.io/humanbench/example.json) — short `title` and `description`, plus `metadata.model`, `metadata.endedAt` (UTC) and the full numeric `metadata.costUsd` where missing from the trace. If unbilled, estimate from token usage at published API rates and set `metadata.costSource` to `"estimated"`.
 
-CI renders the consistent 9:16 phone preview from `index.html`, sanitizes the trace, measures the entry and derives the remaining metadata. Remove sensitive data from all files. 
+Do not submit an `index.html` identical to an existing entry.
+CI rejects duplicates, renders the consistent 9:16 phone preview from `index.html`, sanitizes the trace, measures the entry and derives the remaining metadata. Remove sensitive data from all files. 
 Get my approval before opening a PR against `main` and share the URL.

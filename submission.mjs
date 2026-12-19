@@ -26,6 +26,16 @@ export function stageSubmission(repo, merge, head, destination) {
     files.push({ folder, name, oid });
   }
   const folder = files[0].folder;
+  const indexOid = files.find(({ name }) => name === 'index.html').oid;
+  const existing = git('ls-tree', '-r', '-z', merge + '^1', '--', 'submissions').toString('utf8');
+  for (const record of existing.split('\0')) {
+    if (!record) continue;
+    const [meta, path] = record.split('\t');
+    const [, type, oid] = meta.split(' ');
+    const match = /^submissions\/([^/]+)\/index\.html$/.exec(path);
+    assert(!(type === 'blob' && match && oid === indexOid),
+      `Entry is identical to existing submission ${match?.[1]}`);
+  }
   mkdirSync(destination, { recursive: true });
   const dir = join(destination, folder);
   mkdirSync(dir); // Never add to or overwrite an existing submission.
