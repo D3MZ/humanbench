@@ -41,8 +41,9 @@ h1 { gap: .6rem; font-size: 1.45rem; letter-spacing: -.05em; }
 
 #status { padding: 2.5rem 1rem; color: var(--muted); text-align: center; }
 #more { margin: 2rem auto 0; display: flex; }
-#gallery { display: flex; flex-wrap: wrap; align-items: start; gap: 1rem; }
-.submission { flex: 1 1 0; min-width: min(100%, 20rem); container-type: inline-size; color: white; border-radius: .85rem; }
+#gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: 1rem; }
+.submission { min-width: 0; container-type: inline-size; color: white; border-radius: .85rem; }
+.submission:only-child { grid-column: 1 / -1; }
 .preview { position: relative; border-radius: inherit; overflow: hidden; background: #102022; }
 .preview img { display: block; width: 100%; aspect-ratio: auto 9 / 16; object-fit: contain; max-height: max(24rem, 75svh); }
 .submission:only-child img { aspect-ratio: auto 16 / 9; max-height: none; }

@@ -88,7 +88,6 @@ function card(run) {
   const find = name => item.querySelector(name);
   item.href = `#play/${run.id}`;
   const image = find('img');
-  image.onload = () => item.style.flexGrow = 2 * image.naturalWidth / image.naturalHeight;
   image.src = root(run) + run.preview;
   find('.name').textContent = run.title;
   find('time').dateTime = run.endedAt;
