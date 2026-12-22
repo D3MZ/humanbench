@@ -1,5 +1,24 @@
 [
   {
+    "id": "6bba192c8d270388810d87e0",
+    "title": "Lamina",
+    "preview": "preview.png",
+    "htmlBytes": 81145,
+    "gzipBytes": 50571,
+    "model": "claude-opus-5-6 + gpt-6.3-astra",
+    "thinking": "unreported",
+    "costUsd": 13.096116,
+    "costSource": "estimated",
+    "endedAt": "2026-12-22T04:28:47.657Z",
+    "durationMs": 9109117,
+    "inputTokens": 257117,
+    "outputTokens": 222687,
+    "cacheRead": 15524952,
+    "cacheWrite": 512640,
+    "events": 290,
+    "turns": 147
+  },
+  {
     "id": "331fb715d85749a91dbbc536",
     "title": "Parametric human anatomy in twelve layers",
     "preview": "preview.png",

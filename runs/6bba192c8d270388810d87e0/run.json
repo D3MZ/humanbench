@@ -1,0 +1,19 @@
+{
+  "id": "6bba192c8d270388810d87e0",
+  "title": "Lamina",
+  "description": "Internal anatomy study with eight combinable layers, structure search, mirrored articulation and oblique clipping. Drag to orbit, pinch to zoom and pan with two fingers. Simplified Z-Anatomy geometry (CC BY-SA 4.0). Open cuts, approximate joints and incomplete coverage. No skin or dynamics. Cost combines the recorded Opus run with estimated Astra cleanup through build.",
+  "entry": "entry.txt",
+  "preview": "preview.png",
+  "trace": "trace.json",
+  "metadata": {
+    "costSource": "estimated",
+    "model": "claude-opus-5-6 + gpt-6.3-astra",
+    "costUsd": 13.096116,
+    "endedAt": "2026-12-22T04:28:47.657194Z",
+    "inputTokens": 257117,
+    "outputTokens": 222687,
+    "cacheRead": 15524952,
+    "cacheWrite": 512640,
+    "thinking": "unreported"
+  }
+}
