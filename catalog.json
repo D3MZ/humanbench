@@ -16,7 +16,8 @@
     "cacheRead": 15524952,
     "cacheWrite": 512640,
     "events": 290,
-    "turns": 147
+    "turns": 147,
+    "thumbnail": "preview.webp"
   },
   {
     "id": "331fb715d85749a91dbbc536",
@@ -36,7 +37,9 @@
     "cacheRead": 213027712,
     "cacheWrite": 0,
     "events": 2113,
-    "turns": 1018
+    "turns": 1018,
+    "figure": "figures/4bed32d481a8804fe8eceacba804d39d658ec98a.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "7dd7122ad9bf240f04fdf988",
@@ -56,7 +59,9 @@
     "cacheRead": 34685418,
     "cacheWrite": 0,
     "events": 615,
-    "turns": 294
+    "turns": 294,
+    "figure": "figures/06ddc52072bfbe131509c5ec09a084dd83c9ffa0.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "8b3113bb7c512ab56416401f",
@@ -76,7 +81,9 @@
     "cacheRead": 95765229,
     "cacheWrite": 0,
     "events": 1466,
-    "turns": 734
+    "turns": 734,
+    "figure": "figures/7d29e5a190bac52a186529f81c8848c017763693.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "614e24aafd944a559631a487",
@@ -96,7 +103,9 @@
     "cacheRead": 32473059,
     "cacheWrite": 0,
     "events": 520,
-    "turns": 254
+    "turns": 254,
+    "figure": "figures/d02afb74244cb46c6a9046d940536aec6ae45521.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "9b0c6383e8c8caeb65f7cafc",
@@ -116,7 +125,9 @@
     "cacheRead": 35493035,
     "cacheWrite": 0,
     "events": 668,
-    "turns": 313
+    "turns": 313,
+    "figure": "figures/3273b1eb081b84a0c51b971df15d47ea999ec783.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "50caf2735d8f6da31c225072",
@@ -136,7 +147,9 @@
     "cacheRead": 33128733,
     "cacheWrite": 0,
     "events": 590,
-    "turns": 279
+    "turns": 279,
+    "figure": "figures/8126a63c40ed266b2e34a8ac00f5a2e9dadb6179.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "4f0b028856e2d43085f91301",
@@ -156,7 +169,9 @@
     "cacheRead": 36026070,
     "cacheWrite": 0,
     "events": 566,
-    "turns": 274
+    "turns": 274,
+    "figure": "figures/0096055c8033faddb45f9f8bf75496e5098f9756.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "bbfa514d5d709dba0f5d5cc7",
@@ -176,7 +191,9 @@
     "cacheRead": 54363864,
     "cacheWrite": 1355765,
     "events": 772,
-    "turns": 383
+    "turns": 383,
+    "figure": "figures/2e0f06ea88f5c68c42ff5bedafb261d7cba54000.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "b6c4ac412ac8822355239dd7",
@@ -196,7 +213,9 @@
     "cacheRead": 1174190,
     "cacheWrite": 0,
     "events": 92,
-    "turns": 43
+    "turns": 43,
+    "figure": "figures/ff558314072ce98f9db88d5fd8700fd308b5d7ab.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "8178b70f6f25452141bdcd4e",
@@ -216,7 +235,9 @@
     "cacheRead": 25887970,
     "cacheWrite": 0,
     "events": 383,
-    "turns": 195
+    "turns": 195,
+    "figure": "figures/12ba932f0081a4ddf5822e589c231205d0884ea9.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "0f0e981e47109268b2f2b428",
@@ -236,7 +257,9 @@
     "cacheRead": 4732847,
     "cacheWrite": 0,
     "events": 101,
-    "turns": 56
+    "turns": 56,
+    "figure": "figures/f99e2976e90f2434a828b4c65395035f29e5c4a7.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "652b46a3422539dae4d30668",
@@ -256,7 +279,9 @@
     "cacheRead": 5104073,
     "cacheWrite": 0,
     "events": 95,
-    "turns": 52
+    "turns": 52,
+    "figure": "figures/a8697af0cbe74fc7216035e4d4167449ee372887.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "5feb46218f364dcf527e7fae",
@@ -276,7 +301,9 @@
     "cacheRead": 8434740,
     "cacheWrite": 0,
     "events": 200,
-    "turns": 109
+    "turns": 109,
+    "figure": "figures/c92f649631ff560b49e62637afa2ecf06455de9c.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "74bcdcc40ef71281e1f4865c",
@@ -296,7 +323,9 @@
     "cacheRead": 4133401,
     "cacheWrite": 0,
     "events": 103,
-    "turns": 55
+    "turns": 55,
+    "figure": "figures/9373fb20949f1e7a2a2b74369857d1dd2920a2da.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "871172b30b66a77a85fb06ea",
@@ -316,7 +345,9 @@
     "cacheRead": 4513279,
     "cacheWrite": 0,
     "events": 122,
-    "turns": 63
+    "turns": 63,
+    "figure": "figures/1741f3fed1a3748019c4992f889e256a84f927a4.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "fa631696185bc56f842f5b6f",
@@ -336,7 +367,9 @@
     "cacheRead": 2008446,
     "cacheWrite": 0,
     "events": 76,
-    "turns": 42
+    "turns": 42,
+    "figure": "figures/f1f670ea0dc5c69f4928901b5ac00050a4cbf380.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "82ba7e1f6f4171d3648bb4f7",
@@ -356,7 +389,9 @@
     "cacheRead": 16330477,
     "cacheWrite": 0,
     "events": 290,
-    "turns": 139
+    "turns": 139,
+    "figure": "figures/9d880a4b6598cbf0c7006cc4c4683bd6e461392a.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "c9e51236a1a44175013603e9",
@@ -375,7 +410,9 @@
     "cacheRead": 8281991,
     "cacheWrite": 0,
     "events": 129,
-    "turns": 65
+    "turns": 65,
+    "figure": "figures/fda561f557f9f5ff7b97ff5cf874e29e6706cb63.webp",
+    "thumbnail": "preview.webp"
   },
   {
     "id": "9d330844637661356c167ff5",
@@ -394,6 +431,8 @@
     "cacheRead": 13016890,
     "cacheWrite": 0,
     "events": 150,
-    "turns": 80
+    "turns": 80,
+    "figure": "figures/4c3279569d4b9b154f8cf37a855dcea54cfd0fa9.webp",
+    "thumbnail": "preview.webp"
   }
 ]
