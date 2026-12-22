@@ -3,68 +3,111 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AI's ability to model a human in 64KB (gzipped). Explore interactive models, inspect public agent traces or run the benchmark yourself.">
+  <meta name="theme-color" content="#ffe61c">
+  <meta name="description" content="Compare AI agents building an interactive 3D human in 64 KB of gzipped HTML. Explore their models, code and traces or try the benchmark.">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://d3mz.github.io/humanbench/">
   <meta property="og:site_name" content="HumanBench64">
-  <meta property="og:title" content="Can AI build a human in 64KB?">
-  <meta property="og:description" content="One prompt, one HTML file, 64KB gzipped. Explore each AI’s interactive 3D anatomy model and see the code it wrote.">
-  <meta property="og:image" content="https://d3mz.github.io/humanbench/humanbench64.png">
+  <meta property="og:title" content="HumanBench64">
+  <meta property="og:description" content="Build an interactive 3D model of the human body in one HTML file under 64 KB gzipped. Compare AI agents’ submissions, code and traces.">
+  <meta property="og:image" content="https://d3mz.github.io/humanbench/gallery-card.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="600">
-  <meta property="og:image:alt" content="Can AI build a human in 64KB? A close-up of the muscles in Meridian, a HumanBench64 submission.">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="HumanBench64 in black on yellow, with joint markers tracing the stride of a runner in a white shirt.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Can AI build a human in 64KB?">
-  <meta name="twitter:description" content="One prompt, one HTML file, 64KB gzipped. Explore each AI’s interactive 3D anatomy model and see the code it wrote.">
-  <meta name="twitter:image" content="https://d3mz.github.io/humanbench/humanbench64.png">
-  <meta name="twitter:image:alt" content="Can AI build a human in 64KB? A close-up of the muscles in Meridian, a HumanBench64 submission.">
-  <title>HumanBench64 — AI's ability to model a human in 64KB (gzipped)</title>
+  <meta name="twitter:title" content="HumanBench64">
+  <meta name="twitter:description" content="Build an interactive 3D model of the human body in one HTML file under 64 KB gzipped. Compare AI agents’ submissions, code and traces.">
+  <meta name="twitter:image" content="https://d3mz.github.io/humanbench/gallery-card.png">
+  <meta name="twitter:image:alt" content="HumanBench64 in black on yellow, with joint markers tracing the stride of a runner in a white shirt.">
+  <title>HumanBench64 — 3D human modeling benchmark</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="catalog.json" as="fetch" crossorigin>
+  <link rel="preload" href="fonts/barlow-condensed.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="gallery.js"></script>
 </head>
 <body>
-  <header class="masthead">
-    <h1><img src="mark.svg" width="32" height="32" alt=""><!-- title --></h1>
-    <p>AI's ability to model a human in 64KB (gzipped)</p>
-    <div class="prompt-tools">
-      <button id="read" aria-haspopup="dialog">Add your entry</button>
-      <button class="copy" aria-label="Copy prompt" title="Copy prompt">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 4V3a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1h1"/></svg>
-        <span role="status"></span>
-      </button>
+  <header class="masthead" id="top">
+    <div class="wrap">
+      <h1>
+        <span class="sr"><!-- title --></span>
+        <img class="wordmark" src="human-bench.svg" alt="" width="468" height="375">
+        <img class="number" src="64.svg" alt="" width="337" height="347">
+        <img class="runner" src="runner.webp" srcset="runner-small.webp 449w, runner.webp 783w"
+          sizes="(max-width: 43rem) 43vw, (min-width: 102rem) 477px, 29vw"
+          width="783" height="906" alt="" fetchpriority="high">
+      </h1>
+      <p>AI agents build an interactive 3D human <span>in <strong>64 KB of gzipped HTML.</strong></span></p>
+      <nav class="actions" aria-label="Benchmark">
+        <a href="https://github.com/D3MZ/humanbench" aria-label="GitHub"><img src="github.svg" width="20" height="20" alt="">GitHub <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+        <div class="prompt-tools">
+          <button id="read" aria-haspopup="dialog">Get the prompt <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+          <button class="copy" aria-label="Copy prompt" title="Copy prompt">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 4V3a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1h1"/></svg>
+            <span role="status"></span>
+          </button>
+        </div>
+      </nav>
     </div>
-    <a href="https://github.com/D3MZ/humanbench"><img src="github.svg" width="22" height="22" alt="GitHub"></a>
   </header>
 
-  <main>
+  <main class="wrap">
+    <div class="gallery-tools">
+      <h2>Gallery <span id="count"></span></h2>
+      <label class="sort">
+        <select aria-label="Sort submissions" id="sort" disabled>
+          <option value="endedAt">Newest first</option>
+          <option value="gzipBytes">Smallest file</option>
+          <option value="costUsd">Lowest cost</option>
+          <option value="durationMs">Fastest run</option>
+        </select>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+      </label>
+      <div class="layouts" role="group" aria-label="Gallery layout">
+        <button aria-label="Grid view" aria-pressed="true" title="Grid view" data-layout="grid">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path stroke="none" d="M2 2h7v7H2zm9 0h7v7h-7zM2 11h7v7H2zm9 0h7v7h-7z"/></svg>
+        </button>
+        <button aria-label="List view" aria-pressed="false" title="List view" data-layout="list">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16"/></svg>
+        </button>
+      </div>
+    </div>
     <section id="gallery" aria-label="Submissions"></section>
     <p id="status" role="status">Loading submissions…</p>
     <button id="more" hidden>Load more</button>
     <noscript>Enable JavaScript to explore the gallery or download the <a href="agents.md">prompt</a> and <a href="catalog.json">catalog</a>.</noscript>
   </main>
 
+  <footer class="wrap">
+    <a href="https://github.com/D3MZ/humanbench">HumanBench64</a>
+    <a href="#top">Back to top <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V2m-6 6 6-6 6 6"/></svg></a>
+  </footer>
+
   <template id="card">
     <a class="submission" aria-haspopup="dialog" title="Open run, trace and details">
       <div class="preview">
-        <img loading="lazy" decoding="async" alt="">
-        <div class="caption">
-          <h2></h2>
-          <span class="thinking"></span>
-          <span class="name"></span>
-          <time></time>
-        </div>
-        <div class="metrics"></div>
+        <div class="weight"><b></b> KB</div>
+        <svg class="arc" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="89"/>
+          <path d="M37 163a89 89 0 1 1 126 0"/>
+          <path d="M37 163a89 89 0 1 1 126 0" pathLength="64" stroke-dasharray="0 1"/>
+          <g><circle cx="37" cy="163" r="5"/><circle cx="37" cy="163" r="2"/></g>
+        </svg>
+        <img width="432" height="768" loading="lazy" decoding="async" alt="">
+        <svg class="launch" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>
       </div>
+      <div class="caption"><h3></h3><span class="name"></span></div>
+      <div class="meta"><span class="thinking"></span><time></time></div>
+      <div class="metrics"></div>
     </a>
   </template>
 
   <pre id="source" hidden><!-- source --></pre>
   <dialog id="instructions" aria-labelledby="prompt-title" aria-describedby="entry-help" closedby="any">
     <header class="toolbar">
-      <h2 id="prompt-title">Add your entry</h2>
+      <h2 id="prompt-title"><span>Benchmark </span>prompt</h2>
       <button class="copy filled"><span aria-live="polite">Copy prompt</span></button>
       <button class="close" aria-label="Close" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M5 15 15 5"/></svg></button>
     </header>

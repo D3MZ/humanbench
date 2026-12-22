@@ -165,6 +165,39 @@ test('a folder builds a gallery entry without publishing raw HTML or private dat
   assert.throws(retry, /files/);
 });
 
+test('gallery art follows the submission revision without replacing the original preview', t => {
+  const root = mkdtempSync(join(tmpdir(), 'humanbench-gallery-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const src = join(root, 'submissions');
+  const site = join(root, 'site');
+  const dir = join(src, 'study');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'run.json'), readFileSync('docs/example.json'));
+  writeFileSync(join(dir, 'index.html'), '<html>study</html>');
+  writeFileSync(join(dir, 'trace.json'), JSON.stringify(publicTrace(log)));
+  const id = submissionId('study');
+  const figure = readdirSync('docs/figures').find(name => name.endsWith('.webp'));
+  const current = { [id]: figure.slice(0, -5) };
+  const previews = new Map([['study', previewPng()]]);
+  const thumbnail = readFileSync(join('docs/figures', figure));
+  const thumbnails = new Map([[id, thumbnail]]);
+  const [row] = build(src, site, {}, current, previews, thumbnails);
+  assert.equal(row.figure, `figures/${figure}`);
+  assert.equal(row.preview, 'preview.png');
+  assert.equal(row.thumbnail, 'preview.webp');
+  const [cached] = build(src, site, current, current);
+  assert.equal(cached.figure, row.figure);
+  assert.equal(cached.thumbnail, row.thumbnail);
+
+  const changed = { [id]: 'new-revision' };
+  const [updated] = build(src, site, current, changed, previews, thumbnails);
+  assert.equal(updated.figure, undefined);
+  assert.deepEqual(readFileSync(join(site, 'runs', id, updated.thumbnail)), thumbnail);
+  const [refreshed] = build(src, site, changed, changed, previews);
+  assert.equal(refreshed.thumbnail, undefined);
+  assert.deepEqual(readFileSync(join(site, 'runs', id, refreshed.preview)), previews.get('study'));
+});
+
 test('alternative trace envelopes, public text and token fields', () => {
   const trace = publicTrace(JSON.stringify({ conversation: [
     { from: 'human', value: 'Create' },

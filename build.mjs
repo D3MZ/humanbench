@@ -334,7 +334,7 @@ export function revisions(ref) {
   }));
 }
 
-export function build(source, site, previous = {}, current = {}, previews = new Map()) {
+export function build(source, site, previous = {}, current = {}, previews = new Map(), thumbnails = new Map()) {
   mkdirSync(site, { recursive: true });
   const indexPath = join(site, 'catalog.json');
   const published = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath)) : [];
@@ -349,7 +349,10 @@ export function build(source, site, previous = {}, current = {}, previews = new 
     if (current[id] && previous[id] === current[id] && saved.has(id) && existsSync(join(directory, 'run.json'))) {
       const row = { ...saved.get(id) };
       const image = previews.get(item.name);
-      if (image) row.preview = refreshPreview(directory, image);
+      if (image) {
+        row.preview = refreshPreview(directory, image);
+        delete row.thumbnail; // refreshPreview removes the old WebP as well.
+      }
       catalog.push(row);
       continue;
     }
@@ -377,6 +380,17 @@ export function build(source, site, previous = {}, current = {}, previews = new 
     const folder = join(site, 'runs', summary.id);
     mkdirSync(folder, { recursive: true });
     for (const [name, bytes] of files) writeFileSync(join(folder, name), bytes);
+  }
+  for (const row of catalog) {
+    // Optional cutouts are artwork for a specific revision, never a substitute
+    // for the full CI preview. New and changed submissions use the screenshot.
+    const figure = `figures/${current[row.id]}.webp`;
+    if (current[row.id] && existsSync(join('docs', figure))) row.figure = figure;
+    else delete row.figure;
+    const bytes = thumbnails.get(row.id);
+    if (!bytes) continue;
+    row.thumbnail = 'preview.webp';
+    writeFileSync(join(site, 'runs', row.id, row.thumbnail), bytes);
   }
   catalog.sort((a, b) => b.endedAt.localeCompare(a.endedAt));
   writeFileSync(join(site, 'catalog.json'), json(catalog));
@@ -409,23 +423,31 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         reusable = false;
       }
     }
-    if (!reusable) pending.push(item.name);
+    if (!reusable || !saved.get(id).thumbnail || !existsSync(join(directory, 'preview.webp'))) {
+      pending.push({ name: item.name, id, reusable });
+    }
   }
   const previews = new Map();
+  const thumbnails = new Map();
   if (pending.length) {
     const { PreviewRenderer } = await import('./render.mjs');
     const renderer = await PreviewRenderer.open();
     try {
-      for (const name of pending) {
-        const entry = join('submissions', name, 'index.html');
-        check(existsSync(entry), `Missing index.html in submissions/${name}`);
-        previews.set(name, await renderer.render(readFileSync(entry, 'utf8')));
+      for (const { name, id, reusable } of pending) {
+        if (!reusable) {
+          const entry = join('submissions', name, 'index.html');
+          check(existsSync(entry), `Missing index.html in submissions/${name}`);
+          previews.set(name, await renderer.render(readFileSync(entry, 'utf8')));
+        }
+        // Backfill cached PNGs without running old submissions again.
+        const png = previews.get(name) ?? readFileSync(join(site, 'runs', id, PREVIEW.name));
+        thumbnails.set(id, await renderer.thumbnail(png));
       }
     } finally {
       await renderer.close();
     }
   }
-  build('submissions', site, previous, current, previews);
+  build('submissions', site, previous, current, previews, thumbnails);
   writeFileSync(join(site, 'trees.json'), json(current));
 }
 

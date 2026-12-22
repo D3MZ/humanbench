@@ -6,6 +6,7 @@ const root = run => `runs/${run.id}/`;
 const source = $('#source');
 const gallery = $('#gallery');
 const more = $('#more');
+const sort = $('#sort');
 const instructions = $('#instructions');
 const dialog = $('#viewer');
 const panel = $('#panel');
@@ -83,20 +84,41 @@ function thinkingLabel(run) {
   return level === run.maxThinking && ['xhigh', 'high', 'on'].includes(level) ? `Max (${label})` : label;
 }
 
+function modelName(run) {
+  return run.model
+    .replace(/^([^/]+)\/(?=\1-)/i, '')
+    .replace(/^(claude-\w+-\d+)-(\d+)$/i, '$1.$2')
+    .replace(/[-_]/g, ' ')
+    .replace(/\bgpt (\d)/gi, 'GPT-$1');
+}
+
+function populatePreview(preview, run) {
+  const size = (run.gzipBytes / 1024).toFixed(1);
+  const weight = preview.querySelector('.weight');
+  weight.querySelector('b').textContent = size;
+  weight.title = `${num(run.gzipBytes)} bytes of gzipped HTML`;
+  // One dot per KB; the joint tracks how much of the 64 KB budget was used.
+  const angle = 270 * Math.min(1, run.gzipBytes / 65536);
+  preview.querySelector('.arc g').setAttribute('transform', `rotate(${angle} 100 100)`);
+  preview.classList.toggle('screenshot', !run.figure);
+  preview.querySelector('img').src = run.figure ?? root(run) + (run.thumbnail ?? run.preview);
+}
+
 function card(run) {
   const item = $('#card').content.firstElementChild.cloneNode(true);
   const find = name => item.querySelector(name);
   item.href = `#play/${run.id}`;
-  const image = find('img');
-  image.src = root(run) + run.preview;
+  populatePreview(find('.preview'), run);
   find('.name').textContent = run.title;
   find('time').dateTime = run.endedAt;
   find('time').textContent = date.format(new Date(run.endedAt));
   find('time').title = clock(run.endedAt);
-  const model = run.model.replace(/\bgpt-([\d.]+)-([a-z])/g, (_, version, letter) => `GPT-${version} ${letter.toUpperCase()}`);
-  find('h2').textContent = model;
+  const heading = find('h3');
+  heading.textContent = modelName(run);
+  heading.title = run.model;
   find('.thinking').textContent = `Thinking: ${thinkingLabel(run)}`;
   const stats = find('.metrics');
+  const tokenStats = element('div', null, 'tokens');
   const counts = [['↑', 'input', run.inputTokens], ['↓', 'output', run.outputTokens],
     ['R', 'cache read', run.cacheRead], ['W', 'cache write', run.cacheWrite]];
   for (const [symbol, label, value] of counts) {
@@ -106,7 +128,8 @@ function card(run) {
     const stat = element('span', number);
     stat.prepend(element('b', symbol));
     stat.title = `${num(value)} ${label} tokens`;
-    stats.append(stat, ' ');
+    stat.setAttribute('aria-label', stat.title);
+    tokenStats.append(stat);
   }
   if (run.costUsd != null) {
     const cost = element('span', (run.costSource === 'estimated' ? '~' : '') +
@@ -115,13 +138,14 @@ function card(run) {
     stats.append(cost, ' ');
   }
   if (run.durationMs != null) {
-    const duration = element('span', elapsed(run.durationMs).replaceAll(' ', ''));
+    const duration = element('span', elapsed(run.durationMs));
     duration.title = 'Duration';
     stats.append(duration, ' ');
   }
-  const size = element('span', num(run.gzipBytes) + 'B');
-  size.title = 'Gzipped HTML size';
+  const size = element('span', find('.weight').textContent, 'file-size');
+  size.title = find('.weight').title;
   stats.append(size);
+  if (tokenStats.childElementCount) stats.append(tokenStats);
   return item;
 }
 
@@ -131,16 +155,37 @@ let observer;
 function nextBatch() {
   observer?.unobserve(more);
   const start = gallery.childElementCount;
-  gallery.append(...runs.slice(start, start + 12).map(card));
+  // Two rows per batch, including narrow two-column phones.
+  const columns = Number(getComputedStyle(gallery).getPropertyValue('--cols')) || 4;
+  gallery.append(...runs.slice(start, start + 2 * columns).map(card));
   more.hidden = gallery.childElementCount >= runs.length;
   if (!more.hidden) observer?.observe(more);
 }
 if ('IntersectionObserver' in window) {
   observer = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) nextBatch();
-  }, { rootMargin: '550px' });
+  }, { rootMargin: '300px' });
 }
 more.onclick = nextBatch;
+
+function sortGallery() {
+  const key = sort.value;
+  runs.sort((a, b) => {
+    const byMetric = key === 'endedAt' ? 0 : (a[key] ?? Infinity) - (b[key] ?? Infinity);
+    return byMetric || b.endedAt.localeCompare(a.endedAt);
+  });
+  gallery.replaceChildren();
+  nextBatch();
+}
+sort.onchange = sortGallery;
+
+const layouts = document.querySelectorAll('[data-layout]');
+for (const button of layouts) {
+  button.onclick = () => {
+    for (const option of layouts) option.setAttribute('aria-pressed', option === button);
+    gallery.classList.toggle('list', button.dataset.layout === 'list');
+  };
+}
 
 function details(run, info) {
   const list = element('dl');
@@ -167,8 +212,25 @@ function details(run, info) {
     link('Full preview', root(run) + run.preview),
     link('Trace JSON', root(run) + 'trace.json', `${run.id}-trace.json`),
   );
+  const summary = element('div', null, 'summary');
+  const open = link('', `#play/${run.id}`);
+  open.setAttribute('aria-label', 'Open interactive run');
+  const preview = $('#card').content.querySelector('.preview').cloneNode(true);
+  populatePreview(preview, run);
+  open.append(preview);
+  const note = element('div', null, 'note');
   const description = element('p', info.description);
-  panel.replaceChildren(description, list, downloads);
+  const expand = element('button', 'Read more');
+  expand.setAttribute('aria-expanded', 'false');
+  expand.onclick = () => {
+    const expanded = note.classList.toggle('expanded');
+    expand.textContent = expanded ? 'Show less' : 'Read more';
+    expand.setAttribute('aria-expanded', expanded);
+  };
+  note.append(description, expand);
+  summary.append(open, element('h3', run.title), note);
+  panel.replaceChildren(summary, list, downloads);
+  expand.hidden = description.scrollHeight <= description.clientHeight;
 }
 
 function eventView(event, index) {
@@ -257,16 +319,19 @@ async function route() {
     return;
   }
   dialog.dataset.view = view;
-  $('#dialog-title').textContent = run.title;
+  $('#dialog-title').textContent = modelName(run);
   const tabs = $('#tabs');
-  tabs.replaceChildren();
+  if (!tabs.children.length) {
+    for (const title of Object.values(views)) tabs.append(link(title, '#'));
+  }
+  Object.keys(views).forEach((page, index) => {
+    const tab = tabs.children[index];
+    tab.href = `#${page}/${id}`;
+    if (page === view) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
   if (!dialog.open) dialog.showModal();
   panel.scrollTop = 0;
-  for (const [page, title] of Object.entries(views)) {
-    const tab = link(title, `#${page}/${id}`);
-    if (page === view) tab.setAttribute('aria-current', 'page');
-    tabs.append(tab);
-  }
   panel.textContent = 'Loading…';
   pending = new AbortController();
   const { signal } = pending;
@@ -297,10 +362,11 @@ window.addEventListener('hashchange', route);
 try {
   runs = await load('catalog.json');
   gallery.setAttribute('aria-label', `Submissions (${num(runs.length)})`);
+  $('#count').textContent = num(runs.length);
+  sort.disabled = runs.length < 2;
   $('#status').hidden = runs.length > 0;
   $('#status').textContent = 'No submissions yet. Copy the prompt above to try the benchmark.';
-  nextBatch();
-
+  sortGallery();
 } catch {
   $('#status').hidden = false;
   const retry = element('button', 'Reload the gallery');

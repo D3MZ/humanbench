@@ -36,6 +36,23 @@ export class PreviewRenderer {
     this.browser = browser;
   }
 
+  // Only the gallery grid uses lossy images. Keep the original PNG for inspection.
+  async thumbnail(png) {
+    this.encoder ??= await this.browser.newPage({ offline: true });
+    const encoded = await this.encoder.evaluate(async data => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + data;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      return canvas.toDataURL('image/webp', .86);
+    }, png.toString('base64'));
+    if (!encoded.startsWith('data:image/webp;base64,')) throw new Error('Could not encode WebP preview');
+    return Buffer.from(encoded.split(',')[1], 'base64');
+  }
+
   async render(html, { wait = WAIT_MS } = {}) {
     const context = await this.browser.newContext({
       viewport: VIEWPORT,

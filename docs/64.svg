@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 337 347" preserveAspectRatio="none" fill="#131313" fill-rule="evenodd">
+  <g transform="translate(25 0) skewX(-4.5)">
+    <path d="M156 97H92V76Q92 51 78 51 64 51 64 76v65q12-23 41-23 51 0 51 86v35q0 108-78 108-78 0-78-108V109Q0 0 78 0q78 0 78 97zm-92 99v71q0 29 14 29t14-29v-71q0-29-14-29t-14 29z"/>
+    <path d="M224 7h89v219h17v57h-17v58h-65v-58h-79v-57zm24 86-35 133h35z"/>
+  </g>
+</svg>
